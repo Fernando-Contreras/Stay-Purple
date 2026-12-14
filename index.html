@@ -4064,9 +4064,24 @@ function loadToday(){
   if(!STATE.today._date)STATE.today._date=tk;
 }
 
+/* Days that hold real numbers but were left marked "not logged" (the mark used
+   to survive when the other device's day landed on top of it). */
+function healGaps(){
+  let n=0;
+  (STATE.history||[]).forEach(d=>{
+    if(d&&d._gap&&(d.completedTasks||d.totalTasks||d.pomodoros||d.penalties?.length||d.workDuration||d.sleepDuration||d.napDuration)){delete d._gap;n++;}
+  });
+  if(n)S.set(K.HIST,STATE.history);
+  return n>0;
+}
+
 function upsertHist(entry,dk){
   const idx=STATE.history.findIndex(h=>h.date===dk);
-  if(idx>=0)STATE.history[idx]={...STATE.history[idx],...entry};
+  if(idx>=0){
+    const m={...STATE.history[idx],...entry};
+    if(!entry._gap)delete m._gap;   // a real day over a "not logged" one drops that mark
+    STATE.history[idx]=m;
+  }
   else STATE.history.unshift(entry);
   STATE.history=STATE.history.slice(0,MAX_HIST);
   S.set(K.HIST,STATE.history); // always persist locally
@@ -4400,6 +4415,7 @@ function applyRemote(remote){
       S.set(K.HIST,STATE.history);changed=true;
     }
   }
+  if(healGaps())changed=true;
 
   /* DIARY: note by note. A note written on one device only comes in; written
      on both, the later save wins and the other is kept aside (st_rescue_diary,
@@ -15986,7 +16002,7 @@ if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
 }
 handleAuthRedirect();   // opened from Google or from the password email? take the session first
-loadToday();applyTheme();
+loadToday();healGaps();applyTheme();
 /* The boot pull is done (or could not be): this device is up to date, and the
    things that write on their own may run. */
 function bootSynced(){
