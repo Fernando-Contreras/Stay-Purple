@@ -77,6 +77,8 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Una tarea cuenta como hecha con la misma regla que el color del día (`plannerTodayStats`).
 - Para probar como cuenta avanzada: `localStorage.st_dbg_stage='99'`.
 - Para saltar el tutorial en pruebas: `tutStop()`.
+- Los pasos que corren (`TUT.run.steps`) son copias de `TUT_STAGES`: cambiar `TUT_STAGES` a media corrida no les llega.
+- Con las reglas abiertas (`showRules`) el tutorial se esconde; `prefs` avanza al cerrarlas.
 - Cada miércoles en la noche una tarea programada hace una mejora enfocada al tutorial.
 
 ### Ver la app en celular

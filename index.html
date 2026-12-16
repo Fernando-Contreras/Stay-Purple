@@ -1115,7 +1115,9 @@ const TUT_STAGES={
     {id:'tick2',   target:c=>c.nextOpen(),                  text:'tut1-tick2', latch:true, done:c=>c.doneN()>=2},
     // Ends on the day at its best. (The goals tour makes its own 🏁 step when none is open: see tutHasStep.)
     {id:'end',     tab:'plan', target:'[data-tut="day-card"]', text:'tut1-end', manual:true},
-    {id:'prefs',   tab:'plan', target:'[data-tut="title-btn"]', text:'tut1-prefs', manual:true, free:true, enter:()=>tutHintSeen()},
+    // Pressing the title opens the rules; closing them is enough to move on (Next still works).
+    {id:'prefs',   tab:'plan', target:'[data-tut="title-btn"]', text:'tut1-prefs', manual:true, free:true, enter:()=>tutHintSeen(),
+                   latch:true, done:()=>!!(TUT.run&&TUT.run.seenRules)&&!STATE.showRules},
     // The end of the first part: no question. The app is theirs; the next part waits behind the 🎓.
     {id:'next1',   manual:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
   ],
@@ -1607,8 +1609,9 @@ function tutTaskRow(){const b=TUT.run&&TUT.run.ctx&&TUT.run.ctx.timerBtn();retur
 function tutTick(){
   const run=TUT.run,L=TUT.L;if(!run||!L||run.entering)return;
   // Out of the way of whatever else has the screen: a medal, the login, a recovery, a task
-  // opened on purpose.
-  const away=!STATE.authed||STATE.recovery||STATE.taskTree||document.querySelector('.ms-ov');
+  // opened on purpose, the rules (the layer used to sit on top of them, unreadable).
+  if(STATE.showRules&&!run.paused&&!run.hint&&(tutActive(run)||{}).id==='prefs')run.seenRules=true;
+  const away=!STATE.authed||STATE.recovery||STATE.taskTree||STATE.showRules||document.querySelector('.ms-ov');
   const pill=TUT.pill,pl='🎓 '+t('tut-resume');
   if(pill.textContent!==pl)pill.textContent=pl;
   pill.style.display=run.paused&&!run.hint&&!away?'':'none';

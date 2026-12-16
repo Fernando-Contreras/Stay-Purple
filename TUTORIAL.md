@@ -8,6 +8,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 `tocar` = hay que presionar justo lo resaltado · `formulario` = vive dentro del formulario de nueva tarea (Atrás recorre solo esos pasos).
 
 **Reglas que conviene recordar**
+- Con las reglas abiertas (🏛️ Stoic) el tutorial se esconde; regresa al cerrarlas.
 - Un tour de una sola burbuja no trae Pausar, y la última burbuja de cualquier tour dice «Entendido».
 - La bienvenida (`hi`) no trae Pausar (aún no empieza nada; Saltar sí se queda). La última burbuja de la parte 1 (`next1`) no trae Pausar ni Saltar: solo ← Atrás y ¡Listo!.
 - Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario.
@@ -43,7 +44,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 | `half` | Siguiente | (mismo texto que el alt de `colour`; se salta si ya salió) |
 | `tick2` | hacer | Ahora marca tu 🏁. |
 | `end` | Siguiente | Todo hecho: 🟣 100% 🎉 ⏎ Tu color = cuánto terminas: ⏎ 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100% ⏎ Mejor color, más puntos. El rojo resta un poco. |
-| `prefs` | Siguiente | Toca 🏛️ Stoic para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial. |
+| `prefs` | tocar + cerrar, o Siguiente | Toca 🏛️ Stoic para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial. *(si lo tocas, el tutorial se esconde mientras lees las reglas y avanza solo al cerrarlas)* |
 | `next1` | Siguiente | ¡Listo! Ya sabes lo esencial ✅ ⏎ Todo Stoic está abierto. Cuando toques algo nuevo, te lo explico en corto. |
 ## Tours
 
