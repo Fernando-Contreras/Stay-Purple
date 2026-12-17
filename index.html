@@ -560,6 +560,7 @@ html.zoomed *{touch-action:auto!important}
   line-height:1.25;overflow:hidden;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   background:var(--acd);border:1px solid var(--acb);border-left:3px solid var(--ac);color:var(--t1)}
 .cal-block.late{background:var(--ngd);border-color:var(--ngb);border-left-color:var(--ng)}
+.cal-block.cal-ghost{background:transparent;border-style:dashed;opacity:.7;cursor:pointer}
 .cal-block .cal-rs{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:ns-resize;touch-action:pan-y pinch-zoom}
 .cal-held{outline:2px solid var(--ac);box-shadow:0 0 12px var(--ac)}
 .cal-now{position:absolute;left:-6px;right:0;border-top:2px solid var(--ng);z-index:3;pointer-events:none}
@@ -2627,7 +2628,7 @@ en:{
   'tut3-statsin':'Records, charts and runs. They fill up over the days.',
   'tut3-wk':'📊 compares your weeks. Tap it.',
   'tut3-wkin':'Your last 7 days against the 7 before. The arrows show what went up or down.',
-  'tut3-day':'📅 is the day calendar. Tap it.',
+  'tut3-day':'🕒 is the day calendar: your day hour by hour. Tap it.',
   'tut3-dayin':'Your tasks across the hours, to see if your day fits.\nLeave it open while you work: your pomodoro stays in sight.',
   'tut3-dayoff':'Don\'t want a time on it? Drag it off the hours: the task stays, it only loses its time.\nTry it, or press Next.',
   'tut3-dayorder':'Tasks with no time wait here. Tap 🪄 Lay out: it shares them out over your day, what matters most first.',
@@ -2711,7 +2712,7 @@ en:{
   'wk-late':'Overdue now','wk-opengoals':'Open goals',
   'wk-note':'The last 7 days, counting back from today, against the 7 before them.',
   'cal-to-cal':'Day calendar','cal-to-timer':'Back to the timer','cal-today':'Today',
-  'cal-open':'Open the day calendar','cal-title':'Day calendar',
+  'cal-ghost':'next turn of a task that repeats every few hours','cal-open':'Open the day calendar','cal-title':'Day calendar',
   'sw-title':'Stopwatch','sw-today':'today','sw-jump-title':'See the logged time, in Score',
   'sw-to-pomo':'Back to the pomodoro','sw-to-sw':'Stopwatch: time a task, then add it to one',
   'sw-resume':'Resume','sw-add':'➕ Add to a task',
@@ -2731,7 +2732,7 @@ en:{
   'sw-change':'Change task','sw-change-to':'Time this on…','tm-max':'{n} timers at most. Stop one first.','tl-fix':'Fix it','tl-editlink':'Edit','tl-see':'See its times','tm-long':'⚠ {t} → {n}. Nobody focuses that long: did you forget to stop it?','tm-long-live':'⚠ "{n}" has been counting for over 12 hours. Is it really still going?','tm-gone':'(task deleted)','tm-has':'That task already has its own timer.','sw-stop-save':'Stop and save','sw-task-start':'Time this task',
   'ts-line':'{n} times · total {tot} · average {avg} · fastest {min} · slowest {max}',
   'cal-hi-q':'{q} The important ones get done when they have an hour. Drag the lit ones onto a time.','sync-veil':'Syncing…','cal-untimed':'No time','cal-tray-empty':'every task has a time',
-  'cal-dur':'Minutes it takes on the calendar','cal-hint':'Drag a task onto the hours to give it a time, and off them to take it away; on a phone, hold it a moment first. Drag the bottom edge to change how long it is drawn — the list only ever shows when it starts. Drag across empty hours to make a new task for exactly that time.',
+  'cal-dur':'Minutes it takes on the calendar','cal-hint':'Drag a task onto the hours to give it a time, and off them to take it away; on a phone, hold it a moment first. Drag the bottom edge to change how long it is drawn — the list only ever shows when it starts. A task that repeats every few hours shows all its turns of the day; the faint ones are still to come. Drag across empty hours to make a new task for exactly that time.',
   'cal-arrange':'🪄 Lay out','flag-at':'at','flag-extra':'extra +{n}','cal-clear':'🧹 Clear times','cal-clear-hint':'Take the time off every task here, except the ones that repeat every few hours','cal-cleared':'{n} task(s) without a time',
   'cal-arranged':'{n} task(s) placed','cal-arranged-left':'{n} did not fit','cal-arrange-none':'No free gap left to place them in.',
   'cal-unset':'Time taken off "{t}"','cal-undo':'Undo',
@@ -3010,7 +3011,7 @@ es:{
   'tut3-statsin':'Récords, gráficas y rachas. Se llenan con los días.',
   'tut3-wk':'📊 compara tus semanas. Tócalo.',
   'tut3-wkin':'Tus últimos 7 días contra los 7 anteriores. Las flechas dicen qué subió o bajó.',
-  'tut3-day':'📅 es el calendario del día. Tócalo.',
+  'tut3-day':'🕒 es el calendario del día: tu día hora por hora. Tócalo.',
   'tut3-dayin':'Tus tareas en las horas del día, para ver si te cabe todo.\nDéjalo abierto mientras trabajas: tu pomodoro se queda a la vista.',
   'tut3-dayoff':'¿Ya no quieres que tenga hora? Arrástrala fuera de las horas: la tarea se queda, solo pierde la hora.\nPruébalo, o dale Siguiente.',
   'tut3-dayorder':'Las tareas sin hora esperan aquí. Toca 🪄 Acomodar: las reparte en tu día, lo más importante primero.',
@@ -3094,7 +3095,7 @@ es:{
   'wk-late':'Atrasadas ahora','wk-opengoals':'Metas abiertas',
   'wk-note':'Los últimos 7 días, contando hacia atrás desde hoy, contra los 7 anteriores.',
   'cal-to-cal':'Calendario del día','cal-to-timer':'Volver al temporizador','cal-today':'Hoy',
-  'cal-open':'Abrir el calendario del día','cal-title':'Calendario del día',
+  'cal-ghost':'siguiente vuelta de una tarea que se repite cada tantas horas','cal-open':'Abrir el calendario del día','cal-title':'Calendario del día',
   'sw-title':'Cronómetro','sw-today':'hoy','sw-jump-title':'Ver el tiempo registrado, en Puntos',
   'sw-to-pomo':'Volver al pomodoro','sw-to-sw':'Cronómetro: mide el tiempo de una tarea y súmalo a ella',
   'sw-resume':'Continuar','sw-add':'➕ Añadir a una tarea',
@@ -3114,7 +3115,7 @@ es:{
   'sw-change':'Cambiar tarea','sw-change-to':'Cronometrar esto en…','tm-max':'Máximo {n} cronómetros. Detén uno primero.','tl-fix':'Corregir','tl-editlink':'Editar','tl-see':'Ver sus tiempos','tm-long':'⚠ {t} → {n}. Nadie se enfoca tanto tiempo: ¿se te olvidó detenerlo?','tm-long-live':'⚠ Llevas más de 12 horas con "{n}". ¿De verdad sigue corriendo?','tm-gone':'(tarea borrada)','tm-has':'Esa tarea ya tiene su propio cronómetro.','sw-stop-save':'Detener y guardar','sw-task-start':'Cronometrar esta tarea',
   'ts-line':'{n} veces · total {tot} · promedio {avg} · más rápida {min} · más lenta {max}',
   'cal-hi-q':'{q} Lo importante se hace cuando tiene hora. Arrastra las resaltadas a una hora.','sync-veil':'Sincronizando…','cal-untimed':'Sin hora','cal-tray-empty':'todas tienen hora',
-  'cal-dur':'Minutos que dura en el calendario','cal-hint':'Arrastra una tarea a las horas para darle hora, y fuera de ellas para quitársela; en celular, déjala apretada un momento primero. Arrastra el borde de abajo para cambiar cuánto dura en el dibujo — la lista solo muestra a qué hora empieza. Arrastra sobre horas vacías para crear una tarea nueva justo en ese horario.',
+  'cal-dur':'Minutos que dura en el calendario','cal-hint':'Arrastra una tarea a las horas para darle hora, y fuera de ellas para quitársela; en celular, déjala apretada un momento primero. Arrastra el borde de abajo para cambiar cuánto dura en el dibujo — la lista solo muestra a qué hora empieza. Una tarea que se repite cada tantas horas muestra todas sus vueltas del día; las tenues son las que faltan. Arrastra sobre horas vacías para crear una tarea nueva justo en ese horario.',
   'cal-arrange':'🪄 Acomodar','flag-at':'a las','flag-extra':'extra +{n}','cal-clear':'🧹 Quitar horas','cal-clear-hint':'Le quita la hora a todas las tareas de aquí, menos a las que se repiten cada cierto número de horas','cal-cleared':'{n} tarea(s) sin hora',
   'cal-arranged':'{n} tarea(s) acomodadas','cal-arranged-left':'{n} no cupieron','cal-arrange-none':'No queda hueco libre para acomodarlas.',
   'cal-unset':'Se le quitó la hora a "{t}"','cal-undo':'Deshacer',
@@ -7306,7 +7307,7 @@ function renderPlanner(){
      otherwise — and one wrong 🗑 away from the afternoon that prompted this. */
   // The day calendar lives with the tasks it lays out. (The week at a glance
   // moved up to the day's summary, where the numbers are.)
-  const dayCalBtn=bt('btn-ghost btn-sm','📅',()=>{STATE.calHiQ=null;STATE.showCal=true;render();});
+  const dayCalBtn=bt('btn-ghost btn-sm','🕒',()=>{STATE.calHiQ=null;STATE.showCal=true;render();});
   dayCalBtn.title=t('cal-open');dayCalBtn.dataset.tut='cal-btn';
   hBtns.appendChild(gate(dayCalBtn,'dayCal'));
   // Alerts at the time of each task. Filled when this device has them on.
@@ -9136,7 +9137,28 @@ function renderPomoCalendar(){
   const ev=timed.map(r=>{
     const s=calMin(r.time),d=calDurOf(r);
     return{r,s,e:Math.min(24*60,s+d),d};
-  }).sort((a,b)=>a.s-b.s);
+  });
+  /* A task that repeats every so many hours only keeps its NEXT turn as its time,
+     so the hours after it were missing. They are drawn here as faint blocks, each
+     one a turn still to come that day (or on any later day). Nothing is written:
+     they are not tasks of their own, they only show the rhythm; ticking the real
+     one is what brings the next. Tapping one opens the task. */
+  reminders().forEach(r=>{
+    if(r.done||!r.repeat||r.repeat.unit!=='hour'||!r.due||calMin(r.time)===null||!passes(r))return;
+    const stepMs=Math.max(1,r.repeat.every||1)*3600000;
+    const a=new Date(r.due+'T'+r.time+':00').getTime();
+    const from=new Date(day+'T00:00:00').getTime();
+    let k=Math.max(1,Math.ceil((from-a)/stepMs));
+    for(let n=0;n<48;n++,k++){
+      const at=new Date(a+k*stepMs),dk=isoDate(at);
+      if(dk>day)break;
+      if(dk<day)continue;
+      const s=at.getHours()*60+at.getMinutes(),d=calDurOf(r);
+      ev.push({r,s,e:Math.min(24*60,s+d),d,ghost:true});
+      timedAll.push({id:r.id,time:calFmt(s),calDur:r.calDur});   // taken for Lay out, too
+    }
+  });
+  ev.sort((a,b)=>a.s-b.s);
   let grp=null;
   ev.forEach(it=>{
     if(!grp||it.s>=grp.end){grp={items:[],end:0,cols:[]};}
@@ -9153,6 +9175,16 @@ function renderPomoCalendar(){
     b.style.width='calc('+(100/n)+'% - 2px)';
     const q=quadOf(it.r);
     if(q)b.style.borderLeftColor=quadColor(q);
+    if(it.ghost){
+      b.classList.add('cal-ghost');
+      lit(b,it.r);
+      b.title=`${calFmt(it.s)} · ${it.r.title} · ${t('cal-ghost')}`;
+      b.appendChild(sp('w6',calFmt(it.s)+' '));
+      b.appendChild(document.createTextNode(it.r.title));
+      b.onclick=()=>{STATE.editingRem=null;STATE.taskTree=it.r.id;render();};
+      grid.appendChild(b);
+      return;
+    }
     const late=it.r.due<day;
     if(late){b.classList.add('late');}
     lit(b,it.r);
@@ -12925,9 +12957,16 @@ function renderDayPanel(){
   /* The note reads as formatted text and opens to edit on a click — the same
      as a task's title or note, no button in between. Opening hides this
      reading copy so the day is not shown twice at once; closing redraws it. */
-  const openNote=()=>{
+  const openNote=tapped=>{
     wrap.querySelectorAll('.note-prev').forEach(pv=>pv.style.display='none');
     toggleDiaryEditor(wrap,key,null);
+    /* Opened by a tap, the editor appears BELOW the calendar, which on a phone is
+       off screen: the page seemed not to have done anything until you scrolled.
+       Taken to it. (Not when a redraw reopens it by itself — that must not move you.) */
+    if(tapped===true)requestAnimationFrame(()=>{
+      const dw=wrap.querySelector('.diary-wrap');
+      if(dw){dw.style.scrollMarginTop='12px';dw.scrollIntoView({block:'start',behavior:'smooth'});}
+    });
   };
   if(STATE.diary[key]){
     const body=noteBody(STATE.diary[key]);
@@ -12948,20 +12987,20 @@ function renderDayPanel(){
     }
     const title=noteTitle(STATE.diary[key]);
     const tsp=sp(title?'xl w7 ac':'xl w7 dimmer',title||t('day-untitled'));
-    tsp.style.cursor='pointer';tsp.title=t('rem-edit-note');tsp.onclick=openNote;tsp.dataset.tut='note-add';
+    tsp.style.cursor='pointer';tsp.title=t('rem-edit-note');tsp.onclick=()=>openNote(true);tsp.dataset.tut='note-add';
     head.appendChild(tsp);
     wrap.appendChild(head);
     const preview=dv('sm dim mt8 note-prev');
     preview.style.cssText='white-space:pre-wrap;line-height:1.6;cursor:pointer';
     preview.title=t('rem-edit-note');
     preview.innerHTML=diaryToHtml(folded&&cut>=0?body.split('\n').slice(cut).join('\n'):body);
-    preview.onclick=openNote;
+    preview.onclick=()=>openNote(true);
     wrap.appendChild(preview);
   }else{
     const add=dv('sm dimmer mt10 note-prev');
     add.textContent='＋ '+t('add-note');
     add.style.cursor='pointer';add.title=t('rem-edit-note');add.dataset.tut='note-add';
-    add.onclick=openNote;
+    add.onclick=()=>openNote(true);
     wrap.appendChild(add);
   }
   // Re-opens straight into the editor when this is the date it was left open
@@ -14071,7 +14110,7 @@ function renderMoreStats(){
 
   /* ── 📅 The day calendar: what is planned, and how plans hold up ── */
   const cal=dv('');
-  cal.appendChild(head('📅 '+L('Calendario del día','Day calendar')));
+  cal.appendChild(head('🕒 '+L('Calendario del día','Day calendar')));
   const rs=reminders();
   const onCal=d=>rs.filter(r=>!r.done&&r.completedOn!==tk&&r.due&&calMin(r.time)!==null&&(r.due===d||(d<=tk&&r.due<d)));
   const planMin=d=>onCal(d).reduce((a,r)=>a+calDurOf(r),0);

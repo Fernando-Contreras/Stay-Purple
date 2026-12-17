@@ -61,7 +61,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 | Tu lista `list` | Al tocar los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» (un solo paso, botón Entendido) |
 | Cuadrantes `quad` | Al elegir ✜ cuadrantes | quadIn, quadPlus, fQuad, quadAdd, quadEnd (crea una tarea nueva con cuadrante) |
 | Formulario completo `form` | Al abrir ＋ después de la parte 1 | fNlp, fNlpGo, fTags (qué es 🏁🏆🏁, 🌞🌻 y 👔💼), fQuad (qué es cada tag de cuadrante: hazla ya / agéndala / delégala / suéltala), fRep, fMorn (señala el tag 🌞🌻), fAdd |
-| Calendario del día `cal` | Al abrir 📅 | dayIn, dayMove, dayOff, dayOrder, dayDone |
+| Calendario del día `cal` | Al abrir 🕒 | dayIn, dayMove, dayOff, dayOrder, dayDone |
 | Etiquetas `tags` | Al tocar una etiqueta | tagsNote |
 | Elegir varias `select` | Al activar ☑ | selIn |
 
