@@ -47,11 +47,11 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 ### Puntos: recompensas y comodín (2026-12-11)
 - Las rachas de recompensa suben ×1…×7 hasta el día 7 y después con raíz, sin tope (`capPenStreak`).
 - **Vacación 🏖️** (`vacBuy`, `vacPrice`, `vacUndo`; botón 🏖️ en Puntaje abre un pop-up; también en Editar historial): un día pagado no es rojo ni "sin registrar".
-  - Las rachas buenas se pausan: se saltan ese día (no rompen ni suben). Las recompensas de ese día se cobran normal.
+  - Rachas buenas: el día 🏖️ no las rompe; si cumples, sí suben (la racha de color se salta el día). Recompensas y trasnoche a precio base; las rachas malas siguen contando. La mitad de lo ahorrado (contra el color propio del día, `vacFrom`) se cobra en la línea Vacación, en vivo (`score`/`liveParts`), así da igual qué se registra primero; `vacCost` guarda solo base + rescate.
   - Precio del primer día = `max(día bueno, ahorro de 30 días ÷ 17.5)`; cada día seguido +50%. El precio base sale del ahorro de 30 días contando desde HOY. **Solo se compra si el total de días cerrados (`vacTotal`) ≥ precio** (como dinero; los últimos 30 días no sirven para pagar porque el costo se anota en un día viejo y nunca les resta). **Precio = base + `vacRescue(k)`**: lo que las rachas rescatadas devuelven al recalcular desde ese día (así rescatar una racha de 90 días ya no es negocio). Hoy y ayer casi no suben. El día sube un color (`CALC.status(pct,flag,vac)`, se guarda `vacFrom` para deshacer); en el color no se cobra bono.
   - En el pop-up: hoy y 3 días atrás. En Editar historial: cualquier día pasado. No se compra por adelantado (Juan lo decidió: el precio cambiaría con su disciplina). Se puede quitar (un día sin registrar vuelve a ser −1,000).
   - Guarda `vac` y `vacCost` en el día; el costo se queda como se pagó.
-  - Toda racha nueva que se agregue debe saltarse los días con `vac` (ver `streakAtDay(..., skipVac)` y las funciones de `CALC.streaks`).
+  - Toda racha nueva que se agregue debe no romperse en días `vac` (ver `streakAtDay(..., skipVac)` y las funciones de `CALC.streaks`).
 
 ### Sincronización (desde el commit bceccfa)
 - Ya no gana el último que guardó: se junta cosa por cosa, con merge de 3 vías.
