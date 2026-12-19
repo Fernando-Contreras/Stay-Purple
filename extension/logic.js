@@ -229,6 +229,20 @@ export const DEFAULT_SITES=[
   'x.com','twitter.com','tiktok.com','reddit.com','twitch.tv','youtube.com'
 ];
 
+/* Three times a day the sites of the starting list that were taken off come
+   back, the way FocusBlock switches itself on again: taking one off is for a
+   while, not for good. What was added by hand stays. Hours of this computer. */
+export const RESTORE_AT=['11:00','17:00','22:00'];
+// The last of those moments that has already passed, as 'YYYY-MM-DDTHH:MM' (sorts as text).
+export function restoreSlot(now){
+  const p=n=>String(n).padStart(2,'0');
+  const d=new Date(now);
+  let time=[...RESTORE_AT].reverse().find(x=>x<=p(d.getHours())+':'+p(d.getMinutes()));
+  if(!time){d.setDate(d.getDate()-1);time=RESTORE_AT[RESTORE_AT.length-1];}
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+time;
+}
+export function restoreSites(list){return normaliseSites([...(list||[]),...DEFAULT_SITES]);}
+
 // "12 min" / "1h 5m", for the screens.
 export function fmtMin(min){
   min=Math.max(0,Math.round(min||0));

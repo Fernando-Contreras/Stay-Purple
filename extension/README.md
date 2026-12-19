@@ -41,6 +41,8 @@ el navegador. Si cambias esta carpeta de lugar, hay que volver a cargarla.
 - **Sitios bloqueados** (editable en Opciones): WhatsApp Web, Netflix, Instagram,
   Facebook, X/Twitter, TikTok, Reddit, Twitch y YouTube. Si en YouTube ves
   tutoriales, lo quitas desde Opciones.
+- **La lista se restaura sola** a las 11:00, 17:00 y 22:00: regresan los sitios de la lista
+  inicial que hayas quitado. Los que agregaste se quedan.
 - Una pestaña que ya estaba abierta en un sitio bloqueado se manda sola a la página de
   "bloqueado", y regresa a la misma página cuando se desbloquea.
 

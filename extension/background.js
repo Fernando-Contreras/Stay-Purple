@@ -20,7 +20,7 @@
    blocker that locks you out of everything because the wifi dropped would be
    uninstalled the same day. */
 import {SUPABASE_URL,SUPABASE_KEY,CHECK_EVERY_MIN,OFFLINE_GRACE_MS} from './config.js';
-import {computeBudget,stoicDay,buildRules,hostBlocked,normaliseSites,pickSite,advance,sumMeasured,DEFAULT_SITES} from './logic.js';
+import {computeBudget,stoicDay,buildRules,hostBlocked,normaliseSites,pickSite,advance,sumMeasured,restoreSlot,restoreSites,DEFAULT_SITES} from './logic.js';
 
 const store=chrome.storage.local;
 const get=async k=>(await store.get(k))[k];
@@ -148,6 +148,21 @@ async function pushMeasure(m,tableOk){
   }
 }
 
+/* Looked at on every check rather than on an alarm of its own, so a moment that
+   passed with the computer off is caught up with when it comes back. */
+async function maybeRestore(){
+  const slot=restoreSlot(Date.now());
+  const last=await get('restored');
+  if(last&&last>=slot)return;
+  const s=await get('sites');
+  // The very first time only remembers where it is: the list is left alone until the next moment.
+  if(last&&Array.isArray(s)){
+    const next=restoreSites(s);
+    if(next.join()!==s.join())await set({sites:next});
+  }
+  await set({restored:slot});
+}
+
 /* ── measuring ─────────────────────────────────────────────────────────── */
 async function getSites(){
   const s=await get('sites');
@@ -224,6 +239,7 @@ async function check(){
   // One at a time: the alarm and a person pressing "revisar ahora" can overlap.
   if(busy)return busy;
   busy=(async()=>{
+    await maybeRestore();
     const sites=await getSites();
     const own=await sample();                     // look first, so the time is up to date
     const r=await fetchToday();

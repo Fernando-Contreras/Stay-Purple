@@ -76,6 +76,7 @@ store.onChanged.addListener((ch,area)=>{
   if(area!=='local')return;
   if(ch.status)paintState();
   if(ch.session)paintAccount();
+  if(ch.sites&&document.activeElement!==$('sites'))paintSites();
 });
 
 paintAccount();paintState();paintSites();

@@ -405,5 +405,14 @@ await t('signing out clears the session and any block',async()=>{
   assert.equal(storage.session,undefined);assert.equal(rules.length,0);
 });
 
+{
+  storage.sites=['mio.com'];storage.restored='2000-01-01T11:00';
+  await send({type:'check'});
+  assert.ok(storage.sites.includes('netflix.com')&&storage.sites.includes('mio.com'),'restore brings the starting list back');
+  storage.sites=['mio.com'];
+  await send({type:'check'});
+  assert.deepEqual(storage.sites,['mio.com'],'and not again until the next moment');
+  console.log('ok restore');
+}
 console.log('\n'+n+' passed');
 process.exit(0);

@@ -1,6 +1,6 @@
 // Run:  node extension/test/logic.test.mjs
 import assert from 'node:assert/strict';
-import {freeMinsFor,pomsToUnblock,penMinutes,computeBudget,measuredMinutes,siteOf,pickSite,advance,sumMeasured,MAX_GAP_SEC,normaliseSite,normaliseSites,hostBlocked,buildRules,DEFAULT_SITES,fmtMin} from '../logic.js';
+import {freeMinsFor,pomsToUnblock,penMinutes,computeBudget,measuredMinutes,siteOf,pickSite,advance,sumMeasured,MAX_GAP_SEC,normaliseSite,normaliseSites,hostBlocked,buildRules,DEFAULT_SITES,fmtMin,restoreSlot,restoreSites} from '../logic.js';
 
 let n=0;
 const t=(name,fn)=>{fn();n++;console.log('  ok  '+name);};
@@ -289,5 +289,17 @@ t('sumMeasured: browsers add up, and this one uses its fresher local copy',()=>{
   const rows=[{site:'netflix.com',seconds:100,device:'chrome'},{site:'netflix.com',seconds:50,device:'edge'},{site:'x.com',seconds:10,device:'edge'}];
   const out=sumMeasured(rows,'chrome',{'netflix.com':130.7});
   assert.equal(out['netflix.com'],50+130);assert.equal(out['x.com'],10);
+});
+t('restoreSlot: the last of 11, 17 and 22 that has passed, yesterday before 11',()=>{
+  const at=(h,m)=>restoreSlot(new Date(2026,11,19,h,m));
+  assert.equal(at(10,59),'2026-12-18T22:00');
+  assert.equal(at(11,0),'2026-12-19T11:00');
+  assert.equal(at(18,30),'2026-12-19T17:00');
+  assert.equal(at(23,59),'2026-12-19T22:00');
+});
+t('restoreSites: what was taken off comes back, what was added stays',()=>{
+  const out=restoreSites(['mio.com']);
+  assert.ok(out.includes('netflix.com'));assert.ok(out.includes('mio.com'));
+  assert.equal(out.length,DEFAULT_SITES.length+1);
 });
 console.log('\n'+n+' passed');
