@@ -169,6 +169,8 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 
 /* ── TOGGLE ── */
 .rem-grip{position:absolute;left:1px;top:11px;font-size:9px;line-height:1;letter-spacing:-2px;color:var(--t3);opacity:0;cursor:grab;user-select:none;-webkit-user-select:none;padding:2px 1px;transition:opacity .12s}
+/* A long web address has no spaces to break at: without this it pushed the row, and the whole page, wider than the screen. */
+.rem-mid{min-width:0;overflow-wrap:anywhere}
 .rem-row:hover>.rem-grip{opacity:.7}
 .rem-row>.rem-grip:hover{opacity:1}
 @media (hover:none){.rem-grip{display:none}}
