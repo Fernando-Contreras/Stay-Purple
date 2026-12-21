@@ -13986,7 +13986,8 @@ function statCarousel(label,items,color,when){
   const l=dv('xs dimmer mt4');l.textContent=label;
   const b=dv('xs dimmer');b.style.cssText='overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;min-height:2.6em';
   const dots=dv('row gap4');dots.style.cssText='justify-content:center;margin-top:4px';
-  const box=dv('');box.style.transition='opacity .18s';
+  const box=dv('');
+  s.style.overflow='hidden';   // what slides out of the tile is not drawn outside it
   box.appendChild(n);box.appendChild(l);box.appendChild(b);
   s.appendChild(box);
   if(items.length>1)s.appendChild(dots);
@@ -13996,9 +13997,20 @@ function statCarousel(label,items,color,when){
     dots.innerHTML='';
     items.forEach((_,k)=>{const d=sp('',k===i?'●':'○');d.style.cssText='font-size:8px;opacity:'+(k===i?.9:.4);dots.appendChild(d);});
   };
+  /* The one on show slides out to the left and the next slides in from the right,
+     like a carousel. A tap in the middle of a slide waits for it to finish. */
+  let sliding=false;
   const go=()=>{
-    box.style.opacity='0';
-    setTimeout(()=>{i=(i+1)%items.length;_carAt[label]=i;paint();box.style.opacity='1';},180);
+    if(sliding)return;
+    if(!box.animate){i=(i+1)%items.length;_carAt[label]=i;paint();return;}
+    sliding=true;
+    const out=box.animate([{transform:'translateX(0)'},{transform:'translateX(-105%)'}],{duration:220,easing:'ease-in'});
+    out.onfinish=()=>{
+      i=(i+1)%items.length;_carAt[label]=i;paint();
+      const inn=box.animate([{transform:'translateX(105%)'},{transform:'translateX(0)'}],{duration:260,easing:'ease-out'});
+      inn.onfinish=inn.oncancel=()=>{sliding=false;};
+    };
+    out.oncancel=()=>{sliding=false;};
   };
   paint();
   if(when){s.title=when;}
@@ -14195,10 +14207,8 @@ function renderMoreStats(){
   const pending=rs.filter(r=>!r.done&&r.completedOn!==tk);
   const late=pending.filter(r=>r.due&&r.due<tk).length;
   const d7=[...Array(7)].reduce((a,_,i)=>a+(doneBy.get(dayAdd(tk,-i))||0),0);
-  const bySrc=new Map();cl.forEach(x=>{const g=bySrc.get(x.srcId)||{title:x.title,n:0};g.n++;bySrc.set(x.srcId,g);});
-  const most=[...bySrc.values()].sort((a,b)=>b.n-a.n)[0];
+  const bySrc=new Map();cl.forEach(x=>{const g=bySrc.get(x.srcId)||{title:x.title,n:0,days:new Set()};g.n++;g.days.add(x.date);bySrc.set(x.srcId,g);});
   const byTag=new Map();cl.forEach(x=>(x.tags||[]).forEach(g=>byTag.set(g,(byTag.get(g)||0)+1)));
-  const topTag=[...byTag.entries()].sort((a,b)=>b[1]-a[1])[0];
   let bdD='',bdN=0;doneBy.forEach((n,d)=>{if(n>bdN){bdN=n;bdD=d;}});
   tl.appendChild(statGrid(
     statTile(L('Hechas hoy','Done today'),String(doneBy.get(tk)||0),'var(--cg)'),
@@ -14207,14 +14217,20 @@ function renderMoreStats(){
     statTile(L('Atrasadas','Overdue'),String(late),late?'var(--ng)':'var(--cg)')
   ));
   tl.appendChild(statGrid(
-    statCarousel(L('Las que más haces','Done most'),
-      [...bySrc.values()].sort((a,b)=>b.n-a.n).slice(0,5).map((g,k)=>({v:g.n+'×',sub:(k+1)+'. '+String(g.title||'')})),'var(--cp)',
-      L('Toca para ver la siguiente','Tap for the next one')),
+    /* Two ways to rank the same tasks. One that repeats through the day piles up
+       ticks, so by times it always wins; by days it is just one day a day. */
+    statCarousel(L('Las que más haces','Done on most days'),
+      [...bySrc.values()].sort((a,b)=>b.days.size-a.days.size||b.n-a.n).slice(0,5)
+        .map((g,k)=>({v:g.days.size+L(' días',' days'),sub:(k+1)+'. '+String(g.title||'')})),'var(--cp)',
+      L('En cuántos días distintos la hiciste. Toca para ver la siguiente.','On how many different days you did it. Tap for the next one.')),
+    statCarousel(L('Las que más repites','Done most often'),
+      [...bySrc.values()].sort((a,b)=>b.n-a.n).slice(0,5)
+        .map((g,k)=>({v:g.n+'×',sub:(k+1)+'. '+String(g.title||'')})),'var(--cp)',
+      L('Cuántas veces la marcaste, aunque sea varias en un día. Toca para ver la siguiente.','How many times you ticked it, even several in a day. Tap for the next one.')),
     statCarousel(L('Tags más hechos','Top tags'),
       [...byTag.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g,c],k)=>({v:g,sub:(k+1)+'. '+c+'×'})),'var(--ac)',
       L('Toca para ver el siguiente','Tap for the next one')),
-    statTile(L('Más hechas en un día','Most done in a day'),bdN?String(bdN):'—','var(--cg)',fmtD(bdD)+(bdN?L(' · cuenta toda tarea que marcaste',' · counts every task you ticked'):'')),
-    statTile(L('Con cronómetro','Timed'),String(new Set(timeLog().map(e=>e.rid).filter(Boolean)).size),'var(--ac)',L('tareas con algún tiempo','tasks with any time'))
+    statTile(L('Más hechas en un día','Most done in a day'),bdN?String(bdN):'—','var(--cg)',fmtD(bdD)+(bdN?L(' · cuenta toda tarea que marcaste',' · counts every task you ticked'):''))
   ));
   tl.appendChild(statBars(d14.map(d=>doneBy.get(d)||0),d14lbl,v=>String(v),
     {title:L('Hechas, últimos 14 días','Done, last 14 days'),hi:13}));
