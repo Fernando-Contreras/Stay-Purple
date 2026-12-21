@@ -13971,6 +13971,51 @@ function statTile(label,value,color,sub,when){
   if(when){s.title=when;s.style.cursor='help';}
   return s;
 }
+/* A tile that shows a ranking one place at a time: the first, then the second,
+   and so on, by itself every few seconds. Touching it moves on at once and
+   holds it still while a finger or the pointer is on it. The place it was at is
+   kept across redraws, or a redraw would always send it back to the first.
+   items: [{v: big text, sub: line under the label}] */
+const _carAt={};
+function statCarousel(label,items,color,when){
+  if(!items.length)return statTile(label,'—',color,'',when);
+  const s=dv('card2 ctr');
+  const n=dv('xl w7 mo');n.style.color=color||'var(--ac)';
+  const l=dv('xs dimmer mt4');l.textContent=label;
+  const b=dv('xs dimmer');b.style.cssText='overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;min-height:2.6em';
+  const dots=dv('row gap4');dots.style.cssText='justify-content:center;margin-top:4px';
+  const box=dv('');box.style.transition='opacity .18s';
+  box.appendChild(n);box.appendChild(l);box.appendChild(b);
+  s.appendChild(box);
+  if(items.length>1)s.appendChild(dots);
+  let i=Math.min(_carAt[label]||0,items.length-1),held=false;
+  const paint=()=>{
+    const it=items[i];n.textContent=it.v;b.textContent=it.sub||'';
+    dots.innerHTML='';
+    items.forEach((_,k)=>{const d=sp('',k===i?'●':'○');d.style.cssText='font-size:8px;opacity:'+(k===i?.9:.4);dots.appendChild(d);});
+  };
+  const go=()=>{
+    box.style.opacity='0';
+    setTimeout(()=>{i=(i+1)%items.length;_carAt[label]=i;paint();box.style.opacity='1';},180);
+  };
+  paint();
+  if(when){s.title=when;}
+  if(items.length>1){
+    s.style.cursor='pointer';
+    s.onclick=go;
+    s.addEventListener('pointerenter',()=>{held=true;});
+    s.addEventListener('pointerleave',()=>{held=false;});
+    s.addEventListener('touchstart',()=>{held=true;},{passive:true});
+    s.addEventListener('touchend',()=>{setTimeout(()=>{held=false;},3000);},{passive:true});
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const timer=setInterval(()=>{
+        if(!s.isConnected){clearInterval(timer);return;}
+        if(!held&&!document.hidden)go();
+      },4500);
+    }
+  }
+  return s;
+}
 function statGrid(...cards){const g=dv('g4 tiles mb10');g.style.gap='8px';cards.forEach(c=>c&&g.appendChild(c));return g;}
 /* Bars, one per day or hour, highest one full height; `hi` is the one coloured
    (today, the peak hour). Pressing or hovering a bar says its number. */
@@ -14160,8 +14205,12 @@ function renderMoreStats(){
     statTile(L('Atrasadas','Overdue'),String(late),late?'var(--ng)':'var(--cg)')
   ));
   tl.appendChild(statGrid(
-    statTile(L('La que más haces','Done most'),most?most.n+'×':'—','var(--cp)',most?String(most.title||''):''),
-    statTile(L('Tag más hecho','Top tag'),topTag?topTag[0]:'—','var(--ac)',topTag?topTag[1]+'×':''),
+    statCarousel(L('Las que más haces','Done most'),
+      [...bySrc.values()].sort((a,b)=>b.n-a.n).slice(0,5).map((g,k)=>({v:g.n+'×',sub:(k+1)+'. '+String(g.title||'')})),'var(--cp)',
+      L('Toca para ver la siguiente','Tap for the next one')),
+    statCarousel(L('Tags más hechos','Top tags'),
+      [...byTag.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g,c],k)=>({v:g,sub:(k+1)+'. '+c+'×'})),'var(--ac)',
+      L('Toca para ver el siguiente','Tap for the next one')),
     statTile(L('Más hechas en un día','Most done in a day'),bdN?String(bdN):'—','var(--cg)',fmtD(bdD)+(bdN?L(' · cuenta toda tarea que marcaste',' · counts every task you ticked'):'')),
     statTile(L('Con cronómetro','Timed'),String(new Set(timeLog().map(e=>e.rid).filter(Boolean)).size),'var(--ac)',L('tareas con algún tiempo','tasks with any time'))
   ));
