@@ -238,6 +238,8 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 @keyframes msSpark{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}
   100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15);opacity:0}}
 /* The day's flame: the same card, with a flame that breathes. */
+.bfire{filter:hue-rotate(195deg) saturate(1.5)}
+.ms-flame svg{width:80px;height:100px;filter:drop-shadow(0 0 22px #38bdf8)}
 .ms-flame{font-size:96px;animation:msFlame 1.1s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes msFlame{0%,100%{transform:scale(1) rotate(-2deg)}35%{transform:scale(1.1,1.16) rotate(2deg)}70%{transform:scale(.96,1.05) rotate(-1deg)}}
 /* A finished goal: the flag waves in the wind. */
@@ -2396,7 +2398,7 @@ function todayKey(){
 /* ═══ TRANSLATIONS i18n ═══ */
 const T={
 en:{
-  'lang-btn':'🇲🇽 ES','Auto-saved':'Saved','Synced':'☁️ Synced','Local':'💾 Local',
+  'lang-btn':'🇲🇽 ES','snd-on':'🔊 Sounds','snd-off':'🔇 Sound off','Auto-saved':'Saved','Synced':'☁️ Synced','Local':'💾 Local',
   'sync-broken':'⚠️ NOT SYNCING — this browser only','sync-fix':'Log out and back in to reconnect',
   'sync-held':'🛑 UPLOAD ON HOLD — this device looks out of date','sync-held-fix':'This device has fewer days than the cloud, so uploading was stopped to protect your data. Open this panel and use Pull from cloud to get the good copy.',
   'push-warn':'You are about to REPLACE the cloud with what is in this browser.\n\nThis browser: {local} days\nCloud: {cloud} days\n\nThe cloud has more. Continue anyway?',
@@ -2578,7 +2580,7 @@ en:{
   'tut1-flagged':'Your big goals show here (week, quarter, year).\nYour 🏁 has none yet, hence the ⚠️. You will make one later.',
   'tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.',
   'tut1-tick':'Tick this task as done.',
-  'tut1-half':'Half done: yellow 🟡, and the candle 🕯️ lights up.\nEvery day without red adds to your streak.',
+  'tut1-half':'Half done: yellow 🟡, and the blue fire lights up.\nEvery day without red adds to your streak.',
   'tut1-tick2':'Now tick your 🏁.',
   'tut1-untick':'Ticked one by mistake? Untick it the same way. Untick your 🏁 to link it to a goal later.',
   'tut1-vplay':'Play with these buttons for a while: they only change how you see your list. Press Next when you are done.',
@@ -2587,10 +2589,10 @@ en:{
   'tut-p1-end-toast':'Everything is open. Touch something new and I will explain it.',
   'tut-tours-skip':'No more tours','tut-tour':'Tour','tour-score':'Score','tour-pomo':'Pomodoro','tour-sw':'Stopwatch','tour-stats':'Statistics','tour-goals':'Goals','tour-diary':'Diary','tour-week':'Your week','tour-quad':'Quadrants','tour-form':'The full form','tour-cal':'Day calendar','tour-tags':'Tags','tour-select':'Select several','tour-list':'Your list',
   'tour-pomo-note':'Pomodoro: 25 minutes of focus, then a break. Each adds points. With a stopwatch running, it carries on by itself, with no breaks.','tour-list-note':'These buttons only change how you see your list:\n• This day / All\n• ☰ list · ▦ squares · ✜ quadrants\n• the order\n• hide timed tasks until a few hours before\nYour points do not change.','tut-tours-off':'No more tours. They stay under 🏛️ Stoic.',
-  'tut2-hi':'Part 2 🕯️\nHere: points, sleep and work, rewards, timers and long goals.',
+  'tut2-hi':'Part 2\nHere: points, sleep and work, rewards, timers and long goals.',
   'tut2-tab':'Open Score.',
   'tut2-points':'Your points. Everything you do adds up here.',
-  'tut2-streak':'Your streaks: days in a row doing something. 🕯️ counts days without red; a red day takes it back to zero.',
+  'tut2-streak':'Your streaks: days in a row doing something. The blue fire counts days without red; a red day takes it back to zero.',
   'tut2-back':'Go back to Plan.',
   'tut2-pomo':'Pomodoro: 25 minutes of focus, then a break. Each one adds points. Tap ▶, or Next if not now.',
   'tut2-sw':'Stopwatch: to compete with yourself. Beat your record on a task, or pile up hours on a project. Tap ▶.',
@@ -2779,7 +2781,7 @@ en:{
   'ej-dur':'e.g. 2h30m',
 },
 es:{
-  'lang-btn':'🇺🇸 EN','Auto-saved':'Guardado','Synced':'☁️ Sincronizado','Local':'💾 Local',
+  'lang-btn':'🇺🇸 EN','snd-on':'🔊 Sonidos','snd-off':'🔇 Sin sonido','Auto-saved':'Guardado','Synced':'☁️ Sincronizado','Local':'💾 Local',
   'sync-broken':'⚠️ SIN SINCRONIZAR — solo en este navegador','sync-fix':'Cierra sesión y vuelve a entrar para reconectar',
   'sync-held':'🛑 SUBIDA DETENIDA — este dispositivo se ve desactualizado','sync-held-fix':'Este dispositivo tiene menos días que la nube, así que se detuvo la subida para proteger tus datos. Abre este panel y usa Traer de la nube para bajar la copia buena.',
   'push-warn':'Estás a punto de REEMPLAZAR la nube con lo que hay en este navegador.\n\nEste navegador: {local} días\nNube: {cloud} días\n\nLa nube tiene más. ¿Continuar de todos modos?',
@@ -2961,7 +2963,7 @@ es:{
   'tut1-flagged':'Aquí salen tus metas grandes (semana, trimestre, año).\nTu 🏁 aún no tiene, por eso el ⚠️. La creas después.',
   'tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.',
   'tut1-tick':'Marca esta tarea como hecha.',
-  'tut1-half':'Mitad hecha: amarillo 🟡 y se prende la vela 🕯️.\nCada día sin rojo suma a tu racha.',
+  'tut1-half':'Mitad hecha: amarillo 🟡 y se prende el fuego azul.\nCada día sin rojo suma a tu racha.',
   'tut1-tick2':'Ahora marca tu 🏁.',
   'tut1-untick':'¿Marcaste una por error? Se desmarca igual. Desmarca tu 🏁 para ligarla después a una meta.',
   'tut1-vplay':'Juega un rato con estos botones: solo cambian cómo ves tu lista. Cuando acabes, dale Siguiente.',
@@ -2970,10 +2972,10 @@ es:{
   'tut-p1-end-toast':'Todo abierto. Toca algo nuevo y te lo explico.',
   'tut-tours-skip':'Sin más tours','tut-tour':'Tour','tour-score':'Puntaje','tour-pomo':'Pomodoro','tour-sw':'Cronómetro','tour-stats':'Estadísticas','tour-goals':'Metas','tour-diary':'Diario','tour-week':'Tu semana','tour-quad':'Cuadrantes','tour-form':'El formulario completo','tour-cal':'Calendario del día','tour-tags':'Etiquetas','tour-select':'Elegir varias','tour-list':'Tu lista',
   'tour-pomo-note':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Con un cronómetro prendido, sigue solo y sin descansos.','tour-list-note':'Estos botones solo cambian cómo ves tu lista:\n• Este día / Todos\n• ☰ lista · ▦ cuadritos · ✜ cuadrantes\n• el orden\n• esconder las que tienen hora hasta unas horas antes\nTus puntos no cambian.','tut-tours-off':'Sin más tours. Siguen en 🏛️ Stoic.',
-  'tut2-hi':'Parte 2 🕯️\nAquí: puntos, sueño y trabajo, recompensas, cronómetros y metas largas.',
+  'tut2-hi':'Parte 2\nAquí: puntos, sueño y trabajo, recompensas, cronómetros y metas largas.',
   'tut2-tab':'Abre Puntaje.',
   'tut2-points':'Tus puntos. Todo lo que haces suma aquí.',
-  'tut2-streak':'Tus rachas: días seguidos haciendo algo. 🕯️ cuenta días sin rojo; un día rojo la regresa a cero.',
+  'tut2-streak':'Tus rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
   'tut2-back':'Regresa a Plan.',
   'tut2-pomo':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Dale ▶, o Siguiente si no es momento.',
   'tut2-sw':'Cronómetro: para competir contra ti. Rompe tu récord en una tarea o junta horas en un proyecto. Dale ▶.',
@@ -10200,6 +10202,7 @@ function renderReminderRow(r,tk,opts){
     const leaves=!doneToday&&!opts.keepsDone&&
                  !(STATE.view.scope==='all'&&r.repeat);
     cb.onchange=()=>{
+      if(cb.checked)sndPlay('tick');
       if(!leaves){toggleReminder(r.id,!!opts.peeking);return rd();}
       leaveThen(row,()=>{toggleReminder(r.id,!!opts.peeking);rd();});
     };
@@ -11039,14 +11042,203 @@ function daysNotRedBefore(tk){
   }
   return n;
 }
+/* ═══ SOUNDS ═══════════════════════════════════════════════════════════════
+   Every celebration has a sound of its own, made in code (no audio files, so the
+   app stays one file). Nothing here is a stock effect: they are built from the
+   same few ingredients — a glass bell, a soft plucked note, a slow warm pad,
+   bursts of filtered noise — put together differently for each moment, in one
+   key (D, with the raised fourth) so that whatever plays next sounds like it
+   belongs with the last. Quiet on purpose: they sit under the pomodoro chime,
+   which is a warning and keeps its own voice. One switch turns all of them off
+   (in the rules window); it is remembered on this device only. ══════════════ */
+const SND_KEY='st_sound';
+function soundOn(){try{return localStorage.getItem(SND_KEY)!=='0';}catch(e){return true;}}
+function setSound(on){try{localStorage.setItem(SND_KEY,on?'1':'0');}catch(e){}}
+const hz=m=>440*Math.pow(2,(m-69)/12);   // a note by its MIDI number
+const _sndBus=new WeakMap();
+// The mixing desk of one audio context: a dry path, a reverb path, a limiter at the end.
+function sndBus(ctx){
+  let b=_sndBus.get(ctx);if(b)return b;
+  const comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-14;comp.knee.value=12;comp.ratio.value=8;comp.attack.value=.004;comp.release.value=.25;
+  const master=ctx.createGain();master.gain.value=.75;master.connect(comp);comp.connect(ctx.destination);
+  const dry=ctx.createGain();dry.connect(master);
+  const wet=ctx.createGain();wet.gain.value=.45;
+  const conv=ctx.createConvolver();
+  const len=Math.floor(ctx.sampleRate*2.4),buf=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8);}
+  conv.buffer=buf;wet.connect(conv);conv.connect(master);
+  const nbuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+  {const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  b={dry,wet,nbuf};_sndBus.set(ctx,b);return b;
+}
+function sndRoute(ctx,node,send){
+  const b=sndBus(ctx);node.connect(b.dry);
+  if(send){const s=ctx.createGain();s.gain.value=send;node.connect(s);s.connect(b.wet);}
+}
+function sndEnv(g,t,a,peak,d){
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),t+a);
+  g.gain.exponentialRampToValueAtTime(.0001,t+a+d);
+}
+// A glass bell: a pitch and the uneven overtones that make it ring rather than hum.
+function sndBell(ctx,f,t,vel,dur,send){
+  [[1,1],[2.76,.5],[5.4,.22],[8.93,.1]].forEach(([r,a],i)=>{
+    if(f*r>12000)return;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=f*r;
+    sndEnv(g,t,.004,vel*a,dur/(1+i*.9));
+    o.connect(g);sndRoute(ctx,g,send);o.start(t);o.stop(t+dur+.1);
+  });
+}
+// A soft plucked note: a triangle wave whose brightness dies away quickly.
+function sndPluck(ctx,f,t,vel,dur,send){
+  const o=ctx.createOscillator(),fl=ctx.createBiquadFilter(),g=ctx.createGain();
+  o.type='triangle';o.frequency.value=f;
+  fl.type='lowpass';fl.frequency.setValueAtTime(Math.min(9000,f*7),t);fl.frequency.exponentialRampToValueAtTime(f*1.4,t+dur);
+  sndEnv(g,t,.003,vel,dur);
+  o.connect(fl);fl.connect(g);sndRoute(ctx,g,send);o.start(t);o.stop(t+dur+.1);
+}
+// A slow warm chord: two slightly detuned saws per note, opening up as it swells.
+function sndPad(ctx,freqs,t,dur,vel,send){
+  freqs.forEach(f=>{
+    [-7,7].forEach(det=>{
+      const o=ctx.createOscillator(),fl=ctx.createBiquadFilter(),g=ctx.createGain();
+      o.type='sawtooth';o.frequency.value=f;o.detune.value=det;
+      fl.type='lowpass';fl.Q.value=.6;
+      fl.frequency.setValueAtTime(600,t);fl.frequency.linearRampToValueAtTime(1700,t+dur*.6);
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.linearRampToValueAtTime(vel/2,t+Math.min(.5,dur*.3));
+      g.gain.setValueAtTime(vel/2,t+dur*.55);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(fl);fl.connect(g);sndRoute(ctx,g,send);o.start(t);o.stop(t+dur+.1);
+    });
+  });
+}
+// Filtered noise that travels from one pitch to another: a rush, a snap, a shimmer.
+function sndNoise(ctx,t,dur,o){
+  const src=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();
+  src.buffer=sndBus(ctx).nbuf;src.loop=true;
+  fl.type=o.type||'bandpass';fl.Q.value=o.q||1;
+  fl.frequency.setValueAtTime(o.f0,t);fl.frequency.exponentialRampToValueAtTime(o.f1,t+dur);
+  sndEnv(g,t,o.a||.01,o.vel,dur);
+  src.connect(fl);fl.connect(g);sndRoute(ctx,g,o.send||0);src.start(t);src.stop(t+dur+.1);
+}
+function sndThump(ctx,t,vel,f0,f1,dur){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  sndEnv(g,t,.006,vel,dur);o.connect(g);sndRoute(ctx,g,.15);o.start(t);o.stop(t+dur+.1);
+}
+// Tiny dry ticks, thinning out: a fire settling.
+function sndCrackle(ctx,t,dur,count,vel){
+  for(let k=0;k<count;k++){
+    const at=t+dur*Math.pow(Math.random(),1.7);
+    sndNoise(ctx,at,.02,{type:'highpass',f0:3200+Math.random()*2500,f1:3300+Math.random()*2500,q:.7,vel:vel*(.4+Math.random()*.6),a:.002,send:.1});
+  }
+}
+/* The sounds. Each is given the audio context and the moment to start. Notes are
+   MIDI numbers: 50 = D3, 62 = D4, 74 = D5, 86 = D6. */
+const SFX={
+  // The day's blue fire catching: a low breath, a rush, the crackle settling, then bells above it.
+  flame(c,t,n){
+    sndThump(c,t,.5,95,42,.5);
+    sndNoise(c,t,.7,{f0:180,f1:2600,q:.9,vel:.2,send:.35,a:.06});
+    sndCrackle(c,t+.25,1.1,16,.05);
+    sndPad(c,[hz(52),hz(59)],t+.2,2.2,.05,.6);
+    [[76,.42],[83,.62],[88,.92]].forEach(([m,dt],i)=>sndBell(c,hz(m),t+dt,.17-i*.03,2.6,.7));
+    if(n>=7)sndBell(c,hz(80),t+.52,.12,2.4,.7);
+  },
+  // The day's flags down: the snap of cloth, three notes climbing in fifths, a bell over them.
+  flag(c,t){
+    sndNoise(c,t,.14,{f0:900,f1:4200,q:1.4,vel:.2,send:.2,a:.004});
+    [[62,0],[69,.1],[74,.22]].forEach(([m,dt])=>sndPluck(c,hz(m),t+.04+dt,.22,.55,.35));
+    sndBell(c,hz(81),t+.38,.16,2.2,.7);
+    sndPad(c,[hz(50),hz(57),hz(62)],t+.1,1.8,.05,.6);
+  },
+  // A task ticked: one small dry note.
+  tick(c,t){sndPluck(c,hz(79),t,.07,.16,.2);},
+  // Switching sounds on: a single soft bell, so you know they are.
+  hello(c,t){sndBell(c,hz(74),t,.12,1.6,.6);},
+  // The seven medals, each with the character of its name.
+  medal(c,t,k){
+    const M=[
+      // 0 · constancy: a fire kindled, warm and low
+      ()=>{sndCrackle(c,t,1.2,18,.05);sndPad(c,[hz(50),hz(57)],t,2.6,.06,.6);
+           sndBell(c,hz(69),t+.3,.18,2.4,.7);sndBell(c,hz(76),t+.75,.15,2.4,.7);},
+      // 1 · discipline: a spark and a fast climb
+      ()=>{sndNoise(c,t,.16,{type:'highpass',f0:800,f1:7000,q:.8,vel:.16,a:.003,send:.2});
+           [78,81,83,86].forEach((m,i)=>sndPluck(c,hz(m),t+.06+i*.06,.2,.35,.4));
+           sndBell(c,hz(90),t+.34,.15,2.2,.7);},
+      // 2 · temperance: water — a roll of soft notes with a wash under them
+      ()=>{sndNoise(c,t,1.6,{f0:300,f1:1400,q:.5,vel:.05,a:.5,send:.5});
+           [64,71,76,78,83,88].forEach((m,i)=>sndPluck(c,hz(m),t+i*.09,.16,.9,.8));
+           sndBell(c,hz(88),t+.62,.12,2.6,.8);},
+      // 3 · fortitude: a blade drawn, low steady fifths under it
+      ()=>{sndNoise(c,t,.55,{type:'highpass',f0:2000,f1:9000,q:.8,vel:.13,a:.02,send:.3});
+           sndThump(c,t+.05,.4,80,40,.45);sndPad(c,[hz(38),hz(45),hz(50)],t+.1,2.8,.07,.5);
+           sndBell(c,hz(69),t+.3,.2,2.6,.6);sndBell(c,hz(74),t+.55,.2,2.8,.6);},
+      // 4 · virtue: stately, a wide quiet chord and slow bells stepping up
+      ()=>{sndPad(c,[hz(50),hz(57),hz(64),hz(71)],t,3.6,.07,.7);
+           [[69,.35],[76,.95],[78,1.55],[83,2.15]].forEach(([m,dt])=>sndBell(c,hz(m),t+dt,.17,3,.7));},
+      // 5 · wisdom: a deep resonance, two low notes like an owl, then stars
+      ()=>{sndBell(c,hz(38),t,.4,5.5,.9);sndBell(c,hz(45),t+.05,.22,5,.9);
+           [[64,.7],[62,1.25]].forEach(([m,dt])=>sndPluck(c,hz(m),t+dt,.18,.8,.7));
+           sndPad(c,[hz(50),hz(57),hz(62)],t+.2,3.6,.06,.7);
+           [81,86,88].forEach((m,i)=>sndBell(c,hz(m),t+1.9+i*.28,.1,3,.8));},
+      // 6 · ataraxia: a long drone, glass climbing slowly through three octaves
+      ()=>{sndPad(c,[hz(38),hz(45),hz(52)],t,5.4,.07,.8);
+           sndNoise(c,t+.4,3,{f0:1200,f1:6500,q:.6,vel:.035,a:1.2,send:.8});
+           [62,69,76,81,88,93].forEach((m,i)=>sndBell(c,hz(m),t+.5+i*.5,.13,3.4,.85));}
+    ];
+    (M[k]||M[0])();
+  },
+  /* A goal finished: the longer the goal, the fuller it is — a nod, a phrase, a
+     fanfare. All three are the same tune (A–E–F#–B–A) so they are one family. */
+  goal(c,t,kind){
+    const big=kind==='year',mid=kind==='quarter';
+    sndPad(c,big?[hz(38),hz(45),hz(52),hz(59)]:mid?[hz(50),hz(57),hz(64)]:[hz(50),hz(57)],t,big?5:mid?3.6:2.4,big?.08:.06,.7);
+    const tune=big?[[69,0],[76,.34],[78,.68],[83,1.02],[81,1.7]]
+              :mid?[[69,0],[76,.3],[78,.6],[83,.95]]
+              :[[69,0],[76,.28]];
+    tune.forEach(([m,dt],i)=>{
+      sndPluck(c,hz(m),t+.05+dt,.2,.7,.5);
+      sndBell(c,hz(m+12),t+.05+dt,.13,big?3:2.2,.7);
+    });
+    if(big){
+      sndBell(c,hz(38),t+1.6,.38,6,.9);sndBell(c,hz(45),t+1.62,.2,5.5,.9);
+      sndNoise(c,t+1.5,2.4,{f0:2000,f1:9000,q:.6,vel:.04,a:.8,send:.8});
+      [86,90,93].forEach((m,i)=>sndBell(c,hz(m),t+2.3+i*.25,.1,3.2,.85));
+    }else if(mid){
+      sndBell(c,hz(86),t+1.3,.15,3,.8);
+    }
+  }
+};
+/* Played from a press or from something a press caused. A context that is still
+   asleep is woken first; if that takes long, the moment has passed and a sound
+   with no cause is worse than none. */
+function sndPlay(name,arg){
+  if(!soundOn())return;
+  const ctx=audioCtx();if(!ctx)return;
+  const asked=Date.now();
+  const go=()=>{try{SFX[name](ctx,ctx.currentTime+.04,arg);}catch(e){}};
+  if(ctx.state==='running')go();
+  else ctx.resume().then(()=>{if(ctx.state==='running'&&Date.now()-asked<1500)go();}).catch(()=>{});
+}
+// The first touch of any kind wakes the audio up, so what comes after can be heard.
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(soundOn())unlockAudio();},{passive:true}));
+const BLUE_FLAME='<svg viewBox="0 0 100 130" width="1em" height="1.25em" aria-hidden="true"><defs>'
+  +'<linearGradient id="bfo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#bae6fd"/></linearGradient>'
+  +'<linearGradient id="bfi" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>'
+  +'<path fill="url(#bfo)" d="M50 3C55 30 84 46 84 86c0 25-15 41-34 41S16 111 16 86c0-22 12-32 20-46 3 12 8 18 13 22C48 44 46 22 50 3z"/>'
+  +'<path fill="url(#bfi)" opacity=".92" d="M50 58c3 15 19 24 19 44 0 15-9 23-19 23s-19-8-19-23c0-12 8-18 13-28 2 6 4 9 6 11-1-9-1-17 0-27z"/></svg>';
 function showDayFlame(o){
   const {n,candle,flag}=o;
   const ov=dv('ms-ov');
   const card=dv('ms-card');
-  // A candle, not 🔥: the flame is already the 10-day medal and the two
+  // A BLUE fire, drawn: the orange 🔥 is already the 10-day medal and the two
   // would read as the same thing.
-  card.style.setProperty('--ms',candle?'#fbbf24':'#2dd4bf');
-  const ico=candle?`<div class="ms-ico ms-flame">🕯️</div>`:`<div class="ms-ico ms-flag">🏁</div>`;
+  card.style.setProperty('--ms',candle?'#38bdf8':'#2dd4bf');
+  const ico=candle?`<div class="ms-ico ms-flame">${BLUE_FLAME}</div>`:`<div class="ms-ico ms-flag">🏁</div>`;
   const word=candle?(n===1?t('flame-new'):t('flame-days')):t('goal-day-done');
   const sub=candle?t('flame-sub'):t('flag-streak-sub');
   card.innerHTML=ico+
@@ -11064,6 +11256,7 @@ function showDayFlame(o){
   }
   ov.appendChild(card);
   document.body.appendChild(ov);
+  if(candle)sndPlay('flame',n);else sndPlay('flag');
   const close=()=>{if(!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>ov.remove(),620);};
   ov.onclick=close;
   setTimeout(close,flag?3200:2800);
@@ -11105,6 +11298,7 @@ function showGoalDone(g,tries){
   }
   ov.appendChild(card);
   document.body.appendChild(ov);
+  sndPlay('goal',g.kind);
   const close=()=>{if(!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>ov.remove(),620);};
   ov.onclick=close;
   setTimeout(close,fx.ms);
@@ -11128,6 +11322,7 @@ function showMilestone(m){
   }
   ov.appendChild(card);
   document.body.appendChild(ov);
+  sndPlay('medal',Math.max(0,MILESTONES.indexOf(tier)));
   // It leaves on its own; a click only asks it to leave sooner.
   const close=()=>{if(!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>ov.remove(),620);};
   ov.onclick=close;
@@ -11513,8 +11708,8 @@ function renderDebugModal(){
   panel.appendChild(dv('xs dimmer up ls mt12 mb6','Animaciones'));
   const an=dv('row gap6');an.style.flexWrap='wrap';
   const play=(fn)=>()=>{close();setTimeout(fn,250);};
-  [['🕯️ Vela (racha 7)',()=>showDayFlame({n:7,candle:true})],
-   ['🕯️ Vela (nueva)',()=>showDayFlame({n:1,candle:true})],
+  [['🔥 Llama azul (racha 7)',()=>showDayFlame({n:7,candle:true})],
+   ['🔥 Llama azul (nueva)',()=>showDayFlame({n:1,candle:true})],
    ['🏁 Banderas (racha 5)',()=>showDayFlame({n:5,flag:true})],
    ['🏁 Meta semanal',()=>showGoalDone(debugSampleGoal('week'))],
    ['🏁 Meta trimestral',()=>showGoalDone(debugSampleGoal('quarter'))],
@@ -12596,7 +12791,7 @@ function renderStreaks(sk_){
     const n=daysNotRedBefore(todayKey())+(CALC.status(pct,!!td.flagCompleted)!=='red'?1:0);
     const c=dv('skc pos');
     c.appendChild(dv('skn ac',String(n)));
-    c.appendChild(dv('skl','🕯️ '+t('sk-candle')));
+    c.appendChild(dv('skl','<span class="bfire">🔥</span> '+t('sk-candle')));
     pg.appendChild(c);
   }
   // Each run appears with the part of the app it counts (see FEATURE_STAGE).
@@ -15384,7 +15579,11 @@ function renderRules(onClose){
   wrap.appendChild(hd);
   const acts=dv('row gap8 mb12');acts.style.flexWrap='wrap';acts.dataset.tut='hdr-acts';
   acts.appendChild(bt('btn-ghost btn-sm',STATE.theme==='light'?t('dark'):t('light'),toggleTheme));
-  acts.appendChild(bt('btn-ghost btn-sm',t('lang-btn'),toggleLang));
+  acts.appendChild(bt('btn-ghost btn-sm',soundOn()?t('snd-on'):t('snd-off'),()=>{
+    const on=!soundOn();setSound(on);
+    if(on){unlockAudio();sndPlay('hello');}
+    render();
+  }));
   // Back to a paused tutorial, or the list of its parts.
   if(ONBOARDING_PUBLIC||debugAllowed()){
     const tb=bt('btn-ghost btn-sm','🎓 '+t('tut-replay'),()=>{STATE.showRules=false;render();tutReplay();});
