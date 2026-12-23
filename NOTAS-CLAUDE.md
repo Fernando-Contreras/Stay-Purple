@@ -115,6 +115,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 ## Wrapped (2026-12-22)
 - `renderWrappedCard`/`renderWrappedModal` en Estadísticas; `wrData` junta los números, `wrSlides` define cada imagen y `wrPaint(cv,s,T)` la dibuja en canvas: `T` = milisegundos en pantalla; sin `T` sale la imagen final, que es la que se comparte. El video (`record`) graba el canvas visible con MediaRecorder, solo mp4.
 - Pantalla completa (2026-12-23): `.wr-ov`/`.wr-stage`. `fit()` acomoda la imagen (en celular a todo lo ancho, con `bg` pintando el mismo degradado hasta los bordes) y los controles van encima. Los toques viven en `panel`; los avisos salen con `say()`.
+- Un solo botón (Juan, 2026-12-23): Compartir = video. No hay Guardar aparte: para la imagen, captura de pantalla (dejando presionado se esconden los botones). `navigator.share` exige un toque reciente; por eso existe «Enviar video» al terminar de grabar.
 - **Privacidad:** es para publicar. Las recompensas van SOLO en la imagen «Mis gustos» (Juan lo pidió), con botón para ocultar nombres; nunca en el resumen ni en rachas de «sin…» (`MEDAL_KINDS` con `rw`). Nunca notas ni diario.
 - Lo importante va entre y=250 y y=1580: fuera de ahí, Instagram y WhatsApp ponen sus botones.
 - En enero el año es el anterior; en los primeros 7 días del mes, el mes es el anterior. «Lo que más hice» sale del `log`, que se recorta, y por eso dice «desde el…».

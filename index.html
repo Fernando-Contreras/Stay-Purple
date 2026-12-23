@@ -2763,7 +2763,7 @@ en:{
   'push-needlogin':'Sign in first — alerts need your account.',
   'push-denied':'Notifications are blocked for this site. Allow them in the browser settings and try again.',
   'push-failed':'Could not turn alerts on. Try again in a moment.',
-  'wr-title':'Your wrapped','wr-card':'Your {p} in Stoa','wr-card-sub':'Pictures ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the sides to go back or on.','wr-hint-play':'Tap the sides. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-video':'Video','wr-vid-rec':'🔴 Recording… wait a few seconds.','wr-vid-ok':'Your video is ready: share it or save it.','wr-vid-no':'The video could not be made. Save the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
+  'wr-title':'Your wrapped','wr-card':'Your {p} in Stoa','wr-card-sub':'Pictures ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the sides to go back or on.','wr-hint-play':'Tap the sides. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-send':'Send video','wr-vid-rec':'🎬 Making your video… a few seconds.','wr-vid-ok':'Your video is ready. Tap Send.','wr-vid-no':'The video could not be made. Share the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
   'wk-title':'Week at a glance','wk-vs':'vs','wk-this':'Last 7 days','wk-last':'The 7 before','wk-before':'Week before','wk-view-now':'This vs last','wk-view-back':'Last vs the one before',
   'wk-points':'Points','wk-tasks':'Tasks completed','wk-goals':'Goals closed','wk-pom':'Pomodoros',
   'wk-work':'Work','wk-sleep':'Sleep per day','slp-of':'({n} of {m} days)','wk-reds':'Red days','wk-purples':'Purple days','wk-greens':'Green days','wk-yellows':'Yellow days','wk-best':'Best day',
@@ -3147,7 +3147,7 @@ es:{
   'push-needlogin':'Inicia sesión primero — los avisos necesitan tu cuenta.',
   'push-denied':'Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador y vuelve a intentar.',
   'push-failed':'No se pudieron prender los avisos. Intenta de nuevo en un momento.',
-  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stoa','wr-card-sub':'Imágenes listas para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca a los lados para avanzar o regresar.','wr-hint-play':'Toca a los lados. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-video':'Video','wr-vid-rec':'🔴 Grabando… espera unos segundos.','wr-vid-ok':'Tu video está listo: compártelo o guárdalo.','wr-vid-no':'No se pudo hacer el video. Guarda la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
+  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stoa','wr-card-sub':'Imágenes listas para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca a los lados para avanzar o regresar.','wr-hint-play':'Toca a los lados. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-send':'Enviar video','wr-vid-rec':'🎬 Preparando tu video… unos segundos.','wr-vid-ok':'Tu video está listo. Toca Enviar.','wr-vid-no':'No se pudo hacer el video. Comparte la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
   'wk-title':'La semana de un vistazo','wk-vs':'contra','wk-this':'Últimos 7 días','wk-last':'Los 7 anteriores','wk-before':'Antepasada','wk-view-now':'Esta vs. pasada','wk-view-back':'Pasada vs. antepasada',
   'wk-points':'Puntos','wk-tasks':'Tareas completadas','wk-goals':'Metas cerradas','wk-pom':'Pomodoros',
   'wk-work':'Trabajo','wk-sleep':'Sueño por día','slp-of':'({n} de {m} días)','wk-reds':'Días rojos','wk-purples':'Días morados','wk-greens':'Días verdes','wk-yellows':'Días amarillos','wk-best':'Mejor día',
@@ -8724,7 +8724,7 @@ function renderWrappedModal(){
   const top=dv('wr-top'),bars=dv('wr-bars'),chips=dv('wr-row');top.appendChild(bars);top.appendChild(chips);panel.appendChild(top);
   const bot=dv('wr-bot'),msg=dv('wr-msg off'),acts=dv('wr-row');msg.setAttribute('role','status');
   bot.appendChild(msg);bot.appendChild(acts);panel.appendChild(bot);
-  let msgT=0,hinted=false;
+  let msgT=0,hinted=false,noVid=false;   // noVid: filming failed here, so the picture is shared instead
   // A line over the buttons. With a time it goes away by itself, so it never stays on the picture.
   const say=(txt,ms)=>{clearTimeout(msgT);if(txt)msg.textContent=txt;msg.classList.toggle('off',!txt);if(txt&&ms)msgT=setTimeout(()=>msg.classList.add('off'),ms);};
   let slides=[],D=null,blob=null,turn=0;
@@ -8744,10 +8744,15 @@ function renderWrappedModal(){
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
     say(t('wr-saved'),4000);
   };
-  const share=async f=>{
+  const share=async(f,auto)=>{
     try{await navigator.share({files:[f]});}
-    // Closing the share sheet is not a failure; anything else still leaves the file saved.
-    catch(e){if(e&&e.name!=='AbortError')save(f);}
+    catch(e){
+      // Closing the share sheet is not a failure; anything else still leaves the file saved.
+      if(e&&e.name==='AbortError')return;
+      /* A phone only opens the sheet right after a tap, and the filming may have taken
+         longer than that: then the video waits, ready, for one more tap. */
+      if(auto)say(t('wr-vid-ok'));else save(f);
+    }
   };
   // Only mp4: it is the one Instagram and WhatsApp take. A browser that cannot make it has no button.
   const mp4=()=>typeof MediaRecorder!=='undefined'&&cv.captureStream?['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m)):'';
@@ -8755,16 +8760,19 @@ function renderWrappedModal(){
   const record=()=>{
     const type=mp4(),parts=[],name=nameOf('mp4'),mine=turn;if(!type||rec)return;
     wrPaint(cv,slides[STATE.wrIdx],0);
-    let r;try{r=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});}catch(e){say(t('wr-vid-no'),5000);return;}
+    let r;try{r=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});}catch(e){noVid=true;buttons();say(t('wr-vid-no'),5000);return;}
     rec=r;video=null;T=0;held=false;setPlay(true);
     r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
     const end=()=>{r.stream.getTracks().forEach(k=>k.stop());if(rec===r)rec=null;};
-    r.onerror=()=>{end();if(ov.isConnected){buttons();say(t('wr-vid-no'),5000);}};
+    r.onerror=()=>{noVid=true;end();if(ov.isConnected){buttons();say(t('wr-vid-no'),5000);}};
     r.onstop=()=>{
       end();if(!ov.isConnected||mine!==turn)return;
       setPlay(false);
       if(parts.length)video=new File(parts,name,{type:'video/mp4'});
-      buttons();say(t(video?'wr-vid-ok':'wr-vid-no'),5000);
+      buttons();
+      if(!video){noVid=true;buttons();say(t('wr-vid-no'),5000);}
+      else if(canShare(video)){say('');share(video,true);}
+      else save(video);
     };
     r.start();buttons();
   };
@@ -8793,12 +8801,15 @@ function renderWrappedModal(){
     bk.disabled=!!rec||!STATE.wrIdx;nx.disabled=!!rec||STATE.wrIdx===slides.length-1;
     if(rec){say(t('wr-vid-rec'));return;}
     const s=slides[STATE.wrIdx];
-    const can=canShare(video||new File(['x'],'x.png',{type:'image/png'}));
-    // What is being sent is the finished picture, so that is what stays on screen.
-    const get=async f=>{setPlay(false);if(!video){T=s.dur;wrPaint(cv,s);if(fill)fill.style.width='100%';}f(video||await image());};
-    if(can)acts.appendChild(bt('on','📤 '+t('wr-share'),()=>get(share)));
-    acts.appendChild(bt(can?'':'on','⬇️ '+t('wr-save'),()=>get(save)));
-    if(!video&&!calm&&mp4())acts.appendChild(bt('','🎬 '+t('wr-video'),record));
+    /* One button. It films this picture and shares the video; where there is no video (less
+       motion, or a browser without mp4) it is the finished picture that goes. */
+    const film=!calm&&!noVid&&!!mp4(),can=canShare(film?new File(['x'],'x.mp4',{type:'video/mp4'}):new File(['x'],'x.png',{type:'image/png'}));
+    const give=f=>can?share(f):save(f);
+    acts.appendChild(bt('on',can?'📤 '+t(video?'wr-send':'wr-share'):'⬇️ '+t('wr-save'),async()=>{
+      if(video){give(video);return;}
+      if(film){record();return;}
+      setPlay(false);T=s.dur;wrPaint(cv,s);if(fill)fill.style.width='100%';give(await image());
+    }));
     if(s.id==='top'||s.id==='treats')acts.appendChild(bt('',(STATE.wrHide?'👁️ ':'🙈 ')+t(STATE.wrHide?'wr-names-on':'wr-names-off'),()=>{STATE.wrHide=!STATE.wrHide;show(4000);}));
   }
   function show(from){
