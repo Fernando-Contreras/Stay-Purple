@@ -25,6 +25,24 @@ webpush.setVapidDetails(
 
 const WINDOW_MIN = 30;
 
+// The open tasks of one user, and nothing else of the planner. This runs 1,440 times a day: reading the
+// whole planner (its log of finished tasks above all) burned ~260 MB of egress a day, over the free quota.
+// While this instance stays warm and the row has not changed, only its stamp is read.
+const kept = new Map<string, { at: unknown; reminders: any[] }>();
+async function remindersOf(uid: string): Promise<any[]> {
+  const had = kept.get(uid);
+  if (had) {
+    const { data: s } = await sb.from("stoic_data").select("saved_at").eq("user_id", uid).maybeSingle();
+    if (s && s.saved_at != null && s.saved_at === had.at) return had.reminders;
+  }
+  const { data: row, error } = await sb.from("stoic_data")
+    .select("saved_at, reminders:planner->reminders").eq("user_id", uid).maybeSingle();
+  if (error) { console.error("reading reminders failed", error.message); return []; }
+  const reminders = Array.isArray(row?.reminders) ? row!.reminders as any[] : [];
+  kept.set(uid, { at: row?.saved_at, reminders });
+  return reminders;
+}
+
 function localNow(tz: string) {
   const p = new Intl.DateTimeFormat("en-CA", {
     timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
@@ -101,8 +119,7 @@ Deno.serve(async (req) => {
     const tz = list[0].tz || "America/Cancun";
     const { date, min } = localNow(tz);
 
-    const { data: row } = await sb.from("stoic_data").select("planner").eq("user_id", uid).maybeSingle();
-    const reminders: any[] = row?.planner?.reminders ?? [];
+    const reminders = await remindersOf(uid);
 
     const since = new Date(Date.now() - 3 * 86400000).toISOString();
     const { data: sent } = await sb.from("push_sent").select("key").eq("user_id", uid).gte("sent_at", since);

@@ -2407,8 +2407,16 @@ function tzOffsetHours(tz){
   }catch(e){return 0;}
 }
 
+/* Asked thousands of times per draw, and turning a moment into a date in a zone is slow.
+   The answer can only change with the minute or the zone, so it is worked out once for each. */
+let _tkMin=-1,_tkTz='',_tkVal='';
 function todayKey(){
-  return new Date(CLOCK.now()).toLocaleDateString('en-CA',{timeZone:appTZ()});
+  const now=CLOCK.now(),min=Math.floor(now/60000),tz=appTZ();
+  if(min!==_tkMin||tz!==_tkTz){
+    _tkVal=new Date(now).toLocaleDateString('en-CA',{timeZone:tz});
+    _tkMin=min;_tkTz=tz;
+  }
+  return _tkVal;
 }
 
 
@@ -3576,10 +3584,41 @@ function cleanBase(id){return Math.round(rewardCost(rewardById(id))/10);}
    ends every run, good or bad — read here by today's runs AND by the ones past days are scored with, or a
    reward cost one thing today and another tomorrow. */
 function dayNum(k){return Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))/864e5;}
+/* A day written out, in either language. Building the formatter is the slow part, so each is built once. */
+const _dateFmt={};
+function dateWords(day,isEs,opts){
+  const k=(isEs?'es':'en')+JSON.stringify(opts);
+  const f=_dateFmt[k]||(_dateFmt[k]=new Intl.DateTimeFormat(isEs?'es-MX':'en-US',opts));
+  return f.format(new Date(day+'T12:00:00'));
+}
 function unbroken(sorted){
   let i=sorted.length;
   while(i>0&&!sorted[i-1]._gap&&(i===sorted.length||dayNum(sorted[i].date)-dayNum(sorted[i-1].date)===1))i--;
   return sorted.slice(i);
+}
+/* unbroken() of every day up to and including `date`. Scoring asks this for each day of history, and
+   sorting it all again every time made a page of statistics cost days × days. The sorted list is kept
+   per history array and checked against it on every call (same days, same dates), so an edit is
+   always seen; from[i] is where the run that reaches day i began. */
+const _runs=new WeakMap();
+function unbrokenTo(hist,date){
+  let c=_runs.get(hist);
+  let ok=!!c&&c.src.length===hist.length;
+  for(let i=0;ok&&i<hist.length;i++){const d=hist[i];if(d!==c.src[i]||d.date!==c.dates[i]||!!d._gap!==c.gaps[i])ok=false;}
+  if(!ok){
+    const sorted=hist.slice().sort((a,b)=>a.date.localeCompare(b.date)),from=[];
+    let prev=0;
+    sorted.forEach((d,i)=>{
+      const n=dayNum(d.date);
+      from.push(d._gap?i+1:i>0&&!sorted[i-1]._gap&&n-prev===1?from[i-1]:i);
+      prev=n;
+    });
+    c={src:hist.slice(),dates:hist.map(d=>d.date),gaps:hist.map(d=>!!d._gap),sorted,from};
+    _runs.set(hist,c);
+  }
+  let lo=0,hi=c.sorted.length;   // how many days fall on or before it
+  while(lo<hi){const m=(lo+hi)>>1;if(c.sorted[m].date<=date)lo=m+1;else hi=m;}
+  return lo?c.sorted.slice(c.from[lo-1],lo):[];
 }
 const CALC={
   status(pct,flag,vac){
@@ -3850,7 +3889,7 @@ const CALC={
     // If we have the full history, recompute the REAL streak at this exact day
     // by counting backward from it. A day never logged ends the run (see unbroken).
     if(allHistory && allHistory.length){
-      const sorted=unbroken(allHistory.filter(d=>d.date<=e.date).sort((a,b)=>a.date.localeCompare(b.date)));
+      const sorted=unbrokenTo(allHistory,e.date);
       const idx=sorted.length-1;
       if(idx>=0&&sorted[idx].date===e.date){
         /* No colour breaks any run, positive or otherwise — each counts days
@@ -3897,8 +3936,7 @@ const CALC={
           if(dayHasReward(sorted[idx],id)||gaEmptyVac(e))return;   // a 🏖️ day with nothing logged pays nothing and is stepped over
           let c=1;
           for(let i=idx-1;i>=0;i--){
-            const next=new Date(sorted[i].date+'T12:00:00');next.setDate(next.getDate()+1);
-            if(isoDate(next)!==sorted[i+1].date||dayHasReward(sorted[i],id))break;
+            if(dayHasReward(sorted[i],id))break;   // every day in `sorted` follows the one before it
             if(!gaEmptyVac(sorted[i]))c++;
           }
           cleanRuns[id]=_applyOvr(cleanKey(id),c);
@@ -3965,7 +4003,7 @@ const CALC={
       else if(typeof rewardById==='function'){
         const r=rewardById(p.type);
         if(r&&!rewardForgives(r).includes(own)&&Array.isArray(allHistory)){
-          const sorted=unbroken(allHistory.filter(h=>h.date<=e.date).sort((a,b)=>a.date.localeCompare(b.date)));
+          const sorted=unbrokenTo(allHistory,e.date);
           const idx=sorted.length-1;
           if(idx>=0&&sorted[idx].date===e.date){
             const run=this.streakAtDay(sorted,idx,d=>dayHasReward(d,r));
@@ -14830,8 +14868,8 @@ function renderCharts(sc,isEs){
   // with their own gridColumn and keep the row to themselves.
   const chartsGrid=dv('charts-grid');
   const win=STATE.chRange?days.slice(-STATE.chRange):days;
-  const fmtDay=d=>capFirst(new Date(d+'T12:00:00').toLocaleDateString(isEs?'es-MX':'en-US',{day:'numeric',month:'short'}));
-  const fmtFull=d=>capFirst(new Date(d+'T12:00:00').toLocaleDateString(isEs?'es-MX':'en-US',{weekday:'short',day:'numeric',month:'short'}));
+  const fmtDay=d=>capFirst(dateWords(d,isEs,{day:'numeric',month:'short'}));
+  const fmtFull=d=>capFirst(dateWords(d,isEs,{weekday:'short',day:'numeric',month:'short'}));
   /* Years of days do not fit a bar each: past ~400 the bars are thinner than a
      pixel and the chart is a smear. Nothing is dropped — the days are only
      drawn in groups (weeks, then months), each bar the average per day of its
@@ -15877,7 +15915,7 @@ function renderStats(total,sc){
      it happened — and a hover is where that belongs, since the tile has room
      for the number and nothing else. */
   const dayOfPts=v=>{const i=allPts.indexOf(v);return i>=0?realDays[i].date:'';};
-  const fmtD=d=>d?capFirst(new Date(d+'T12:00:00').toLocaleDateString(isEs?'es-MX':'en-US',{weekday:'short',day:'numeric',month:'short'})):'';
+  const fmtD=d=>d?capFirst(dateWords(d,isEs,{weekday:'short',day:'numeric',month:'short'})):'';
   // The run of days a best streak was made of, named by where it ended.
   const spanOf=(len,endDate)=>{
     if(!len||!endDate)return '';
