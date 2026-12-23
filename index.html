@@ -6651,7 +6651,7 @@ function gaRunNow(kind){
   const tk=todayKey(),map=histMap();
   const dates=[...new Set([...map.keys(),tk])].filter(d=>d<=tk).sort();
   let run=0;
-  dates.forEach(d=>{const st=gaState(kind,d,map,tk);if(st.ok===null)return;if(st.ok)run++;else if(!st.vac)run=0;});
+  dates.forEach(d=>{const st=gaState(kind,d,map,tk);if(st.ok===null)return;if(st.ok)run++;else if(!st.vac||kind.rw)run=0;});
   return run;
 }
 function gaDates(a,b){const o=[];for(let d=a;d<=b&&o.length<800;d=dayAdd(d,1))o.push(d);return o;}
@@ -6699,11 +6699,14 @@ function gaMetricVal(m,e){
   if(x&&x.byMinutes)return penMinutesOn(e,id)/60;
   return(e.penalties||[]).filter(p=>p.type===id).reduce((n,p)=>n+(p.count||1),0);
 }
+function gaEmptyVac(e){
+  return !!(e.vacGap&&!(e.sleepDuration>0)&&!(e.workDuration>0)&&!(e.pomodoros>0)&&!(e.completedTasks>0)&&!(e.penalties||[]).length);
+}
 function gaAvg(a,endKey){
   const map=histMap();let sum=0,n=0;
   for(let i=0;i<a.win;i++){
     const e=map.get(dayAdd(endKey,-i));
-    if(!e||e._gap)continue;
+    if(!e||e._gap||gaEmptyVac(e))continue;
     sum+=gaMetricVal(a.m,e);n++;
   }
   return n>=Math.ceil(a.win*.8)?{avg:sum/n,n}:null;
@@ -6747,7 +6750,7 @@ function gaEval(g){
     if(st.ok===null)break;     // today is not over: it neither counts nor breaks
     last=d;
     if(st.ok){run++;cnt++;if(row?run>=a.n:cnt>=a.n){r.metOn=d;break;}}
-    else if(st.vac){/* a day off neither counts nor breaks */}
+    else if(st.vac&&!(kind&&kind.rw)){/* a day off neither counts nor breaks — but never forgives a bad run: doing the thing still breaks "without" */}
     else if(row){r.brokenOn=d;break;}
   }
   r.cnt=cnt;r.cur=row?run:cnt;
