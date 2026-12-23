@@ -1,4 +1,4 @@
-/* Stoic — service worker.
+/* Stoa — service worker.
 
    Its whole job is making the app open without signal. It never touches your
    data: the day, the history and the notes live in localStorage and in
@@ -81,7 +81,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Stoic', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Stoa', {
     body: d.body || '',
     tag: d.tag || 'stoic-task',
     icon: './icons/icon-192.png',

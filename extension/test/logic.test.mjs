@@ -129,7 +129,7 @@ t('budget: no record at all',()=>{
   const b=computeBudget(null,at);
   assert.equal(b.blocked,false);assert.equal(b.allowed,30);
 });
-t("budget: the day is Stoic's (Cancún), not UTC — 02:00 UTC on the 30th is still the 29th there",()=>{
+t("budget: the day is Stoa's (Cancún), not UTC — 02:00 UTC on the 30th is still the 29th there",()=>{
   const late=new Date('2026-10-30T02:00:00Z');
   assert.equal(computeBudget(today({penalties:mins(40)}),late).blocked,true);
 });

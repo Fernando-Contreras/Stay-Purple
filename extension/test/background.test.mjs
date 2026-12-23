@@ -236,7 +236,7 @@ await t('only today is requested from the cloud, never the whole row',async()=>{
   assert.ok(reqs.every(c=>c.includes('select=today')&&!/history|diary|planner/.test(c)),'it must not pull history/diary/planner');
 });
 
-await t('it only ever reads Stoic data: every request to stoic_data was a GET',async()=>{
+await t('it only ever reads Stoa data: every request to stoic_data was a GET',async()=>{
   const data=cloud.methods.filter(m=>m.includes('/rest/v1/stoic_data'));
   assert.ok(data.length>5);
   assert.ok(data.every(m=>m.startsWith('GET ')),'a non-GET reached the data API: '+data.find(m=>!m.startsWith('GET ')));
@@ -393,7 +393,7 @@ await t('measuring: a new day starts the count again',async()=>{
   assert.ok(secondsOn('netflix.com')<5);
 });
 
-await t("measuring: it writes ONLY to its own table, never to Stoic's own record of the day",async()=>{
+await t("measuring: it writes ONLY to its own table, never to Stoa's own record of the day",async()=>{
   const writes=cloud.methods.filter(m=>!m.startsWith('GET '));
   assert.ok(writes.some(m=>m==='POST /rest/v1/procrastination_time'));
   assert.ok(writes.every(m=>m==='POST /rest/v1/procrastination_time'||m.includes('/auth/v1/token')),

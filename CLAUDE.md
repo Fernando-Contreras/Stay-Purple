@@ -1,17 +1,17 @@
-# Stoic — instrucciones para Claude
+# Stoa — instrucciones para Claude
 
 Juan no es programador. Háblale en español sencillo, frases cortas.
 Este archivo lo lee cualquier sesión de Claude: en su PC o en la nube.
 
 ## Qué es
-- Stoic es un rastreador de hábitos en un solo archivo: `index.html`.
+- Stoa es un rastreador de hábitos en un solo archivo: `index.html`.
 - Se publica con GitHub Pages desde la rama `main` de este repo.
 - **El repo es público.** Nunca subas datos personales, diario, tokens, contraseñas ni respaldos (ver `.gitignore`).
 
 ## Memoria compartida
 - Lee `NOTAS-CLAUDE.md` al empezar, si existe. Es la memoria del proyecto que viaja con el repo,
   para que las sesiones en la nube sepan lo mismo que las de la PC.
-- Cuando aprendas algo que valga la pena recordar sobre Stoic, anótalo también en `NOTAS-CLAUDE.md`
+- Cuando aprendas algo que valga la pena recordar sobre Stoa, anótalo también en `NOTAS-CLAUDE.md`
   (no solo en la memoria local de la PC). Nada privado: el repo es público.
 - Plan y estado del tutorial: `TUTORIAL.md`.
 

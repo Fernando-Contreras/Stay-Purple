@@ -61,6 +61,10 @@ html,body{overflow-x:clip}
 /* Every overlay in the app opens the same way. It was written out nine times
    as an inline style, which is nine copies no rule could reach — and a phone
    needs to reach them, to open them as sheets off the bottom edge instead. */
+/* One folded topic in the rules: a full-width row that is easy to press. */
+.rule-d{border-top:1px solid var(--b1)}
+.rule-d summary{cursor:pointer;padding:11px 2px;font-weight:600;color:var(--t1)}
+.rule-d[open]{padding-bottom:14px}
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;
   display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}
 /* Likewise the tab switcher: described here so a phone can move it to the
@@ -849,7 +853,7 @@ window._SUPABASE_URL = 'https://qupukwwpebnawbtdbibs.supabase.co';
 window._SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1cHVrd3dwZWJuYXdidGRiaWJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExNDQ0MDgsImV4cCI6MjA5NjcyMDQwOH0.IuQgej-fGMIDVuXOR0jjH_YgrTJJtRZKsKRPfZScCZY';
 </script>
 <script>
-/* ═══ STOIC by JuanFer — single file, vanilla JS, no frameworks ═══
+/* ═══ STOA by JuanFer — single file, vanilla JS, no frameworks ═══
    Single source of truth: CALC object.
    Auto-midnight reset. Auto-save on every change.
    ════════════════════════════════════════════════════════════════ */
@@ -6113,7 +6117,7 @@ function syncPomoTitle(){
   const p=STATE.pomo;
   const live=!!p&&(p.running||(p.elapsed||0)>0)&&STATE.authed;
   /* No 🏛️ here: the favicon is already showing it right next to the text, and
-     the tab was reading "🏛️ 04:55 · 🏛️ Stoic". The name leads, then the phase
+     the tab was reading "🏛️ 04:55 · 🏛️ Stoa". The name leads, then the phase
      and the clock — and the clock drops its leading zero, because 4:55 is how
      a clock is read out loud and 04:55 is how a machine writes it down. */
   const clock=fmtClock(pomoRemaining(p||{})).replace(/^0/,'');
@@ -11498,7 +11502,7 @@ function downloadBackupJson(){
   const blob=new Blob([JSON.stringify(dump,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download=`stoic-respaldo-${todayKey()}.json`;
+  a.download=`stoa-respaldo-${todayKey()}.json`;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   try{localStorage.setItem('st_lastjson',todayKey());}catch(e){}
@@ -13225,7 +13229,7 @@ function renderDangerZone(){
       localStorage.setItem('st_last_backup',todayKey());
       alert(STATE.lang==='es'?'✅ Backup guardado en la nube.':'✅ Backup saved to the cloud.');
     } else {
-      alert(STATE.lang==='es'?'❌ Falló el backup. Revisa que la tabla stoic_backups exista en Supabase con RLS correcto.':'❌ Backup failed. Check that the stoic_backups table exists in Supabase with correct RLS.');
+      alert(STATE.lang==='es'?'❌ No se pudo guardar el respaldo. Revisa tu internet e intenta otra vez.':'❌ The backup could not be saved. Check your internet and try again.');
     }
   });
   backupRow.appendChild(backupNowBtn);
@@ -16656,8 +16660,9 @@ function renderStats(total,sc){
 
 
 /* ═══ RULES — opened from the title, over whatever you were reading ═══ */
+const _ruleOpen=new Set();   // topics unfolded right now, so a redraw behind does not fold what you are reading
 function renderRulesModal(){
-  const close=()=>{STATE.showRules=false;render();};
+  const close=()=>{STATE.showRules=false;_ruleOpen.clear();render();};
   const ov=dv('fi');
   ov.classList.add('ovl');
   closeOnBackdrop(ov,close);
@@ -16695,43 +16700,66 @@ function renderRules(onClose){
      it printed was, by construction, always the same sentence; the rules say
      that sentence once, directly, below. */
   const body=dv('fi');
-  /* Only the numbers. How the app works is the tutorial's job now, so what stays
-     here is what a person comes back to check. The numbers come from the
+  /* The whole app at a glance, for someone who has never seen it: the first part is always open and short;
+     each detail waits folded under its own line. The long version is the tutorial. The numbers come from the
      constants, so this cannot drift from what the code charges. */
   const es=STATE.lang==='es';
-  const rw=rewards().map(r=>`<span class="ng w6">${escapeHtml(rewardLabel(r))}</span> ${r.byMinutes?`−${PEN_RATE}/min`:'−'+rewardCost(r).toLocaleString()}`).join(' · ');
-  const n=v=>`<span class="ac w6">${v}</span>`;
+  const n=v=>`<span class="ac w6">${v}</span>`,no=v=>`<span class="ng w6">${v}</span>`;
+  const rw=rewards().map(r=>`${escapeHtml(rewardLabel(r))} ${no(r.byMinutes?`−${PEN_RATE}`:'−'+rewardCost(r).toLocaleString())}${r.byMinutes?(es?' por minuto':' per minute'):''}`);
   const cl=CLEAN_IDS.map(id=>`${escapeHtml(rewardById(id).icon||'')} ${n('+'+cleanBase(id))}`).join(' · ');
-  const sections=es?[
-    ['🎯 La idea','',['Lo que haces suma. Tus gustos restan.','Los puntos son para gastar: busca el equilibrio.']],
-    ['💰 Sumas','ac',[`✅ Tarea ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Trabajo y 😴 sueño ${n('+1')} por minuto`,`⏱ El tiempo cronometrado en tareas con el tag 👔💼 se suma solo a tu Trabajo; también puedes agregar horas a mano, y se suman`,`🌅 Rutina de la mañana ${n('+25')}`,
-      `🏁 Todas las metas del día ${n('+100')} (antes de las 10:30, hasta ${n('+'+FLAG_EXTRA_MAX)} más)`,`🏆 Meta larga ${n('+1,000')} por cada día que te sobre. Las de horas o veces: máximo ${n('1,000')} por cada una (😴 por cada 8 h)`,`✨ Un día sin: ${cl}. Se suman al día siguiente.`]],
-    ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Cada color tiene su racha: 🟡 días sin rojo · 🟢 días en verde o más · 🟣 días en morado · 🔴 días rojos seguidos (resta más).']],
-    ['🏷️ Tags especiales','',['Ponle el tag a la tarea y listo:','🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 👔💼 Trabajo','Cuadrantes: 🚨1️⃣ urgente e importante · 👑2️⃣ importante · 🤖3️⃣ urgente · 🤏🏼4️⃣ ninguno','🔒 No se pueden renombrar ni borrar.']],
-    ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
-    ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro: 7 días ${n('×7')} · 28 días ${n('×14')} · 100 días ${n('×'+Math.round(capPenStreak(100)))}.`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span> y se cortan tus rachas.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
-    ['🏖️ Vacación','',['Pagas puntos y el día sube un color: nunca es rojo ni "sin registrar".','Tus rachas buenas no se pierden. Si cumples ese día, suben.','Recompensas a precio base. Las rachas malas siguen contando, y «sin X» se rompe si lo haces.','Un día vacío con 🏖️ pausa tus rachas: ni suben ni se rompen.',`Una semana cuesta lo que ahorraste en 30 días. Cada día seguido, 50% más. Solo con puntos que ya tienes (total positivo). Se suma lo que salvan tus rachas y la mitad de lo que ahorras en recompensas. Si la compras el mismo día, no pagas lo de las rachas.`,`Botón 🏖️ en Puntaje: hoy y ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
-    ['🌐 Redes gratis','',['Tus pomodoros te dan minutos.','Máximo según tu mejor color: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Lo que pases, resta.']],
-    ['🍅 Pomodoro','',['Con un cronómetro prendido, sigue solo y sin descansos.','Con 🔁, sigue solo y con descansos.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
-    ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a enfocarse. Pesa más Disciplina: date un gusto.']],
-    ['🎁 Wrapped','',['En Estadísticas: tu año o tu mes en imágenes para historias.','Tus recompensas salen en una sola imagen. Ahí puedes ocultar los nombres.','Nunca muestra tu diario.']]
+  const c100='×'+Math.round(capPenStreak(100));
+  // [title, lines]: always in view.
+  const top=es?[
+    ['👋 Stoa en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
+    ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad']],
+    ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
+    ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
+    ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es al revés: cada día seguido cuesta más.']],
+    ['⚠️ No lo olvides',[`Abre Stoa todos los días. Un día sin registrar cuesta ${no('−1,000')} y corta tus rachas.`]]
   ]:[
-    ['🎯 The idea','',['What you do adds up. Your treats take away.','Points are for spending: aim for balance.']],
-    ['💰 You earn','ac',[`✅ Task ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Work and 😴 sleep ${n('+1')} per minute`,`⏱ Time you time on tasks tagged 👔💼 is added to your Work by itself; you can also add hours by hand, and they stack`,`🌅 Morning routine ${n('+25')}`,
-      `🏁 All goals of the day ${n('+100')} (before 10:30, up to ${n('+'+FLAG_EXTRA_MAX)} more)`,`🏆 Long goal ${n('+1,000')} for each day left over. Goals of hours or times: at most ${n('1,000')} for each one (😴 for every 8 h)`,`✨ A day without: ${cl}. Added the next day.`]],
-    ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Each colour has its own run: 🟡 days without red · 🟢 days green or better · 🟣 purple days · 🔴 red days in a row (costs more).']],
-    ['🏷️ Special tags','',['Give the task the tag, that is all:','🏁🏆🏁 Goal of the day · 🌞🌻 Morning routine · 👔💼 Work','Quadrants: 🚨1️⃣ urgent and important · 👑2️⃣ important · 🤖3️⃣ urgent · 🤏🏼4️⃣ neither','🔒 They cannot be renamed or deleted.']],
-    ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],
-    ['🤤 You lose','ng',[rw,`The more often, the dearer: 7 days ${n('×7')} · 28 days ${n('×14')} · 100 days ${n('×'+Math.round(capPenStreak(100)))}.`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span> and your runs end.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
-    ['🏖️ Vacation','',['Pay points and the day goes up one colour: never red, never "not logged".','Your good runs are never lost. If you do the thing that day, they grow.','Rewards at base price. Bad runs keep counting, and "without X" ends if you do it.','An empty day with 🏖️ pauses your runs: they neither grow nor end.',`A week costs what you saved in 30 days. Each day in a row, 50% more. Only with points you already have (positive total). It adds what your runs get back and half of what you save on rewards. Bought on the day itself, the runs are not charged.`,`🏖️ button in Score: today and ${VAC_BACK} days back. Older days: Edit history.`]],
-    ['🌐 Free social media','',['Your pomodoros give you minutes.','Cap by your best colour: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Anything past it costs.']],
-    ['🍅 Pomodoro','',['With a stopwatch running, it carries on by itself, with no breaks.','With 🔁, it carries on by itself, with breaks.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
-    ['⚖️ Scale','',['In Stats: what adds against what takes away.','Rewards heavier: time to focus. Discipline heavier: treat yourself.']],
-    ['🎁 Wrapped','',['In Stats: your year or month as pictures for stories.','Your rewards are on one picture only. You can hide the names there.','It never shows your diary.']]
+    ['👋 Stoa in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
+    ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
+    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half']],
+    ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
+    ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
+    ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the other way round: each day in a row costs more.']],
+    ['⚠️ Do not forget',[`Open Stoa every day. A day not logged costs ${no('−1,000')} and ends your runs.`]]
   ];
-  body.innerHTML='<div class="s16 dim">'+sections.map(([title,cls,lines])=>
-    `<div><div class="md up ls ${cls||'dimmer'} w7 mb10">${title}</div><div class="s6">${lines.map(l=>`<div>${l}</div>`).join('')}</div></div>`).join('<hr class="dv">')+
+  // [title, lines]: folded, one topic each.
+  const more=es?[
+    ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Antes de las 10:30 ganas hasta ${n('+'+FLAG_EXTRA_MAX)} más.`]],
+    ['🏆 Metas largas',['De una semana, tres meses o un año.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`]],
+    ['🏷️ Tags (etiquetas)',['Ponle uno a tu tarea y Stoa sabe qué es:','🏁🏆🏁 Meta del día','🌞🌻 Rutina de la mañana','👔💼 Trabajo. El tiempo que cronometres se suma solo.','🚨1️⃣ Urgente e importante','👑2️⃣ Importante, sin prisa','🤖3️⃣ Urgente, poco importante','🤏🏼4️⃣ Ni urgente ni importante','Estos no se pueden borrar ni renombrar. 🔒']],
+    ['🎨 Puntos por color',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repetir color varios días lo hace crecer.','En un buen día los gustos no suben por la racha: 🟡 los ligeros, 🟢 los medios, 🟣 los grandes.']],
+    ['🔥 Cuánto multiplica una racha',[`Lo bueno: 9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))}`,`Los gustos: 7 días ${no('×7')} · 100 días ${no(c100)}`,'En un día rojo, lo bueno se paga normal.']],
+    ['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos llegan al día siguiente.']],
+    ['🌐 Redes sociales',['Tienes 30 minutos al día a precio normal.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
+    ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stoa te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.','Para subir tu racha, inícialo tú. Los automáticos y los que pones a mano solo dan puntos.']],
+    ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas buenas no se rompen.','Los gustos cuestan su precio normal, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
+    ['⚖️ Balanza',['Está en Estadísticas. Compara lo que ganas con lo que gastas.','¿Pesan más tus gustos? A enfocarse.','¿Pesa más tu disciplina? Date un gusto.']],
+    ['🎁 Wrapped',['Tu mes o tu año en imágenes para compartir. Está en Estadísticas.','Puedes ocultar tus gustos. Tu diario nunca sale.']],
+    ['☁️ ¿Dónde se guarda?',['Se guarda solo.','Sin cuenta: solo en este aparato.','Con cuenta: en todos tus aparatos.']]
+  ]:[
+    ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Before 10:30 you earn up to ${n('+'+FLAG_EXTRA_MAX)} more.`]],
+    ['🏆 Long goals',['For a week, three months or a year.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`]],
+    ['🏷️ Tags (labels)',['Put one on your task and Stoa knows what it is:','🏁🏆🏁 Goal of the day','🌞🌻 Morning routine','👔💼 Work. The time you track is added by itself.','🚨1️⃣ Urgent and important','👑2️⃣ Important, no rush','🤖3️⃣ Urgent, not very important','🤏🏼4️⃣ Not urgent, not important','These cannot be deleted or renamed. 🔒']],
+    ['🎨 Points for your colour',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repeating a colour for several days makes it grow.','On a good day treats do not go up with their run: 🟡 light ones, 🟢 medium ones, 🟣 big ones.']],
+    ['🔥 How much a run multiplies',[`Good things: 9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))}`,`Treats: 7 days ${no('×7')} · 100 days ${no(c100)}`,'On a red day, good things pay the normal amount.']],
+    ['✨ A prize for skipping it',[`A whole day without: ${cl}`,'The points arrive the next day.']],
+    ['🌐 Social media',['You have 30 minutes a day at the normal price.','Your pomodoros give you more, up to your best colour:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
+    ['🍅 Pomodoro',['Press Start and focus. Stoa tells you when to rest.','With 🔁 it carries on by itself, with breaks.','With a stopwatch running it carries on by itself, with no breaks.','To grow your run, start it yourself. Automatic and hand-typed ones only give points.']],
+    ['🏖️ Vacation',['Bad day, or a day off? Buy it a vacation with your points.','That day goes up one colour and your good runs do not end.','Treats cost their normal price, but their runs keep going. A "without…" run does end if you do it.','If you did nothing, your runs are paused.','The more days in a row and the more runs you save, the more it costs. You see the price before you pay.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
+    ['⚖️ Scale',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
+    ['🎁 Wrapped',['Your month or year as pictures to share. It is in Stats.','You can hide your treats. Your diary never shows.']],
+    ['☁️ Where is it saved?',['It saves by itself.','No account: only on this device.','With an account: on all your devices.']]
+  ];
+  const lines=l=>`<div class="s6">${l.map(x=>`<div>${x}</div>`).join('')}</div>`;
+  body.innerHTML='<div class="s16 dim">'+top.map(([ttl,l],i)=>`<div${i?' style="margin-top:26px"':''}><div class="lg ac w7 mb6">${ttl}</div>${lines(l)}</div>`).join('')+
+    `<hr class="dv"><div><div class="lg ac w7">🔎 ${es?'¿Quieres saber más?':'Want to know more?'}</div><div class="xs dimmer mb10">${es?'Toca un tema.':'Tap a topic.'}</div>`+
+    more.map(([ttl,l])=>`<details class="rule-d"><summary>${ttl}</summary>${lines(l)}</details>`).join('')+'</div>'+
     `<hr class="dv"><div class="xs dimmer ctr">Stoa · ${es?'Hecho por':'Made by'} JuanFer</div></div>`;
+  body.querySelectorAll('.rule-d').forEach((d,i)=>{d.open=_ruleOpen.has(i);d.addEventListener('toggle',()=>{if(d.isConnected)_ruleOpen[d.open?'add':'delete'](i);});});
   wrap.appendChild(body);return wrap;
 }
 
@@ -17814,7 +17842,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 /* ═══ TIME MEASURED BY THE BROWSER EXTENSION ═════════════════════════════════
-   Stoic Block (the Chrome/Edge extension in /extension) measures the time spent
+   Stoa Block (the Chrome/Edge extension in /extension) measures the time spent
    on the sites it blocks and writes it to its own small table,
    procrastination_time: one row per day, site and browser. It does not touch
    this record of the day, which every device edits and where a second writer

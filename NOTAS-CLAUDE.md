@@ -1,4 +1,4 @@
-# Notas de Claude sobre Stoic (memoria compartida)
+# Notas de Claude sobre Stoa (memoria compartida)
 
 Este archivo es la memoria del proyecto que viaja con el repo.
 Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado aquí.**
@@ -21,7 +21,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Todo texto debe entenderse a la primera lectura. Usa frases cortas y palabras de diario, y da el número directo. No expliques cómo se calcula.
 - Cada texto vive dos veces en `index.html`: inglés primero (`T.en`), español después (`T.es`). Cambia los dos.
 - Cada cambio que toque puntos, restas, pomodoro, balanza o dónde está un botón actualiza, en el mismo commit:
-  - las reglas (`renderRules`, el pop-up de 🏛️ Stoic), en viñetas de una línea, ES y EN a la par;
+  - las reglas (`renderRules`, el pop-up de 🏛️ Stoa): arriba «Stoa en 1 minuto» y lo básico, siempre a la vista y muy corto; cada detalle va doblado en su tema (`more`). Para primerizos, sin palabras difíciles, ES y EN a la par;
   - el tutorial;
   - `TUTORIAL.md`.
 
@@ -144,3 +144,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Un día cerrado que cambió en dos aparatos se junta dato por dato (`mergeClosedDay`), usando la base de sincronización. Por eso las recompensas del historial guardan su `id`. Si falta algún `id`, gana el día más nuevo completo.
 - `CALC.score` (hoy) y `CALC.liveParts` (historial) deben dar lo mismo. Tareas y 🍅 solo multiplican por su racha si hoy ya se cumplieron las 🏁 o corrió el cronómetro.
 - La app usa su propia zona horaria (`appTZ`): para probar medianoche, avanza `CLOCK.now` hasta que cambie `todayKey()`.
+- Los respaldos se llaman `stoa-respaldo-FECHA.json` (los viejos `stoic-respaldo-*` se siguen pudiendo importar). «Mi estoico» del Wrapped es la palabra, no el nombre: se queda.
