@@ -105,3 +105,5 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Lo de hoy antes de crear la meta NO cuenta: las de esfuerzo guardan `auto.b0` (lo que había hoy) y lo restan el día de inicio; las de días guardan `auto.skip` (hoy ya decidido). Al cerrarse una de banco sale `showGoalClosed` (una vez, `g.closedSeen`) con botón para reintentar al 80% (`gaRetryPlan`).
 - Cuadrante 3 pasó de 🤖3️⃣ a 🤝3️⃣ (2026-12-22). `QUAD_LEGACY` sigue entendiendo el viejo y `migrateQuadTag` lo mueve cada vez que lo encuentra (tareas, biblioteca, filtro, log).
 - Botón de pestaña ya activa: arriba → baja hasta el fondo; en otro lugar → sube.
+- CAMBIO (2026-12-22): lo que ya hiciste HOY sí cuenta en una meta automática (se quitaron `b0`/`skip`, salvo `skip` en rachas). Lo que no se puede es escribir una meta que ya cumples: `addAutoGoal` la borra y devuelve 'met'.
+- La compra de vacación muestra un recibo (`vacReceipt`): precio base, rachas que salva, mitad de recompensas y total; en el `confirm` y en el tooltip del botón.
