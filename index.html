@@ -6440,9 +6440,16 @@ function goalIdsOf(r){
    neither is necessary: "this is one of today's three" and "this is a step
    toward the yearly one" are two different sentences about one task, and a
    task is allowed to be only the second. */
+/* The goals an automatic goal follows serve their tasks by themselves: "1 h of mixing" IS a goal that task
+   works toward, so nobody has to link it by hand. The hand link stays for the goals you write yourself. */
+function goalIdsServed(r){
+  if(!r)return[];
+  const auto=goals().filter(g=>g.auto&&gaTasks(g.auto).includes(r.id)).map(g=>g.id);
+  return auto.length?[...new Set([...goalIdsOf(r),...auto])]:goalIdsOf(r);
+}
 function goalsServedBy(r){
   if(!r)return[];
-  return goalIdsOf(r).map(goalById).filter(Boolean);
+  return goalIdsServed(r).map(goalById).filter(Boolean);
 }
 /* The weekly-goal marker a task carries wherever its name is shown: the
    still-open weekly goals it serves, joined together — or, once every one of
@@ -6469,7 +6476,7 @@ function goalFallbackNote(r){
      songwriting goal it had no link to, which reads as a fact about the task
      rather than a placeholder. Nothing linked, nothing shown: the warning. */
   const icon={quarter:'📈',year:'🏆'};
-  const served=new Set(goalIdsOf(r));
+  const served=new Set(goalIdsServed(r));
   for(const kind of ['quarter','year']){
     const open=goalsOf(kind).filter(g=>!g.doneOn&&served.has(g.id))
       .sort((a,b)=>goalDeadline(a).localeCompare(goalDeadline(b)));
@@ -6482,7 +6489,7 @@ function goalFallbackNote(r){
    are told apart from having none, so finishing a goal does not turn its task
    into a "no goal" warning the same second. */
 function flagGoals(r){
-  const served=new Set(goalIdsOf(r));
+  const served=new Set(goalIdsServed(r));
   const board=GOAL_KINDS.flatMap(k=>goalsOf(k)).filter(g=>served.has(g.id));
   const open=board.filter(g=>!g.doneOn).sort((a,b)=>goalDeadline(a).localeCompare(goalDeadline(b)));
   return{goal:open[0]||null,closed:board.filter(g=>g.doneOn)};
@@ -6530,7 +6537,7 @@ function weeklyGoalNote(r){
 }
 // Everything that still has the link, whether or not it has been finished.
 function tasksServing(goalId){
-  return reminders().filter(x=>goalIdsOf(x).includes(goalId));
+  return reminders().filter(x=>goalIdsServed(x).includes(goalId));
 }
 function setGoalLink(remId,goalId,on){
   const r=reminders().find(x=>x.id===remId);if(!r)return;
