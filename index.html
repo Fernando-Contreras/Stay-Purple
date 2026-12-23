@@ -6941,7 +6941,7 @@ function autoGoalsTick(){
   // Midnight passed but yesterday is not filed yet, or this copy may be old: wait, or old numbers would be judged.
   if(STATE.today._date&&STATE.today._date<todayKey())return;
   if(!syncFresh()){_redrawOwed=true;return;}
-  const tk=gaToday();let changed=false,fx=null,fxC=null;
+  const tk=gaToday();let changed=false,fx=null;const fxC=[],busy=!!document.querySelector('.ovl');
   list.forEach(g=>{
     if(gaOrphan(g))return;
     if(gaSyncTitle(g))changed=true;
@@ -6961,8 +6961,9 @@ function autoGoalsTick(){
       g._ts=CLOCK.now();changed=true;
       if(_gaReady&&wasOpen&&doneOn&&!closed&&doneOn>=dayAdd(tk,-1))fx=g;
     }
-    // A closed one is announced once, wherever it is first seen; if it reopens it may close again.
-    if(g.closed&&!g.closedSeen&&!fxC){g.closedSeen=true;g._ts=CLOCK.now();changed=true;fxC=g;}
+    /* A closed one is announced once; if it reopens it may close again. All of them at once, and never over
+       an open window: one left waiting came out on the next redraw, which was the deleting of another goal. */
+    if(g.closed&&!g.closedSeen){if(!busy){g.closedSeen=true;g._ts=CLOCK.now();changed=true;fxC.push(g);}}
     else if(!g.closed&&g.closedSeen){g.closedSeen=false;changed=true;}
   });
   /* Saved and sent, but nobody touched anything: the day and the list are not stamped as changed, or this
@@ -6970,7 +6971,7 @@ function autoGoalsTick(){
   if(changed){_goalDayMap=null;S.set(K.PLANNER,STATE.planner);save();}
   _gaReady=true;
   if(fx)showGoalDone(fx);
-  if(fxC)showGoalClosed(fxC);
+  fxC.forEach(g=>showGoalClosed(g));
 }
 /* What you already did today counts, as it would if you had written the goal this morning.
    What cannot be is a goal that is already met the moment it is written: that would be paid
@@ -7020,16 +7021,18 @@ function gaRetryPlan(g){
 }
 /* A goal that ended without being reached says so, as loudly as one reached does, and offers
    a way back in. It stays until you answer it. */
-function showGoalClosed(g,tries){
-  tries=tries||0;
-  if(document.querySelector('.ms-ov')&&tries<16){setTimeout(()=>showGoalClosed(g,tries+1),400);return;}
+function showGoalClosed(g){
+  // One after another, and not over a window opened meanwhile.
+  if(document.querySelector('.ms-ov,.ovl')){setTimeout(()=>showGoalClosed(g),400);return;}
+  g=goals().find(x=>x.id===g.id);if(!g||!g.closed)return;   // deleted or reopened while it waited: nothing to tell
   const ov=dv('ms-ov'),card=dv('ms-card');
   card.style.setProperty('--ms','#f59e0b');
   const bank=GOAL_BASE[g.kind]*gaEval(g).cnt;
   card.innerHTML='<div class="ms-ico">⏳</div>'+
-    '<div class="ms-n" style="font-size:52px;margin-top:10px">+'+(g.points||0).toLocaleString()+'</div>'+
+    // With nothing in the bank there is no number to show: "+0, a quarter of 0" told nobody anything.
+    (bank?'<div class="ms-n" style="font-size:52px;margin-top:10px">+'+(g.points||0).toLocaleString()+'</div>':'')+
     '<div class="ms-w">'+t('gc-ttl')+'</div>'+
-    '<div class="ms-sub">'+t('gc-sub').replace('{b}',bank.toLocaleString())+'</div>'+
+    (bank?'<div class="ms-sub">'+t('gc-sub').replace('{b}',bank.toLocaleString())+'</div>':'')+
     '<div class="ms-sub" style="color:rgba(255,255,255,.85);font-size:14px;margin:6px auto 0;max-width:300px"></div>';
   const ttl=String(g.title||'');card.lastChild.textContent=ttl.length>70?ttl.slice(0,69)+'…':ttl;
   const close=()=>{if(!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>ov.remove(),620);};
