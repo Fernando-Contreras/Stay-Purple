@@ -151,7 +151,7 @@ html,body{overflow-x:clip}
 .col{display:flex;flex-direction:column}
 .gap4{gap:4px}.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap16{gap:16px}
 .f1{flex:1}.f1-desktop{flex:1}.w100{width:100%}
-.mt4{margin-top:4px}.mt6{margin-top:6px}.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.mt4{margin-top:4px}.mt6{margin-top:6px}.mt8{margin-top:8px}.mt10{margin-top:10px}.mt12{margin-top:12px}.mt14{margin-top:14px}.mt16{margin-top:16px}.mt20{margin-top:20px}
 .mb4{margin-bottom:4px}.mb6{margin-bottom:6px}.mb8{margin-bottom:8px}.mb10{margin-bottom:10px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
 .s4{display:flex;flex-direction:column;gap:4px}
 .s6{display:flex;flex-direction:column;gap:6px}
@@ -736,6 +736,7 @@ html.zoomed *{touch-action:auto!important}
 @media(min-width:701px) and (max-height:520px) and (pointer:coarse){
   .tabbar{
     position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;
+    transform:translateZ(0);   /* its own layer: a fast scroll cannot drag it along */
     max-width:none;margin:0;border-radius:0;border:none;
     border-top:1px solid var(--b2);background:var(--sur);
     padding:4px 12px calc(4px + env(safe-area-inset-bottom,0px));
@@ -764,6 +765,7 @@ html.zoomed *{touch-action:auto!important}
      "a website on a phone" from "an app". */
   .tabbar{
     position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;
+    transform:translateZ(0);   /* its own layer: a fast scroll cannot drag it along */
     max-width:none;margin:0;border-radius:0;border:none;
     border-top:1px solid var(--b2);background:var(--sur);
     /* Every env() carries a 0px fallback. Without one, a browser that does not
@@ -4710,10 +4712,27 @@ function applyRemote(remote){
   return changed;
 }
 
+/* The page still gliding after a flick. A redraw then empties the page and builds it again
+   under the finger, and an iPhone could leave the new tab bar painted halfway up the
+   screen. Redraws nobody asked for wait until it stops; once it has, the bar is nudged
+   (a depth nobody can see) so the phone places it again. */
+let _scrollAt=0,_scrollIdle=0,_barNudge=false;
+function pageMoving(){return Date.now()-_scrollAt<250;}
+window.addEventListener('scroll',()=>{
+  _scrollAt=Date.now();
+  if(_chTip)_chTip.classList.remove('on');
+  clearTimeout(_scrollIdle);
+  _scrollIdle=setTimeout(()=>{
+    if(_redrawOwed&&!isEditing()){_redrawOwed=false;render();}
+    const bar=document.querySelector('.tabbar');
+    if(bar&&getComputedStyle(bar).position==='fixed'){_barNudge=!_barNudge;bar.style.transform='translateZ('+(_barNudge?1:0)+'px)';}
+  },300);
+},{passive:true});
 /* Is the user in the middle of writing something? A redraw throws away the
    field under their hands, and the note editor is the one place where that is
    unmistakable: it closes on its own, mid-sentence. */
 function isEditing(){
+  if(pageMoving())return true;
   const a=document.activeElement;
   if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))return true;
   if(document.querySelector('.diary-area'))return true;
@@ -5913,7 +5932,7 @@ function catchUpPomodoro(){
       pomoBeep();
       notify(lastWasFocus?t(p.running&&p.phase==='focus'?'pomo-done-on':'pomo-done'):t('pomo-break-over'));
     }
-    if(!STATE.showAddForm&&!document.querySelector('.ovl'))render();
+    if(!STATE.showAddForm&&!document.querySelector('.ovl')){if(pageMoving())_redrawOwed=true;else render();}
   }
 }
 /* Midnight bookkeeping, and nothing more. This used to go through savePomo,
@@ -12100,14 +12119,21 @@ function render(){
   // Every open pop-up keeps its place when the page is drawn again.
   const ovlTop=new Map();
   root.querySelectorAll('.ovl').forEach((o,i)=>{const t_=ovlScrollers(o).map(e=>e.scrollTop);if(t_.some(Boolean))ovlTop.set(ovlKey(o,i),t_);});
+  /* The page keeps its height while it is empty. Measured with nothing in it, it had nowhere to be
+     scrolled to: a phone went back to the top, or lost track of where the tab bar goes. */
+  const wasY=window.scrollY;
+  root.style.minHeight=root.offsetHeight+'px';
   root.innerHTML='';
-  if(STATE.recovery){root.appendChild(renderRecovery());return;}
-  if(!STATE.authed){root.appendChild(renderLogin());return;}
+  // What the chart's label was pointing at is gone: on a phone nothing else would take it off the screen.
+  if(_chTip)_chTip.classList.remove('on');
+  if(STATE.recovery){root.style.minHeight='';root.appendChild(renderRecovery());return;}
+  if(!STATE.authed){root.style.minHeight='';root.appendChild(renderLogin());return;}
   // A locked tab cannot be the one on screen (a stage chosen after it was open).
   if(STATE.tab==='score'&&!featureOn('tabScore'))STATE.tab='plan';
   if(STATE.tab==='diary'&&!featureOn('diary'))STATE.tab=featureOn('tabScore')?'score':'plan';
   if(STATE.tab==='stats'&&!featureOn('tabStats'))STATE.tab=featureOn('tabScore')?'score':'plan';
-  root.appendChild(renderApp());
+  try{root.appendChild(renderApp());}finally{root.style.minHeight='';}
+  if(Math.abs(window.scrollY-wasY)>1)window.scrollTo(0,wasY);
   if(ovlTop.size)root.querySelectorAll('.ovl').forEach((o,i)=>{const t_=ovlTop.get(ovlKey(o,i));if(t_)ovlScrollers(o).forEach((e,i)=>{if(t_[i])e.scrollTop=t_[i];});});
   // Nothing in a pop-up already open fades in again, neither the window nor what is inside it.
   if(seenOvl.size)root.querySelectorAll('.ovl').forEach((o,i)=>{if(seenOvl.has(ovlKey(o,i)))[o,...o.querySelectorAll('.fi')].forEach(e=>e.classList.remove('fi'));});
@@ -15712,7 +15738,7 @@ function renderMoreStats(){
     statCarousel(L('Tags más hechos','Top tags'),
       [...byTag.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g,c],k)=>({v:g,sub:(k+1)+'. '+c+'×'})),'var(--ac)',
       L('Toca para ver el siguiente','Tap for the next one')),
-    statTile(L('Más hechas en un día','Most done in a day'),bdN?String(bdN):'—','var(--cg)',fmtD(bdD)+(bdN?L(' · cuenta toda tarea que marcaste',' · counts every task you ticked'):''))
+    statTile(L('Más hechas en un día','Most done in a day'),bdN?String(bdN):'—','var(--cg)',fmtD(bdD))
   ));
   tl.appendChild(statBars(d14.map(d=>doneBy.get(d)||0),d14lbl,v=>String(v),
     {title:L('Hechas, últimos 14 días','Done, last 14 days'),hi:13}));

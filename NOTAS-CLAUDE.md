@@ -159,3 +159,5 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - `goalWorthAt` en metas de días = base × días pedidos (en rachas, solo los que faltan desde `base`). Antes Plan mostraba ahí base × días que quedan, un número falso.
 - DECISIONES DE JUAN (2026-12-23): cualquier día con un 🍅 sube la racha de pomodoros, también los automáticos y los puestos a mano (`pomRunDay`). El banner del Wrapped sale solo en diciembre; el resto del año es un botón 📤 Compartir hasta abajo, arriba de «Reiniciar todo».
 - Palabras de Juan en las reglas: «precio base», no «precio normal»; «rachas positivas», no «rachas buenas». Sin órdenes: «Recuerda», no «No lo olvides».
+- Barra de pestañas «estancada» a media pantalla en iPhone al bajar rápido (2026-12-23): se redibujaba la página mientras seguía deslizándose. Los redibujos automáticos esperan con `pageMoving()` (dentro de `isEditing()`), y al parar se reacomoda la barra. No se puede reproducir en Chromium: solo se confirma en el iPhone.
+- `render()` deja `minHeight` en `#root` mientras lo vacía y luego regresa el scroll: vacío, el celular se iba hasta arriba.
