@@ -3700,12 +3700,14 @@ const CALC={
        earned. They ride the flag run now — the days you got your three most
        important things down — so being consistent about what matters makes
        everything else you finish count for more. */
-    const base=Math.round(completed*TASK_PTS*pm(s.flagStreak));
+    /* Without today's own flags or timer the run is not riding yet: paid at base, as the day will read
+       once closed (liveParts). It used to promise the run all day and drop at midnight. */
+    const base=Math.round(completed*TASK_PTS*pm(flagCompleted||day.vac?s.flagStreak:1));
     const mB=morningCompleted?Math.round(25*pm(s.morningStreak)):0;
     const fB=flagCompleted?Math.round((100+flagExtra(day.flagAt))*pm(s.flagStreak)):0;
     // Same curve as everything else — a day with pomodoros logged on top of
     // yesterday's and the day before's pays more than one on its own.
-    const pom=Math.round(pomodoros*POM_PTS*pm(s.pomoStreak));
+    const pom=Math.round(pomodoros*POM_PTS*pm(pomRunDay(day)||day.vac?s.pomoStreak:1));
     const wrk=Math.round((work.workDuration||0)*pm(s.workStreak));
     const earlyBedStreak=pm(s.earlyBedStreak);
     const slp=Math.round((sleep.sleepDuration||0)+(sleep.napDuration||0)+(sleep.sleptEarly?(sleep.sleepDuration||0)*earlyBedStreak:0));
@@ -3747,7 +3749,7 @@ const CALC={
     const goalsPts=(typeof goalPointsOn==='function')?goalPointsOn(day._date||todayKey()):0;
     const total=base+mB+fB+pom+wrk+slp+pen+col+goalsPts+latePen+vac;
     return{total,base,status,pct,mB,fB,pom,wrk,slp,pen,penBy,col,vac,goals:goalsPts,latePen,
-      runs:{flagStreak:s.flagStreak,morningStreak:s.morningStreak,pomoStreak:s.pomoStreak,
+      runs:{flagStreak:flagCompleted||day.vac?s.flagStreak:1,morningStreak:s.morningStreak,pomoStreak:pomRunDay(day)||day.vac?s.pomoStreak:1,
         workStreak:s.workStreak,earlyBedStreak:s.earlyBedStreak,lateStreak:s.lateStreak,colorMult:colRun}};
   },
   /* #2 FIX: histTotal must exclude today to avoid double-count.
@@ -3985,7 +3987,7 @@ const CALC={
       pomoCfg:today._pomoCfg||pomoCfgFrom(STATE.pomo),
       ...(bestOf(today)?{best:bestOf(today)}:{}),   // the ceiling this day was lived under
       ...(today.vac?{vac:true,vacCost:today.vacCost||0,vacFrom:this.status(today.target>0?Math.round(today.completed/today.target*100):0,today.flagCompleted)}:{}),   // a 🏖️ day, and what it was bought for
-      penalties:today.penalties.map(p=>({type:p.type,count:p.count,points:this.penBase(p),streak:1})),
+      penalties:today.penalties.map(p=>({...(p.id?{id:p.id}:{}),type:p.type,count:p.count,points:this.penBase(p),streak:1})),
       streaks:[{type:'morning',count:today.morningCompleted?1:0,active:today.morningCompleted},{type:'flags',count:today.flagCompleted?1:0,active:today.flagCompleted}],
       sleepDuration:today.sleep?.sleepDuration||0,napDuration:today.sleep?.napDuration||0,
       sleptEarly:today.sleep?.sleptEarly||false,sleptLate:today.sleep?.sleptLate||false,workDuration:today.work?.workDuration||0,
@@ -4414,6 +4416,26 @@ function refreshTodayEntry(){
   e._ts=STATE.today._ts||0;
   upsertHist(e,tk);
 }
+/* The same day closed on two devices, each with things the other never saw (one was offline across midnight).
+   Joined piece by piece against the day both last agreed on, the way today is. The newer copy decides the rest.
+   Returns null when there is nothing safe to go by; then the newer day wins whole. */
+function mergeClosedDay(le,re,bt){
+  if(!bt||!bt.s||bt.date!==le.date||le._gap||re._gap)return null;
+  const lp=le.penalties||[],rp=re.penalties||[];
+  if(![...lp,...rp].every(p=>p&&p.id))return null;
+  const newR=(re._ts||0)>(le._ts||0),N=newR?re:le,O=newR?le:re,out={...N};
+  const was=(bt.s.penalties&&bt.s.penalties.a)||{},np=N.penalties||[],op=O.penalties||[];
+  const inN=new Set(np.map(p=>p.id)),inO=new Set(op.map(p=>p.id)),known=id=>Object.prototype.hasOwnProperty.call(was,_itemKey({id}));
+  // On one side only: new there, or deleted on the other. The agreed day tells which.
+  out.penalties=[...np.filter(p=>inO.has(p.id)||!known(p.id)),...op.filter(p=>!inN.has(p.id)&&!known(p.id))];
+  [['workDuration','work',0],['sleepDuration','sleep',0],['napDuration','sleep',0],['sleptEarly','sleep',false],['sleptLate','sleep',false]].forEach(([k,box,none])=>{
+    const o=bt.s[box]&&bt.s[box].o,b=o&&o[k]!==undefined?o[k]:_h(none),n=N[k]===undefined?none:N[k],v=O[k]===undefined?none:O[k];
+    if(_h(n)===b&&_h(v)!==b)out[k]=v;
+  });
+  Object.assign(out,mergePomoCounts(le,re));delete out._pomoEditAt;
+  out._ts=CLOCK.now();
+  return out;
+}
 function applyRemote(remote){
   if(!remote) return false;
   const B=syncBase();
@@ -4436,10 +4458,11 @@ function applyRemote(remote){
     if(Rdate&&Ldate&&Rdate<Ldate){
       // Their today is a day we already moved past: it goes into the history, ours stays.
       const existingHist=STATE.history.find(h=>h.date===Rdate);
-      if(!existingHist||(R._ts||0)>(existingHist._ts||0)){
-        const sk=CALC.streaks(STATE.history,R);
-        const entry=CALC.buildEntry(R,sk,Rdate);
-        upsertHist(entry,Rdate);
+      const entry=CALC.buildEntry(R,CALC.streaks(STATE.history,R),Rdate);
+      entry._ts=R._ts||0;   // when it was lived, not when it was read
+      const both=existingHist&&mergeClosedDay(existingHist,entry,B&&B.today);
+      if(both?_h({...both,_ts:0})!==_h({...existingHist,_ts:0}):(!existingHist||(R._ts||0)>(existingHist._ts||0))){
+        upsertHist(both||entry,Rdate);
         changed=true;
       }
     } else {
@@ -4482,17 +4505,17 @@ function applyRemote(remote){
     remote.history.forEach(re=>{
       if(!re||!re.date)return;
       const le=localMap.get(re.date);
-      let take=!le;
+      let take=!le,both=null;
       if(le){
         const hl=_h(le),hr=_h(re),b=bh?bh[re.date]:undefined;
         if(hl===hr||hr===b)take=false;
         else if(hl===b)take=true;
-        else take=(re._ts||0)>(le._ts||0);
+        else{both=mergeClosedDay(le,re,B&&B.today);take=!!both||(re._ts||0)>(le._ts||0);}
       }
       if(take){
         // A day this device had, about to be replaced by one that says different numbers: keep the one that goes.
         if(le&&!le._gap&&rescueDiffers(le,re))rescueDay(le);
-        localMap.set(re.date,{...re});
+        localMap.set(re.date,both||{...re});
         hChanged=true;
       }
     });
@@ -4728,7 +4751,8 @@ window.addEventListener('online',()=>{if(_booted)bgSync();});
 /* ═══ DOM HELPERS ═══ */
 function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function dv(c,h){return el('div',c,h)}
-function bt(c,t,f){const b=el('button',c,t);b.onclick=f;return b}
+// A button's label is always plain text: many carry a task, tag or goal someone typed.
+function bt(c,t,f){const b=el('button',c);if(t!=null)b.textContent=t;b.onclick=f;return b}
 function ip(t,c,v,p){const i=document.createElement('input');i.type=t;i.className=c;i.value=v??'';if(p)i.placeholder=p;return i}
 function sk(c,opts,v){const s=document.createElement('select');s.className=c;opts.forEach(([ov,l])=>{const o=document.createElement('option');o.value=ov;o.textContent=l;if(ov===v)o.selected=true;s.appendChild(o);});return s}
 function sp(c,t){const s=el('span',c);if(t!==undefined)s.textContent=t;return s}
@@ -7407,7 +7431,7 @@ function renderPlanner(){
     strip.addEventListener('mouseleave',()=>{track.style.marginLeft='';});
     /* Paced by how much there is to read rather than by a fixed duration, so
        one goal does not crawl and eight do not sprint. */
-    const chars=openGoals.reduce((s,x)=>s+x.g.title.length+3,0);
+    const chars=openGoals.reduce((s,x)=>s+String(x.g.title||'').length+3,0);
     track.style.animationDuration=Math.max(12,Math.round(chars*0.45))+'s';
     strip.appendChild(track);
     sum.appendChild(gate(strip,'goals'));
@@ -8077,7 +8101,7 @@ function renderPlanner(){
         const meta=[`✓ ${x.date}`];
         if(x.due&&x.due!==x.date)meta.push(`${t('rem-was-due')} ${x.due}`);
         if(x.repeat)meta.push(repeatLabel(x.repeat));
-        normTags(x.tags).forEach(tg=>meta.push(tg));
+        normTags(x.tags).forEach(tg=>meta.push(escapeHtml(tg)));
         if(gone)meta.push(`<span class="cy">${t('rem-gone')}</span>`);
         mid.appendChild(dv('xs dimmer mt2',meta.join(' · ')));
         row.appendChild(mid);
@@ -9588,7 +9612,7 @@ function renderStopwatchPage(){
   const sec=tm?tmSecs(tm):swSeconds();
   if(tm){
     // Whose it is; its name opens the task.
-    const nm=dv('sm ctr mt8 ac w6',tmR?tmR.title:t('tm-gone'));
+    const nm=dv('sm ctr mt8 ac w6',escapeHtml(tmR?tmR.title:t('tm-gone')));
     nm.style.cssText+=';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;margin-right:auto;max-width:100%';
     if(tmR){nm.style.cursor='pointer';nm.title=t('rem-detail');nm.onclick=()=>{STATE.editingRem=null;STATE.taskTree=tmR.id;render();};}
     w.appendChild(nm);
@@ -11315,7 +11339,7 @@ function renderReminderRow(r,tk,opts){
      have finished still keeps its note editable: crossing a task off is not
      the same as being done writing about it. */
   if(!doneToday||r.notes){
-    const nt=dv('sm dim mt2',r.notes||('+ '+t('rem-add-note')));
+    const nt=dv('sm dim mt2');nt.textContent=r.notes||('+ '+t('rem-add-note'));
     nt.style.whiteSpace='pre-wrap';
     if(!r.notes)nt.style.opacity='.55';
     if(doneToday)nt.style.color='var(--t3)';
@@ -12371,7 +12395,7 @@ function showMilestone(m){
   card.innerHTML=`<div class="ms-ico">${tier.icon}</div>`+
     `<div class="ms-n">${m.n}</div>`+
     `<div class="ms-w">${t('ms-'+tier.word)}</div>`+
-    `<div class="ms-sub">${medalName(m.kind)} · ${t('ms-sub')}</div>`;
+    `<div class="ms-sub">${escapeHtml(medalName(m.kind))} · ${t('ms-sub')}</div>`;
   for(let i=0;i<16;i++){
     const s=dv('ms-spark',tier.icon);
     const a=(Math.PI*2*i)/16+Math.random()*.4, r=120+Math.random()*160;
@@ -13157,7 +13181,7 @@ function renderDiaryTab(){
       row.style.cssText='background:var(--sur2);border:1px solid var(--b1);border-radius:8px;padding:7px 10px;cursor:pointer';
       row.dataset.hit=k;
       row.appendChild(dv('xs dimmer mo',new Date(k+'T12:00:00').toLocaleDateString(lang,{day:'numeric',month:'short',year:'numeric'})));
-      const tx=dv('sm',snip);tx.style.overflowWrap='anywhere';row.appendChild(tx);
+      const tx=dv('sm',escapeHtml(snip));tx.style.overflowWrap='anywhere';row.appendChild(tx);
       row.onclick=()=>{q.value='';STATE.diaryQ='';go(k);};
       hits.appendChild(row);
     });
@@ -13381,8 +13405,8 @@ function renderTasksCard(sc,sk_){
      planner has no say, and the tick only moves by hand). */
   if(!STATE.today.morningCompleted){
     const ps=plannerTodayStats();
-    const say=ps.mornTotal?t('sc-missing').replace('{x}',missingNames(ps.mornOpen)):t('morn-none');
-    mi.appendChild(dv('ts',say));
+    const say=ps.mornTotal?t('sc-missing').replace('{x}',()=>missingNames(ps.mornOpen)):t('morn-none');
+    mi.appendChild(dv('ts',escapeHtml(say)));
   }
   mt.appendChild(mc);mt.appendChild(mi);mt.onclick=()=>{STATE.today.morningCompleted=!STATE.today.morningCompleted;markManual('morningCompleted');commitAndRefresh();};card.appendChild(gate(mt,'morning'));
   const ft=dv(`tog ${STATE.today.flagCompleted?'on':''}`);
@@ -13398,7 +13422,7 @@ function renderTasksCard(sc,sk_){
   const fi_=dv('f1');fi_.innerHTML=`<div class="tt">${t('goals-ann')}</div><div class="ts">${escapeHtml(ptsLine(100+fEx,sk_.flagStreak,sc.status))}${STATE.today.flagCompleted&&STATE.today.flagAt?escapeHtml(' · '+t('flag-at')+' '+STATE.today.flagAt):''}${fEx>0?escapeHtml(' · '+t('flag-extra').replace('{n}',fEx)):''}</div>`;
   if(!STATE.today.flagCompleted){
     const pf=plannerTodayStats();
-    if(pf.flagsOpen.length)fi_.appendChild(dv('ts',t('sc-missing').replace('{x}',missingNames(pf.flagsOpen))));
+    if(pf.flagsOpen.length)fi_.appendChild(dv('ts',escapeHtml(t('sc-missing').replace('{x}',()=>missingNames(pf.flagsOpen)))));
   }
   ft.appendChild(fc);ft.appendChild(fi_);ft.onclick=()=>{STATE.today.flagCompleted=!STATE.today.flagCompleted;stampFlagTime();markManual('flagCompleted');commitAndRefresh();};card.appendChild(gate(ft,'flags'));
   return card;
@@ -13415,7 +13439,7 @@ function renderPomCard(sk_,todayStatus){
   const tr=dv('rowb mb8');tr.appendChild(sp('ctit',t('pom-lbl')));tr.appendChild(sp('xxl w7 ac mo',shown));card.appendChild(tr);
   // Pomodoros ride a streak now, the same as work and sleep — a day on top of
   // a run of others pays more than the same pomodoros on their own.
-  const pomoStreak=sk_?.pomoStreak||1;
+  const pomoStreak=(pomRunDay(STATE.today)||STATE.today.vac?sk_?.pomoStreak:1)||1;   // the run rides once the timer has run today, see score()
   card.appendChild(sp('xs dim',ptsLine(val*POM_PTS,pomoStreak,todayStatus)));
   const step=d=>{
     STATE.today.pomodoros=Math.max(0,Math.round(((STATE.today.pomodoros||0)+d)*10)/10);
@@ -14429,8 +14453,8 @@ function renderHistForm(key){
     procMins:e?penMinutesOn(e,'internet'):0,
     macanazoCount:e?.penalties?.filter(p=>p.type==='macanazo')?.length||0};
   const form=dv('fi');const g=dv('g2 mb10');g.style.gap='6px';
-  function nf(label,val,onChange){const w=dv('s4');w.innerHTML=`<div class="xs dimmer up ls">${label}</div>`;const i=ip('number','',val,'');i.min=0;i.style.width='100%';i.oninput=()=>onChange(parseInt(i.value)||0);i.onkeydown=ev=>{if(ev.key==='Enter')i.blur();};w.appendChild(i);return w;}
-  function df(label,val,onChange){const w=dv('s4');w.innerHTML=`<div class="xs dimmer up ls">${label}</div>`;const i=ip('text','',val?fmtDur(val):'',t('ej-dur'));i.style.width='100%';i.oninput=()=>{const r=parseDur(i.value);if(r.v!==null)onChange(r.v);};i.onkeydown=ev=>{if(ev.key==='Enter')i.blur();};w.appendChild(i);return w;}
+  function nf(label,val,onChange){const w=dv('s4');w.innerHTML=`<div class="xs dimmer up ls">${escapeHtml(label)}</div>`;const i=ip('number','',val,'');i.min=0;i.style.width='100%';i.oninput=()=>onChange(parseInt(i.value)||0);i.onkeydown=ev=>{if(ev.key==='Enter')i.blur();};w.appendChild(i);return w;}
+  function df(label,val,onChange){const w=dv('s4');w.innerHTML=`<div class="xs dimmer up ls">${escapeHtml(label)}</div>`;const i=ip('text','',val?fmtDur(val):'',t('ej-dur'));i.style.width='100%';i.oninput=()=>{const r=parseDur(i.value);if(r.v!==null)onChange(r.v);};i.onkeydown=ev=>{if(ev.key==='Enter')i.blur();};w.appendChild(i);return w;}
   g.appendChild(nf(t('daily-tasks'),fst.completed,v=>fst.completed=v));g.appendChild(nf(t('target-ph'),fst.target,v=>fst.target=v));
   g.appendChild(nf(t('pom-lbl'),fst.pomodoros,v=>fst.pomodoros=v));g.appendChild(df(t('work-lbl'),fst.workDuration,v=>fst.workDuration=v));
   g.appendChild(df(t('main-sleep'),fst.sleepDuration,v=>fst.sleepDuration=v));g.appendChild(df(t('nap-lbl'),fst.napDuration,v=>fst.napDuration=v));
@@ -16144,7 +16168,7 @@ function renderStats(total,sc){
       const row=dv('row gap8');row.style.alignItems='center';
       row.appendChild(sp('sm',icon));
       const mid=dv('f1');
-      mid.appendChild(dv('xs dim',label));
+      mid.appendChild(dv('xs dim',escapeHtml(label)));
       // The bar is the share of the positives, so the big one is obvious at
       // a glance rather than needing the numbers read and compared.
       const track=dv('');track.style.cssText='height:5px;border-radius:3px;background:var(--b1);margin-top:3px;overflow:hidden';

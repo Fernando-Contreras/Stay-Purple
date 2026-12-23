@@ -138,3 +138,9 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Metas automaticas en curso se pueden editar (lapiz junto al bote): cambia el numero y las tareas (hours/times/taskdays); conserva inicio, plazo y banco; si cambian las tareas, el avance de esas tareas se recalcula. Para medir otra cosa: borrar y crear otra. Metas cumplidas o cerradas no se editan. gaEditForm.
 - Tope de la cadena sin vigilar (cronometro o 🔁): por defecto 4 h (POMO_CAP_H; antes 2 h cortaba sesiones de 3 h). Opciones: sin limite, 1,2,3,4,6,8 h; lo que Juan elija en el selector manda.
 - Metas automaticas imposibles no se dejan escribir ni editar (gaImpossible): horas/trabajo/sueno mayores que dias restantes x 24; promedio de sueno o trabajo mayor a 24 h; promedio de trasnoche o madrugada mayor a 100%.
+
+### Segunda revisión (2026-12-22), con pruebas al azar
+- **Texto que escribe la persona nunca va directo a `dv()`/`el()`/`innerHTML`:** se dibuja como HTML. Usa `escapeHtml(...)`, `sp()` o `textContent`. `bt()` ya pone texto plano, así que sus etiquetas no aceptan HTML.
+- Un día cerrado que cambió en dos aparatos se junta dato por dato (`mergeClosedDay`), usando la base de sincronización. Por eso las recompensas del historial guardan su `id`. Si falta algún `id`, gana el día más nuevo completo.
+- `CALC.score` (hoy) y `CALC.liveParts` (historial) deben dar lo mismo. Tareas y 🍅 solo multiplican por su racha si hoy ya se cumplieron las 🏁 o corrió el cronómetro.
+- La app usa su propia zona horaria (`appTZ`): para probar medianoche, avanza `CLOCK.now` hasta que cambie `todayKey()`.
