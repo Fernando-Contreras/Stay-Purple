@@ -930,7 +930,9 @@ const DEBUG_FOR_GUESTS=true;
    Nobody is held here: the next stage is one tap away (the 🎓 button or the card
    at the top of the plan), and "show everything" is always offered. */
 const FEATURE_STAGE={
-  taskTimer:1,   // a task's own ⏱: part 1 teaches it on the first task\n  tabScore:2, tabStats:2, streaks:2, sleep:2, work:2, rewards:2, pomodoro:2, stopwatch:2, goals:2,
+  taskTimer:1,   // a task's own ⏱: part 1 teaches it on the first task
+  goals:1,       // part 1 points at the 🏁 box, which talks about them
+  tabScore:2, tabStats:2, streaks:2, sleep:2, work:2, rewards:2, pomodoro:2, stopwatch:2,
   // tags from the start: the goal of the day (part 1) is the 🏁🏆🏁 tag.
   quadrants:3, morning:3, weekReview:3,
   monthCal:3, dayCal:3, diary:3, stats:3, charts:3, alerts:3, bulk:3
@@ -959,7 +961,10 @@ function onboardStage(){
   if(!ONBOARDING_PUBLIC)return 99;
   const o=STATE&&STATE.planner&&STATE.planner.onboard;
   if(!o)return 99;               // an account from before stages existed: everything
-  return o.stage==='all'?99:(parseInt(o.stage)||99);
+  if(o.stage==='all')return 99;
+  // Someone who paused the first part and came back another day is not kept waiting: it all opens.
+  if(!noPastDays())return 99;
+  return parseInt(o.stage)||99;
 }
 function featureOn(id){const need=FEATURE_STAGE[id];return need==null||onboardStage()>=need;}
 function gate(el,feat){if(el)el.dataset.feat=feat;return el;}
@@ -8123,9 +8128,9 @@ function renderWeekReviewModal(){
 /* ═══ WRAPPED ════════════════════════════════════════════════════════════════
    The year (or the month) told as pictures the size of a phone story, each drawn
    on a canvas so that what is on screen is exactly the file that gets shared.
-   These are made to be posted, so they never carry a reward, a note or a word of
-   the diary: only what was built. Task names come out on one picture alone, and
-   that one has a button to hide them. ════════════════════════════════════════ */
+   These are made to be posted, so they never carry a note or a word of the diary.
+   Task names come out on one picture alone and rewards on another, never on the
+   summary, and both have a button to hide the names. ════════════════════════════════════════ */
 const WR_W=1080,WR_H=1920;
 function wrPeriod(kind){
   const tk=todayKey(),y=+tk.slice(0,4),m=+tk.slice(5,7)-1,d=+tk.slice(8,10),isEs=STATE.lang==='es';
@@ -8144,11 +8149,11 @@ function wrPeriod(kind){
 function wrData(p){
   const tk=todayKey(),live=tk>=p.start&&tk<=p.end;
   const days=STATE.history.filter(d=>!d._gap&&d.date>=p.start&&d.date<=p.end&&d.date!==tk)
-    .map(d=>({date:d.date,vac:!!d.vac,f:dayFacts(d,false),pts:CALC.liveScore(d,STATE.history),clean:!(d.penalties||[]).length,
+    .map(d=>({date:d.date,vac:!!d.vac,pens:d.penalties||[],f:dayFacts(d,false),pts:CALC.liveScore(d,STATE.history),clean:!(d.penalties||[]).length,
       pom:d.pomodoros||0,work:d.workDuration||0,sleep:(d.sleepDuration||0)+(d.napDuration||0),done:d.completedTasks||0}));
   if(live){
     const td=STATE.today,s=td.sleep||{};
-    days.push({date:tk,vac:!!td.vac,f:dayFacts(null,true),clean:!(td.penalties||[]).length,
+    days.push({date:tk,vac:!!td.vac,pens:td.penalties||[],f:dayFacts(null,true),clean:!(td.penalties||[]).length,
       pts:CALC.score(td,applyStreakOverrides(CALC.streaks(STATE.history,td))).total,
       pom:td.pomodoros||0,work:(td.work&&td.work.workDuration)||0,sleep:(s.sleepDuration||0)+(s.napDuration||0),done:td.completed||0});
   }
@@ -8179,12 +8184,18 @@ function wrData(p){
   const cols={purple:0,green:0,yellow:0,red:0};
   // Today is not over: while it is still red it is left blank instead of counted against you.
   days.forEach(d=>{if(d.date===tk&&d.f.status==='red')d.f.status='';if(cols[d.f.status]!==undefined)cols[d.f.status]++;});
+  const treats=rewards().map(r=>{
+    let n=0,on=0;
+    days.forEach(d=>{const l=d.pens.filter(p=>p.type===r.id);if(!l.length)return;on++;
+      n+=l.reduce((a,p)=>a+(r.byMinutes?(p.details?.minutes||p.count||0):(p.count||1)),0);});
+    return{r,n,on};
+  }).filter(x=>x.on&&x.n).sort((a,b)=>b.on-a.on||b.n-a.n).slice(0,4);
   const slept=days.filter(d=>d.sleep>0);
   const best=days.reduce((a,d)=>!a||d.pts>a.pts?d:a,null);
   const rate=fn=>days.length?days.filter(fn).length/days.length:0;
   const who=[['aurelio',rate(d=>d.f.morning)],['epicteto',rate(d=>d.f.flags)],['seneca',rate(d=>d.pom>0)],
     ['cleantes',rate(d=>d.work>0)],['musonio',rate(d=>d.f.earlyBed)],['caton',rate(d=>d.clean)]].sort((a,b)=>b[1]-a[1])[0];
-  return{p,days,n:days.length,tasks,top,logFrom,runs,cols,best,pom:Math.round(sum('pom')),workH:Math.round(sum('work')/60),
+  return{p,days,treats,cleanN:days.filter(d=>d.clean).length,n:days.length,tasks,top,logFrom,runs,cols,best,pom:Math.round(sum('pom')),workH:Math.round(sum('work')/60),
     sleepAvg:slept.length?Math.round(slept.reduce((a,d)=>a+d.sleep,0)/slept.length):0,sleepN:slept.length,
     early:days.filter(d=>d.f.earlyBed).length,who:who[1]>0?who[0]:'zenon',
     medals:[...medalsByDate().entries()].filter(([d])=>d>=p.start&&d<=p.end).reduce((a,[,l])=>a+l.filter(m=>!m.kind.rw).length,0)};
@@ -8289,6 +8300,18 @@ function wrSlides(D){
     g.text(fmtDur(D.sleepAvg).replace('h','h '),540,760,{size:250,weight:800});
     g.text(L('al día, en promedio','a day, on average'),540,880,{size:66,weight:500});
     if(D.early)g.text('🌙 '+D.early+(D.early===1?L(' noche temprano',' early night'):L(' noches temprano',' early nights')),540,1130,{size:72,weight:700});
+  });
+  if(D.treats.length)add('treats',['#d6246e','#3a0520'],'#fff0f6',g=>{
+    g.text(L('Mis gustos','My treats'),540,400,{size:110,weight:800});
+    g.text(L('También son parte. Sin culpa.','They count too. No guilt.'),540,480,{size:48,weight:400,alpha:.85});
+    D.treats.forEach((x,i)=>{
+      const y=680+i*190;
+      if(STATE.wrHide)g.bar(130,y-44,Math.max(180,420-i*50),58,'rgba(255,255,255,.28)');
+      else g.text(rewardLabel(x.r),130,y,{size:64,weight:700,align:'left',max:590});
+      g.text(x.r.byMinutes?(x.n<60?Math.round(x.n)+'m':num(Math.round(x.n/60))+'h'):num(x.n)+'×',950,y,{size:84,weight:800,align:'right',max:220,color:'#ffd1e3'});
+      g.text(L('en ','on ')+num(x.on)+(x.on===1?L(' día',' day'):L(' días',' days')),130,y+62,{size:40,weight:400,align:'left',alpha:.75});
+    });
+    if(D.cleanN)g.text('✨ '+num(D.cleanN)+(D.cleanN===1?L(' día sin ninguno',' day without any'):L(' días sin ninguno',' days without any')),540,1475,{size:56,weight:700});
   });
   const W=WR_WHO[D.who],e=isEs?0:1;
   add('who',['#6d28d9','#1a0838'],'#f6efff',g=>{
@@ -8482,7 +8505,7 @@ function renderWrappedModal(){
     acts.appendChild(nx);
     const more=dv('row gap6');more.style.cssText+=';flex-basis:100%;justify-content:center';
     if(!video&&!calm&&mp4())more.appendChild(bt('btn-ghost btn-sm','🎬 '+t('wr-video'),record));
-    if(s.id==='top')more.appendChild(bt('btn-ghost btn-sm',(STATE.wrHide?'👁️ ':'🙈 ')+t(STATE.wrHide?'wr-names-on':'wr-names-off'),()=>{STATE.wrHide=!STATE.wrHide;show(4000);}));
+    if(s.id==='top'||s.id==='treats')more.appendChild(bt('btn-ghost btn-sm',(STATE.wrHide?'👁️ ':'🙈 ')+t(STATE.wrHide?'wr-names-on':'wr-names-off'),()=>{STATE.wrHide=!STATE.wrHide;show(4000);}));
     if(more.childNodes.length)acts.appendChild(more);
   }
   function show(from){
@@ -16506,7 +16529,7 @@ function renderRules(onClose){
     ['🌐 Redes gratis','',['Tus pomodoros te dan minutos.','Máximo según tu mejor color: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Lo que pases, resta.']],
     ['🍅 Pomodoro','',['Con un cronómetro prendido, sigue solo y sin descansos.','Con 🔁, sigue solo y con descansos.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
     ['⚖️ Balanza','',['En Estadísticas: lo que suma contra lo que resta.','Pesa más Recompensas: a enfocarse. Pesa más Disciplina: date un gusto.']],
-    ['🎁 Wrapped','',['En Estadísticas: tu año o tu mes en imágenes para historias.','Nunca muestra tus recompensas ni tu diario.']]
+    ['🎁 Wrapped','',['En Estadísticas: tu año o tu mes en imágenes para historias.','Tus recompensas salen en una sola imagen. Ahí puedes ocultar los nombres.','Nunca muestra tu diario.']]
   ]:[
     ['🎯 The idea','',['What you do adds up. Your treats take away.','Points are for spending: aim for balance.']],
     ['💰 You earn','ac',[`✅ Task ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Work and 😴 sleep ${n('+1')} per minute`,`⏱ Time you time on tasks tagged 👔💼 is added to your Work by itself; you can also add hours by hand, and they stack`,`🌅 Morning routine ${n('+25')}`,
@@ -16519,7 +16542,7 @@ function renderRules(onClose){
     ['🌐 Free social media','',['Your pomodoros give you minutes.','Cap by your best colour: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Anything past it costs.']],
     ['🍅 Pomodoro','',['With a stopwatch running, it carries on by itself, with no breaks.','With 🔁, it carries on by itself, with breaks.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
     ['⚖️ Scale','',['In Stats: what adds against what takes away.','Rewards heavier: time to focus. Discipline heavier: treat yourself.']],
-    ['🎁 Wrapped','',['In Stats: your year or month as pictures for stories.','It never shows your rewards or your diary.']]
+    ['🎁 Wrapped','',['In Stats: your year or month as pictures for stories.','Your rewards are on one picture only. You can hide the names there.','It never shows your diary.']]
   ];
   body.innerHTML='<div class="s16 dim">'+sections.map(([title,cls,lines])=>
     `<div><div class="md up ls ${cls||'dimmer'} w7 mb10">${title}</div><div class="s6">${lines.map(l=>`<div>${l}</div>`).join('')}</div></div>`).join('<hr class="dv">')+

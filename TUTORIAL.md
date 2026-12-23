@@ -11,6 +11,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 - Con las reglas abiertas (🏛️ Stoic) el tutorial se esconde; regresa al cerrarlas.
 - Un tour de una sola burbuja no trae Pausar, y la última burbuja de cualquier tour dice «Entendido».
 - La bienvenida (`hi`) no trae Pausar (aún no empieza nada; Saltar sí se queda). La última burbuja de la parte 1 (`next1`) no trae Pausar ni Saltar: solo ← Atrás y ¡Listo!.
+- Durante la parte 1 solo se ve el Plan: Puntaje, Estadísticas, Diario, pomodoro y lo demás aparecen al terminarla o saltarla (`FEATURE_STAGE`). Las Metas sí se ven, porque `flagged` habla de ellas. Si alguien la pausa y vuelve otro día, se abre todo.
 - Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario.
 - Parte 1 se lanza sola con una cuenta nueva o invitado. Al terminar (o al saltarla) queda todo abierto y se prenden los tours.
 - Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓 (dentro de 🏛️ Stoic).
@@ -102,4 +103,4 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Tarjeta 🎁 hasta arriba de Estadísticas: abre tu año o tu mes en imágenes verticales (1080×1920) para historias, con Compartir y Guardar.
 - Sale con 3 días registrados o más. No tiene tour: la ventana ya dice «Toca para avanzar. Deja presionado para pausar.»
 - Se anima y avanza sola, como una historia (⏸ la pausa). 🎬 Video graba la imagen en pantalla (mp4, unos 6 s); el botón solo sale si el navegador puede hacer mp4.
-- Nunca muestra recompensas ni diario. Los nombres de tareas solo salen en «Lo que más hice», y ahí hay un botón para ocultarlos.
+- Nunca muestra el diario. Los nombres de tareas solo salen en «Lo que más hice» y las recompensas solo en «Mis gustos»; en las dos hay un botón para ocultar los nombres.
