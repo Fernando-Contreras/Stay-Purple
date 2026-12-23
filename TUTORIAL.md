@@ -98,7 +98,7 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Si una meta con banco se cierra sin cumplirse sale una tarjeta con lo cobrado y un botón para intentarla otra vez con 80% de la meta.
 - Tocar la pestaña en la que ya estás: si estás arriba te baja hasta abajo; si no, te sube.
 - Metas de promedio: «📉 Promedio por día» (bajar o subir tus horas de sueño, de trabajo, una recompensa…) medido en 7, 30 o 90 días, contados desde que la escribes. Se cumple sola al lograrlo.
-- Metas de horas o veces: pagan máximo 1,000 por cada hora o vez pedida (`gaCap`).
+- Metas de horas o veces: pagan máximo 1,000 por cada hora o vez pedida; las de sueño, por cada 8 horas (`gaCap`).
 
 ## Wrapped (2026-12-22)
 - Tarjeta 🎁 hasta arriba de Estadísticas: abre tu año o tu mes en imágenes verticales (1080×1920) para historias, con Compartir y Guardar.

@@ -6427,8 +6427,8 @@ function goalIsLate(g,from){
 /* What a goal pays if it is met on `from`. An average pays for the days it was held — its window, 1,000
    each — the same as a goal of days, so a year-long goal met in a week does not pay a year. Late: the floor. */
 /* A goal of hours or times never pays more than 1,000 for each one asked: "work 1 hour" written for a year
-   paid 365,000. Only goals written since the rule (auto.r). */
-function gaCap(g){const a=g.auto;return a&&a.r&&['hours','times','work','sleep'].includes(a.t)?Math.round(GOAL_BASE[g.kind]*a.n):Infinity;}
+   paid 365,000. Sleep pays by the night, 8 hours: it comes by itself. Only goals written since the rule (auto.r). */
+function gaCap(g){const a=g.auto;return a&&a.r&&['hours','times','work','sleep'].includes(a.t)?Math.round(GOAL_BASE[g.kind]*a.n/(a.t==='sleep'?8:1)):Infinity;}
 function goalWorthAt(g,from){
   if(g.auto&&g.auto.t==='avg'&&g.auto.win)return goalIsLate(g,from)?GOAL_BASE[g.kind]:GOAL_BASE[g.kind]*g.auto.win;
   return Math.min(gaCap(g),GOAL_BASE[g.kind]*goalDaysLeft(g,from));
@@ -16681,7 +16681,7 @@ function renderRules(onClose){
   const sections=es?[
     ['🎯 La idea','',['Lo que haces suma. Tus gustos restan.','Los puntos son para gastar: busca el equilibrio.']],
     ['💰 Sumas','ac',[`✅ Tarea ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Trabajo y 😴 sueño ${n('+1')} por minuto`,`⏱ El tiempo cronometrado en tareas con el tag 👔💼 se suma solo a tu Trabajo; también puedes agregar horas a mano, y se suman`,`🌅 Rutina de la mañana ${n('+25')}`,
-      `🏁 Todas las metas del día ${n('+100')} (antes de las 10:30, hasta ${n('+'+FLAG_EXTRA_MAX)} más)`,`🏆 Meta larga ${n('+1,000')} por cada día que te sobre. Las de horas o veces: máximo ${n('1,000')} por cada una`,`✨ Un día sin: ${cl}. Se suman al día siguiente.`]],
+      `🏁 Todas las metas del día ${n('+100')} (antes de las 10:30, hasta ${n('+'+FLAG_EXTRA_MAX)} más)`,`🏆 Meta larga ${n('+1,000')} por cada día que te sobre. Las de horas o veces: máximo ${n('1,000')} por cada una (😴 por cada 8 h)`,`✨ Un día sin: ${cl}. Se suman al día siguiente.`]],
     ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Cada color tiene su racha: 🟡 días sin rojo · 🟢 días en verde o más · 🟣 días en morado · 🔴 días rojos seguidos (resta más).']],
     ['🏷️ Tags especiales','',['Ponle el tag a la tarea y listo:','🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 👔💼 Trabajo','Cuadrantes: 🚨1️⃣ urgente e importante · 👑2️⃣ importante · 🤖3️⃣ urgente · 🤏🏼4️⃣ ninguno','🔒 No se pueden renombrar ni borrar.']],
     ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
@@ -16694,7 +16694,7 @@ function renderRules(onClose){
   ]:[
     ['🎯 The idea','',['What you do adds up. Your treats take away.','Points are for spending: aim for balance.']],
     ['💰 You earn','ac',[`✅ Task ${n('+'+TASK_PTS)}`,`🍅 Pomodoro ${n('+'+POM_PTS)}`,`💼 Work and 😴 sleep ${n('+1')} per minute`,`⏱ Time you time on tasks tagged 👔💼 is added to your Work by itself; you can also add hours by hand, and they stack`,`🌅 Morning routine ${n('+25')}`,
-      `🏁 All goals of the day ${n('+100')} (before 10:30, up to ${n('+'+FLAG_EXTRA_MAX)} more)`,`🏆 Long goal ${n('+1,000')} for each day left over. Goals of hours or times: at most ${n('1,000')} for each one`,`✨ A day without: ${cl}. Added the next day.`]],
+      `🏁 All goals of the day ${n('+100')} (before 10:30, up to ${n('+'+FLAG_EXTRA_MAX)} more)`,`🏆 Long goal ${n('+1,000')} for each day left over. Goals of hours or times: at most ${n('1,000')} for each one (😴 for every 8 h)`,`✨ A day without: ${cl}. Added the next day.`]],
     ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Each colour has its own run: 🟡 days without red · 🟢 days green or better · 🟣 purple days · 🔴 red days in a row (costs more).']],
     ['🏷️ Special tags','',['Give the task the tag, that is all:','🏁🏆🏁 Goal of the day · 🌞🌻 Morning routine · 👔💼 Work','Quadrants: 🚨1️⃣ urgent and important · 👑2️⃣ important · 🤖3️⃣ urgent · 🤏🏼4️⃣ neither','🔒 They cannot be renamed or deleted.']],
     ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],

@@ -132,7 +132,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
   - Meta de promedio de una recompensa borrada (`gaOrphan`): ni se cumple ni se deshace.
   - `autoGoalsTick` usa el día en mano (`gaToday`), espera a estar sincronizado y guarda SIN estampar el día como cambiado.
 - DECISIONES DE JUAN (2026-12-22), ya hechas:
-  - Metas nuevas o editadas llevan `auto.r=1`. Promedio: toda la ventana va después de escribir la meta. Horas/veces/trabajo/sueño: máximo 1,000 por cada una (`gaCap`). Las viejas conservan su regla y las manuales quedan a la honestidad.
+  - Metas nuevas o editadas llevan `auto.r=1`. Promedio: toda la ventana va después de escribir la meta. Horas/veces/trabajo: máximo 1,000 por cada una; sueño: 1,000 por cada 8 h (`gaCap`). Las viejas conservan su regla y las manuales quedan a la honestidad.
   - Vacación y «sin X»: si lo haces, la medalla, la racha y la meta se rompen. Un día vacío con vacación se salta (`vacSkips`, `gaEmptyVac`): ni suma ni rompe ni paga.
   - Precio de la vacación: por el tamaño del bloque seguido, sin importar el orden de compra. La de hoy no cobra el rescate de rachas; así se queda. No se compra por adelantado.
 - Metas automaticas en curso se pueden editar (lapiz junto al bote): cambia el numero y las tareas (hours/times/taskdays); conserva inicio, plazo y banco; si cambian las tareas, el avance de esas tareas se recalcula. Para medir otra cosa: borrar y crear otra. Metas cumplidas o cerradas no se editan. gaEditForm.
