@@ -8825,6 +8825,7 @@ function buildGoals(redraw){
          A chip drops the link; ＋ searches the list and adds one. Ticked ones
          are struck through, because a goal with all its steps down and itself
          still open is the thing most worth noticing here. */
+      if(!g.auto){   // an automatic goal follows its task by itself: nothing to link by hand
       const served=tasksServing(g.id);
       const sb=dv('row gap4 mt4');sb.style.flexWrap='wrap';sb.style.alignItems='center';sb.dataset.tut='goal-chips';
       served.slice(0,8).forEach(x=>{
@@ -8883,6 +8884,7 @@ function buildGoals(redraw){
       addBtn.addEventListener('click',()=>{if(pick.style.display!=='none')runSearch();});
       pick.appendChild(psi);pick.appendChild(pres);
       mid.appendChild(pick);
+      }
       row.appendChild(mid);
       const gdel=bt('btn-icon','🗑',()=>{
         /* The panel's own redraw is for the rapid stuff — a date arrow, a
@@ -10476,7 +10478,7 @@ function renderReminderEditor(r){
      down to pick a second thing and shows about three rows of a list at a
      time. These are the same chips the tags use, and they toggle. */
   const openG=GOAL_KINDS.flatMap(k=>goalsOf(k)
-    .filter(g=>!g.doneOn||picked.has(g.id))
+    .filter(g=>(!g.doneOn||picked.has(g.id))&&(!g.auto||picked.has(g.id)))
     .map(g=>({g,k})));
   const gchips=dv('row gap6');gchips.style.flexWrap='wrap';
   const drawChips=()=>{
