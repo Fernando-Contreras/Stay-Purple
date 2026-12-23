@@ -162,3 +162,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Barra de pestañas «estancada» a media pantalla en iPhone al bajar rápido (2026-12-23): se redibujaba la página mientras seguía deslizándose. Los redibujos automáticos esperan con `pageMoving()` (dentro de `isEditing()`), y al parar se reacomoda la barra. No se puede reproducir en Chromium: solo se confirma en el iPhone.
 - `render()` deja `minHeight` en `#root` mientras lo vacía y luego regresa el scroll: vacío, el celular se iba hasta arriba.
 - Aviso «Meta cerrada» (2026-12-23): salen todos en cuanto se cierran, uno tras otro, nunca sobre una ventana abierta ni de una meta borrada. Antes salía uno por redibujo y aparecía al borrar otra meta. Sin puntos en el banco no muestra «+0».
+- Wrapped y «Las que más haces/repites»: el nombre de la tarea es el de hoy (`liveTitles`), no el que guardó el `log`. La imagen de sueño muestra 🌙 noches temprano y 🦉 desvelos (`sleptLate`).

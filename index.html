@@ -5501,6 +5501,9 @@ function bumpDone(r,tk,delta){
    be rebuilt from it even if the original is no longer there. */
 const LOG_MAX=200,LOG_DAYS=45,LOG_HARD=3000;
 function completionLog(){return STATE.planner.log||(STATE.planner.log=[]);}
+/* A finished task's name as it reads today: the log keeps the one it had when it was ticked,
+   so a rename never reached the lists made from it. A deleted task keeps its last one. */
+function liveTitles(){return new Map(reminders().map(r=>[r.id,r.title]));}
 function logCompletion(r,tk){
   completionLog().unshift({
     logId:uid(),srcId:r.id,date:tk,
@@ -8463,12 +8466,12 @@ function wrData(p){
   const tk=todayKey(),live=tk>=p.start&&tk<=p.end;
   const days=STATE.history.filter(d=>!d._gap&&d.date>=p.start&&d.date<=p.end&&d.date!==tk)
     .map(d=>({date:d.date,vac:!!d.vac,e:d,pens:d.penalties||[],f:dayFacts(d,false),pts:CALC.liveScore(d,STATE.history),clean:!gaEmptyVac(d)&&!rewards().some(r=>dayHasReward(d,r)),
-      pom:d.pomodoros||0,work:d.workDuration||0,sleep:(d.sleepDuration||0)+(d.napDuration||0),done:d.completedTasks||0}));
+      late:!!d.sleptLate,pom:d.pomodoros||0,work:d.workDuration||0,sleep:(d.sleepDuration||0)+(d.napDuration||0),done:d.completedTasks||0}));
   if(live){
     const td=STATE.today,s=td.sleep||{};
     days.push({date:tk,vac:!!td.vac,pens:td.penalties||[],f:dayFacts(null,true),clean:!rewards().some(r=>dayHasReward(td,r)),
       pts:CALC.score(td,applyStreakOverrides(CALC.streaks(STATE.history,td))).total,
-      pom:td.pomodoros||0,work:(td.work&&td.work.workDuration)||0,sleep:(s.sleepDuration||0)+(s.napDuration||0),done:td.completed||0});
+      late:!!s.sleptLate,pom:td.pomodoros||0,work:(td.work&&td.work.workDuration)||0,sleep:(s.sleepDuration||0)+(s.napDuration||0),done:td.completed||0});
   }
   days.sort((a,b)=>a.date<b.date?-1:1);
   const sum=k=>days.reduce((a,d)=>a+d[k],0);
@@ -8477,8 +8480,8 @@ function wrData(p){
   const per={};log.forEach(x=>{per[x.date]=(per[x.date]||0)+1;});
   const own={};days.forEach(d=>{own[d.date]=d.done;});
   const tasks=[...new Set([...Object.keys(per),...Object.keys(own)])].reduce((a,k)=>a+Math.max(per[k]||0,own[k]||0),0);
-  const src=new Map();
-  log.forEach(x=>{const g=src.get(x.srcId)||{title:x.title,days:new Set()};g.days.add(x.date);src.set(x.srcId,g);});
+  const src=new Map(),named=liveTitles();
+  log.forEach(x=>{const g=src.get(x.srcId)||{title:named.get(x.srcId)||x.title,days:new Set()};g.days.add(x.date);src.set(x.srcId,g);});
   const top=[...src.values()].map(g=>({title:String(g.title||''),n:g.days.size})).sort((a,b)=>b.n-a.n).slice(0,5);
   // The log only reaches back so far: the picture says since when it counts.
   const logFrom=log.reduce((a,x)=>!a||x.date<a?x.date:a,'');
@@ -8511,7 +8514,7 @@ function wrData(p){
     ['cleantes',rate(d=>d.work>0)],['musonio',rate(d=>d.f.earlyBed)],['caton',rate(d=>d.clean)]].sort((a,b)=>b[1]-a[1])[0];
   return{p,days,treats,cleanN:days.filter(d=>d.clean).length,n:days.length,tasks,top,logFrom,runs,cols,best,pom:Math.round(sum('pom')),workH:Math.round(sum('work')/60),
     sleepAvg:slept.length?Math.round(slept.reduce((a,d)=>a+d.sleep,0)/slept.length):0,sleepN:slept.length,
-    early:days.filter(d=>d.f.earlyBed).length,who:who[1]>0?who[0]:'zenon',
+    early:days.filter(d=>d.f.earlyBed).length,late:days.filter(d=>d.late).length,who:who[1]>0?who[0]:'zenon',
     medals:[...medalsByDate().entries()].filter(([d])=>d>=p.start&&d<=p.end).reduce((a,[,l])=>a+l.filter(m=>!m.kind.rw).length,0)};
 }
 const WR_WHO={
@@ -8614,6 +8617,7 @@ function wrSlides(D){
     g.text(fmtDur(D.sleepAvg).replace('h','h '),540,760,{size:250,weight:800});
     g.text(L('al día, en promedio','a day, on average'),540,880,{size:66,weight:500});
     if(D.early)g.text('🌙 '+D.early+(D.early===1?L(' noche temprano',' early night'):L(' noches temprano',' early nights')),540,1130,{size:72,weight:700});
+    if(D.late)g.text('🦉 '+D.late+(D.late===1?L(' desvelo',' late night'):L(' desvelos',' late nights')),540,D.early?1240:1130,{size:72,weight:700});
   });
   if(D.treats.length)add('treats',['#d6246e','#3a0520'],'#fff0f6',g=>{
     g.text(L('Mis gustos','My treats'),540,400,{size:110,weight:800});
@@ -15718,7 +15722,7 @@ function renderMoreStats(){
   const pending=rs.filter(r=>!r.done&&r.completedOn!==tk);
   const late=pending.filter(r=>r.due&&r.due<tk).length;
   const d7=[...Array(7)].reduce((a,_,i)=>a+(doneBy.get(dayAdd(tk,-i))||0),0);
-  const bySrc=new Map();cl.forEach(x=>{const g=bySrc.get(x.srcId)||{title:x.title,n:0,days:new Set()};g.n++;g.days.add(x.date);bySrc.set(x.srcId,g);});
+  const bySrc=new Map(),named=liveTitles();cl.forEach(x=>{const g=bySrc.get(x.srcId)||{title:named.get(x.srcId)||x.title,n:0,days:new Set()};g.n++;g.days.add(x.date);bySrc.set(x.srcId,g);});
   const byTag=new Map();cl.forEach(x=>(x.tags||[]).forEach(g=>byTag.set(g,(byTag.get(g)||0)+1)));
   let bdD='',bdN=0;doneBy.forEach((n,d)=>{if(n>bdN){bdN=n;bdD=d;}});
   tl.appendChild(statGrid(
