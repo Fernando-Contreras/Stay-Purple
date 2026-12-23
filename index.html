@@ -2761,7 +2761,7 @@ en:{
   'goal-week-none':'No weekly goal right now',
   'goal-day-done':'Goals annihilated!','goal-day-done-sub':'Every flag of the day is down.',
   'goal-worth':'worth','goal-tomorrow':'tomorrow','goal-past-due':'⚠ was due',
-  'goal-full':'Limit reached.','goal-carried':'⚠ carried over from last period',
+  'goal-full':'Limit reached.','ga-btn':'🤖 Automatic goal','ga-auto-tip':'It marks itself done','ga-t-hours':'⏱ Hours of a task','ga-t-times':'✔ Times I do a task','ga-t-taskdays':'📅 Days doing a task','ga-t-days':'📅 Days doing a habit','ga-t-without':'🚫 Days without…','ga-t-streak':'🔥 Reach a streak','ga-t-work':'💼 Hours of work','ga-n-hours':'Hours','ga-n-times':'Times','ga-n-days':'Days','ga-n-streak':'Streak to reach','ga-mode-total':'In total (any days)','ga-mode-row':'In a row','ga-create':'Create','ga-no-task':'No open tasks.','ga-err-n':'Write a number.','ga-err-span':'Does not fit: only {n} days left.','ga-err-streak':'You are at {c}. The most you can reach is {m}.','ga-hint-streak':'You are at {c} now.','ga-bank-line':'🏦 {b} in the bank · if it ends early: {p}','ga-closed':'Closed: +{p} (25% of {b})','ga-nofit':'can no longer be reached','ga-title-hours':'{n} h of {t}','ga-title-times':'{n}× {t}','ga-title-taskdays':'{n} days of {t}','ga-title-days':'{n} days of {h}','ga-title-row':'{n} days in a row: {h}','ga-title-streak':'Reach {n} days: {h}','ga-title-work':'{n} h of work','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} times','ga-prog-days':'{c} / {n} days','ga-prog-streak':'Streak {c} / {n}','ga-auto-note':'🤖 Automatic goals count only what you do from the day you write them, and mark themselves done. Goals of days pay 1,000 per day, all at once on reaching the number; if the period ends first or a run in a row breaks, you get 25% of the bank.','goal-carried':'⚠ carried over from last period',
   'goal-done-toggle':'Finished ({n})',
   'goal-note':'Every goal has its own clock from the day you write it (a week, three months, a year): it pays base × the days it still has. Finish early, earn more; writing it late costs nothing. These add to your total score, not to the day.',
   'rem-subtasks':'subtasks','rem-collapse':'Hide subtasks','rem-expand':'Show subtasks',
@@ -3144,7 +3144,7 @@ es:{
   'goal-week-none':'Sin meta semanal',
   'goal-day-done':'¡Metas exterminadas!','goal-day-done-sub':'Cayeron todas las banderas de hoy.',
   'goal-worth':'vale','goal-tomorrow':'mañana','goal-past-due':'⚠ era para',
-  'goal-full':'Límite alcanzado.','goal-carried':'⚠ arrastrada del periodo anterior',
+  'goal-full':'Límite alcanzado.','ga-btn':'🤖 Meta automática','ga-auto-tip':'Se marca sola','ga-t-hours':'⏱ Horas de una tarea','ga-t-times':'✔ Veces que hago una tarea','ga-t-taskdays':'📅 Días haciendo una tarea','ga-t-days':'📅 Días con un hábito','ga-t-without':'🚫 Días sin…','ga-t-streak':'🔥 Llegar a una racha','ga-t-work':'💼 Horas de trabajo','ga-n-hours':'Horas','ga-n-times':'Veces','ga-n-days':'Días','ga-n-streak':'Racha a la que llegar','ga-mode-total':'En total (cualquier día)','ga-mode-row':'Seguidos','ga-create':'Crear','ga-no-task':'No hay tareas abiertas.','ga-err-n':'Escribe un número.','ga-err-span':'No cabe: solo quedan {n} días.','ga-err-streak':'Vas en {c}. Lo más que puedes alcanzar es {m}.','ga-hint-streak':'Hoy vas en {c}.','ga-bank-line':'🏦 {b} en el banco · si se corta: {p}','ga-closed':'Cerrada: +{p} (25% de {b})','ga-nofit':'ya no alcanza','ga-title-hours':'{n} h de {t}','ga-title-times':'{n} veces {t}','ga-title-taskdays':'{n} días de {t}','ga-title-days':'{n} días de {h}','ga-title-row':'{n} días seguidos: {h}','ga-title-streak':'Llegar a {n} días: {h}','ga-title-work':'{n} h de trabajo','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} veces','ga-prog-days':'{c} / {n} días','ga-prog-streak':'Racha {c} / {n}','ga-auto-note':'🤖 Las metas automáticas cuentan solo lo que haces desde el día que las escribes, y se marcan solas. Las de días pagan 1,000 por día, todo junto al llegar al número; si se acaba el periodo antes o se rompen los días seguidos, te dan el 25% del banco.','goal-carried':'⚠ arrastrada del periodo anterior',
   'goal-done-toggle':'Terminadas ({n})',
   'goal-note':'Cada meta lleva su propio reloj desde el día que la escribes (una semana, tres meses, un año): vale base × los días que le quedan. Termínala pronto y vale más; escribirla tarde no te cuesta nada. Suman a tu puntaje total, no al día.',
   'rem-subtasks':'subtareas','rem-collapse':'Ocultar subtareas','rem-expand':'Ver subtareas',
@@ -6361,6 +6361,7 @@ function goalIsLate(g,from){
   return (from||g.doneOn||todayKey())>goalDeadline(g);
 }
 function goalPoints(g){
+  if(g.auto&&GA_BANK[g.auto.t])return g.points||0;   // paid from its bank, not by the clock
   return GOAL_BASE[g.kind]*goalDaysLeft(g);
 }
 function goalById(id){return id?goals().find(g=>g.id===id)||null:null;}
@@ -6556,13 +6557,227 @@ function addGoal(kind,title){
     doneOn:null,points:0,created:CLOCK.now(),_ts:CLOCK.now()});  savePlanner();return true;
 }
 function toggleGoal(id){
-  const g=goals().find(x=>x.id===id);if(!g)return;
+  const g=goals().find(x=>x.id===id);if(!g||g.auto)return;
   if(g.doneOn){g.doneOn=null;g.points=0;}
   else{g.doneOn=todayKey();g.points=goalPoints(g);}  // deadline never moves
   g._ts=CLOCK.now();savePlanner();
 }
 function deleteGoal(id){
   STATE.planner.goals=goals().filter(g=>g.id!==id);savePlanner();
+}
+
+/* ═══ AUTOMATIC GOALS ═══════════════════════════════════════════════════════
+   A goal the app can measure, so it marks itself done. Everything is counted
+   from the day the goal is written and never before: what you did last week is
+   not a promise you made this week. Two kinds, because they have to be paid
+   differently:
+   - EFFORT (hours, times, work): you can finish early by trying harder, so they
+     pay like any goal — base × the days still left on the day it is reached.
+   - DAYS (days doing something, days without, reach a streak): you cannot do 300
+     days in 30, so paying by speed would pay a year of running a single day's
+     worth. Each day done goes in a bank (base per day) that is paid all at once
+     on reaching the number. If the period ends first, or a run of days in a row
+     breaks, a quarter of the bank is paid — enough that effort is never worth
+     nothing, too little to make a huge goal a way to cash in. ═════════════ */
+const GOAL_KEEP=.25;
+const GA_BANK={days:1,without:1,streak:1,taskdays:1};
+let _gaOpen={},_gaReady=false;
+function gaHabit(k){return MEDAL_KINDS.find(x=>x.k===k)||null;}
+/* How one day stands for a habit: true (done), false (not), null (today, still
+   open). A day that is not over cannot have failed — except a "without" one that
+   already has the thing logged. */
+function gaState(kind,d,map,tk){
+  const today=d===tk,e=map.get(d);
+  if(!today&&(!e||e._gap))return{ok:false,vac:false};
+  const vac=today?!!STATE.today.vac:!!(e&&e.vac);
+  const ok=!!kind.ok(dayFacts(e,today));
+  if(today&&ok===!!kind.rw)return{ok:null,vac};   // done-type not yet done, or without-type not yet over
+  return{ok,vac};
+}
+function gaRunNow(kind){
+  const tk=todayKey(),map=histMap();
+  const dates=[...new Set([...map.keys(),tk])].filter(d=>d<=tk).sort();
+  let run=0;
+  dates.forEach(d=>{const st=gaState(kind,d,map,tk);if(st.ok===null)return;if(st.ok)run++;else if(!st.vac)run=0;});
+  return run;
+}
+function gaDates(a,b){const o=[];for(let d=a;d<=b&&o.length<800;d=dayAdd(d,1))o.push(d);return o;}
+/* The logs keep only the recent past, so what a task did on each day is copied
+   into the goal as it is seen, and older days stay as they were copied. */
+function gaRefreshSeen(g){
+  const a=g.auto;
+  if(!a.task||!(a.t==='hours'||a.t==='times'||a.t==='taskdays'))return false;
+  const tk=todayKey(),per=new Map();let oldest=tk;
+  if(a.t==='hours')timeLog().forEach(e=>{if(e.date<oldest)oldest=e.date;if(e.rid===a.task)per.set(e.date,(per.get(e.date)||0)+(e.sec||0));});
+  else completionLog().forEach(e=>{if(e.date<oldest)oldest=e.date;if(e.srcId===a.task)per.set(e.date,(per.get(e.date)||0)+1);});
+  const seen=a.seen||(a.seen={});let dirty=false;
+  gaDates(oldest>g.start?oldest:g.start,tk).forEach(d=>{
+    const v=per.get(d)||0;
+    if(v){if(seen[d]!==v){seen[d]=v;dirty=true;}}
+    else if(seen[d]){delete seen[d];dirty=true;}
+  });
+  return dirty;
+}
+function gaEval(g){
+  const a=g.auto,tk=todayKey(),dl=goalDeadline(g),map=histMap();
+  const r={cur:0,need:a.n,cnt:0,metOn:null,brokenOn:null,closedOn:null,reach:true,bank:!!GA_BANK[a.t]};
+  if(a.t==='hours'||a.t==='times'||a.t==='work'){
+    const per=new Map();
+    if(a.t==='work')gaDates(g.start,tk).forEach(d=>{
+      const e=map.get(d),v=d===tk?(STATE.today.work&&STATE.today.work.workDuration)||0:(e&&!e._gap?e.workDuration||0:0);
+      if(v)per.set(d,v);
+    });
+    else Object.keys(a.seen||{}).forEach(d=>{if(d>=g.start)per.set(d,a.seen[d]);});
+    const div=a.t==='hours'?3600:a.t==='work'?60:1,need=a.n*div;
+    let cum=0;
+    [...per.keys()].sort().forEach(d=>{cum+=per.get(d);if(r.metOn===null&&cum>=need-1e-9)r.metOn=d;});
+    r.cur=cum/div;return r;
+  }
+  const kind=a.t==='taskdays'?null:gaHabit(a.h);
+  if(a.t!=='taskdays'&&!kind){r.reach=false;return r;}
+  const row=a.mode==='row',end=dl<tk?dl:tk;
+  let run=row?(a.base||0):0,cnt=0,last=null;
+  for(const d of gaDates(g.start,end)){
+    let st;
+    if(kind)st=gaState(kind,d,map,tk);
+    else{
+      const e=map.get(d),done=((a.seen||{})[d]||0)>0;
+      st={ok:done?true:(d===tk?null:false),vac:d===tk?!!STATE.today.vac:!!(e&&e.vac)};
+    }
+    if(st.ok===null)break;     // today is not over: it neither counts nor breaks
+    last=d;
+    if(st.ok){run++;cnt++;if(row?run>=a.n:cnt>=a.n){r.metOn=d;break;}}
+    else if(st.vac){/* a day off neither counts nor breaks */}
+    else if(row){r.brokenOn=d;break;}
+  }
+  r.cnt=cnt;r.cur=row?run:cnt;
+  if(!r.metOn&&!r.brokenOn){
+    const rest=gaDates(last?dayAdd(last,1):g.start,dl).length;
+    r.reach=(row?run:cnt)+rest>=a.n;
+    if(dl<tk)r.closedOn=dl;
+  }
+  return r;
+}
+/* Called after every draw. Marks goals done (and takes it back if the days it
+   stood on were edited away), closes the ones that can no longer be completed,
+   and plays the finish only for something that happened just now. */
+function autoGoalsTick(){
+  const list=goals().filter(g=>g.auto);
+  if(!list.length){_gaReady=true;return;}
+  const tk=todayKey();let changed=false,fx=null;
+  list.forEach(g=>{
+    if(gaRefreshSeen(g))changed=true;
+    const r=gaEval(g);
+    let doneOn=null,closed=false,points=0;
+    if(r.metOn){doneOn=r.metOn;points=r.bank?GOAL_BASE[g.kind]*r.cnt:0;}
+    else if(r.bank&&(r.brokenOn||r.closedOn)){
+      doneOn=r.brokenOn||r.closedOn;closed=true;
+      points=Math.round(GOAL_BASE[g.kind]*r.cnt*GOAL_KEEP);
+    }
+    if(doneOn!==(g.doneOn||null)||!!g.closed!==closed||(r.bank&&(g.points||0)!==points)){
+      const wasOpen=!g.doneOn;
+      g.doneOn=doneOn;g.closed=closed;
+      g.points=r.bank?points:0;
+      if(!r.bank&&doneOn)g.points=goalPoints(g);
+      g._ts=CLOCK.now();changed=true;
+      if(_gaReady&&wasOpen&&doneOn&&!closed&&doneOn>=dayAdd(tk,-1))fx=g;
+    }
+  });
+  if(changed)savePlanner();
+  _gaReady=true;
+  if(fx)showGoalDone(fx);
+}
+function addAutoGoal(kind,auto,title){
+  if(!addGoal(kind,title))return false;
+  const g=goals()[0];g.auto=auto;g._ts=CLOCK.now();savePlanner();return true;
+}
+const gaNum=v=>Math.round(v*10)/10;
+/* What a goal has done so far, as a line and a bar. */
+function gaProgressEl(g){
+  const a=g.auto,r=gaEval(g),box=dv('mt4');
+  const c=a.t==='hours'||a.t==='work'?gaNum(r.cur):Math.floor(r.cur);
+  const txt=(a.t==='hours'||a.t==='work'?t('ga-prog-h'):a.t==='times'?t('ga-prog-times'):a.t==='streak'?t('ga-prog-streak'):t('ga-prog-days'))
+    .replace('{c}',c).replace('{n}',a.n);
+  const line=dv('xs mo');line.textContent=txt;box.appendChild(line);
+  const bar=dv('');bar.style.cssText='height:5px;border-radius:3px;background:var(--b1);margin-top:3px;overflow:hidden';
+  const fill=dv('');fill.style.cssText='height:100%;background:var(--cg);width:'+Math.max(0,Math.min(100,r.cur/a.n*100))+'%';
+  bar.appendChild(fill);box.appendChild(bar);
+  if(g.closed){
+    box.appendChild(dv('xs cy mt2',t('ga-closed').replace('{p}',(g.points||0).toLocaleString()).replace('{b}',(GOAL_BASE[g.kind]*r.cnt).toLocaleString())));
+  }else if(!g.doneOn){
+    if(r.bank)box.appendChild(dv('xs dimmer mt2',t('ga-bank-line')
+      .replace('{b}',(GOAL_BASE[g.kind]*r.cnt).toLocaleString())
+      .replace('{p}',Math.round(GOAL_BASE[g.kind]*r.cnt*GOAL_KEEP).toLocaleString())));
+    if(!r.reach)box.appendChild(dv('xs cy mt2','⚠ '+t('ga-nofit')));
+  }
+  return box;
+}
+/* The small form under a card: what to measure, which task or habit, how many. */
+function gaForm(kind,redraw){
+  const box=dv('s6 mt8');
+  box.style.cssText='border:1px dashed var(--b1);border-radius:10px;padding:9px 11px';
+  const tk=todayKey(),span=goalSpanDays(kind,tk);
+  const types=['hours','times','taskdays','days','without','streak','work'];
+  const sType=sk('',types.map(x=>[x,t('ga-t-'+x)]),'hours');sType.style.width='100%';
+  const tasks=reminders().filter(r=>!r.done).sort((x,y)=>String(x.title).localeCompare(String(y.title))).slice(0,120);
+  const sTask=sk('',tasks.length?tasks.map(r=>[r.id,String(r.title).slice(0,44)]):[['',t('ga-no-task')]],'');sTask.style.width='100%';
+  const sHab=sk('',[],'');sHab.style.width='100%';
+  const sMode=sk('',[['total',t('ga-mode-total')],['row',t('ga-mode-row')]],'total');sMode.style.width='100%';
+  const nLbl=dv('xs dimmer mt6');
+  const nIn=ip('number','',1);nIn.min='1';nIn.step='any';nIn.style.width='100%';
+  const msg=dv('xs mt6');
+  const go=bt('btn-ghost btn-sm w100 mt6',t('ga-create'),()=>{});go.style.width='100%';
+  [sType,sTask,sHab,sMode,nLbl,nIn,msg,go].forEach(x=>box.appendChild(x));
+  const show=(e,on)=>{e.style.display=on?'':'none';};
+  const fillHab=ty=>{
+    const rw=ty==='without'?true:ty==='days'?false:null;
+    sHab.innerHTML='';
+    MEDAL_KINDS.filter(m=>rw===null||!!m.rw===rw).forEach(m=>{const o=document.createElement('option');o.value=m.k;o.textContent=medalName(m);sHab.appendChild(o);});
+  };
+  let plan=null;
+  const upd=()=>{
+    const ty=sType.value,n=+nIn.value;
+    show(sTask,ty==='hours'||ty==='times'||ty==='taskdays');
+    show(sHab,ty==='days'||ty==='without'||ty==='streak');
+    show(sMode,ty==='days'||ty==='without'||ty==='taskdays');
+    nLbl.textContent=t('ga-n-'+(ty==='hours'||ty==='work'?'hours':ty==='times'?'times':ty==='streak'?'streak':'days'));
+    let err='',info='';plan=null;
+    const taskR=tasks.find(r=>r.id===sTask.value),kindH=gaHabit(sHab.value);
+    if(!(n>0))err=t('ga-err-n');
+    else if((ty==='hours'||ty==='times'||ty==='taskdays')&&!taskR)err=t('ga-no-task');
+    else if(ty==='streak'){
+      const cur=gaRunNow(kindH);info=t('ga-hint-streak').replace('{c}',cur);
+      if(n<=cur||n-cur>span)err=t('ga-err-streak').replace('{c}',cur).replace('{m}',cur+span);
+      else plan={t:'streak',h:kindH.k,n,mode:'row',base:cur,title:t('ga-title-streak').replace('{n}',n).replace('{h}',medalName(kindH))};
+    }else if(['days','without','taskdays'].includes(ty)){
+      if(n>span||n!==Math.floor(n))err=t('ga-err-span').replace('{n}',span);
+      else{
+        const row=sMode.value==='row';
+        const what=ty==='taskdays'?String(taskR.title).slice(0,40):medalName(kindH);
+        plan={t:ty,n,mode:row?'row':'total'};
+        if(ty==='taskdays'){plan.task=taskR.id;plan.seen={};}else plan.h=kindH.k;
+        plan.title=(row?t('ga-title-row'):t('ga-title-days')).replace('{n}',n).replace('{h}',what);
+      }
+    }else if(ty==='hours')plan={t:'hours',task:taskR.id,n,seen:{},title:t('ga-title-hours').replace('{n}',n).replace('{t}',String(taskR.title).slice(0,40))};
+    else if(ty==='times')plan={t:'times',task:taskR.id,n,seen:{},title:t('ga-title-times').replace('{n}',n).replace('{t}',String(taskR.title).slice(0,40))};
+    else if(ty==='work')plan={t:'work',n,title:t('ga-title-work').replace('{n}',n)};
+    msg.className='xs mt6 '+(err?'cy':'dimmer');
+    msg.textContent=err||info;
+    go.disabled=!plan;go.style.opacity=plan?'':'.4';
+  };
+  sType.onchange=()=>{
+    const ty=sType.value;fillHab(ty);
+    sMode.value=ty==='without'?'row':'total';
+    upd();
+  };
+  [sTask,sHab,sMode].forEach(x=>x.onchange=upd);nIn.oninput=upd;
+  go.onclick=()=>{
+    if(!plan)return;
+    const title=plan.title;delete plan.title;
+    if(addAutoGoal(kind,plan,title)){_gaOpen[kind]=false;redraw();}
+  };
+  fillHab(sType.value);upd();
+  return box;
 }
 
 /* ═══ QUADRANTS ═══════════════════════════════════════════════════════════
@@ -7829,6 +8044,7 @@ function buildGoals(redraw){
       const row=dv('row gap8');
       row.style.cssText='background:var(--sur2);border:1px solid '+(g.doneOn?'var(--gb)':'var(--b1)')+';border-radius:10px;padding:9px 11px;align-items:flex-start';
       const cb=ip('checkbox','');cb.checked=!!g.doneOn;cb.style.marginTop='2px';
+      if(g.auto){cb.disabled=true;cb.title=t('ga-auto-tip');}
       // A real render, not the panel's own — this one moves points, and every
       // number on screen should agree the moment it happens, not only once
       // something else happens to redraw the page.
@@ -7854,7 +8070,12 @@ function buildGoals(redraw){
         mid.replaceChild(inp,tt);inp.focus();inp.select();
       };
       mid.appendChild(tt);
-      if(g.doneOn){
+      if(g.auto)mid.appendChild(gaProgressEl(g));
+      if(g.doneOn&&g.auto){
+        const dr=dv('row gap4 mt2');
+        dr.appendChild(sp('xs cg',`+${goalPoints(g).toLocaleString()} · ${fmtShort(g.doneOn)}`));
+        mid.appendChild(dr);
+      }else if(g.doneOn){
         /* When it was finished, not when it was ticked. Remembering to tick a
            goal two days after doing it used to cost the two days: the payout
            reads the completion date, and the completion date was whenever you
@@ -7884,6 +8105,8 @@ function buildGoals(redraw){
         [back,fwd].forEach(b=>{if(b.disabled)b.style.opacity='.25';});
         dr.appendChild(back);dr.appendChild(lbl);dr.appendChild(fwd);
         mid.appendChild(dr);
+      }else if(g.auto&&GA_BANK[g.auto.t]){
+        /* the bank line is already under the bar */
       }else{
         // What it is worth today, and what tomorrow costs — the whole point of
         // the rule is only obvious when both numbers are on screen.
@@ -8008,6 +8231,9 @@ function buildGoals(redraw){
       card.appendChild(gi);
       const b=bt('btn-ghost btn-sm w100 mt6',t('goal-add'),add);b.style.width='100%';b.dataset.tut='goal-go';
       card.appendChild(b);
+      const ab=bt('btn-ghost btn-sm w100 mt6',t('ga-btn'),()=>{_gaOpen[kind]=!_gaOpen[kind];redraw();});ab.style.width='100%';
+      card.appendChild(ab);
+      if(_gaOpen[kind])card.appendChild(gaForm(kind,redraw));
     }else card.appendChild(dv('xs dimmer ctr mt8',t('goal-full')));
     grid.appendChild(card);
   });
@@ -8015,6 +8241,7 @@ function buildGoals(redraw){
   wrap.appendChild(dv('xs dim ctr mb8',t('goal-idea')));
   wrap.appendChild(grid);
   wrap.appendChild(dv('xs dimmer ctr mt8',t('goal-note')));
+  wrap.appendChild(dv('xs dimmer ctr mt6',t('ga-auto-note')));
   return wrap;
 }
 
@@ -10849,6 +11076,7 @@ function render(){
   tutTick();
   checkMilestone();
   checkDayFlame();
+  autoGoalsTick();
   syncPomoPill();
   syncPomoTitle();
 }

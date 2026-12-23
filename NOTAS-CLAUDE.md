@@ -94,3 +94,11 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - `STATE.today.work = {workDuration, ents:[{id,min,at}], auto}`; `syncPlannerToToday` deja `workDuration = suma(ents) + auto`. Lo viejo (un solo número) pasa a ser la primera entrada.
 - La tarjeta de Trabajo AGREGA (antes sobrescribía) y cada entrada se quita con ✕. Editar Historial de días cerrados sigue usando un solo total.
 - Limitación: si se edita el cronómetro de un día ya cerrado, su Trabajo no se recalcula.
+
+## Metas automáticas (2026-12-22)
+- `g.auto = {t, ...}` en una meta: se marca sola. Tipos: `hours`/`times` (tarea), `work` (horas de Trabajo) = ESFUERZO; `days`/`taskdays`/`without`/`streak` = DÍAS (banco).
+- Todo cuenta desde `g.start`, nunca antes. `gaEval(g)` calcula; `autoGoalsTick()` (al final de `render`) marca, reabre si se borra el dato y cierra.
+- Esfuerzo paga como siempre (base × días que quedan). Días: banco de 1,000 por día, se paga junto al llegar al número; si se acaba el periodo o se rompen los seguidos, 25% (`GOAL_KEEP`). `goalPoints` lee `g.points` en las de banco.
+- Los logs (`log`, `timeLog`) se recortan: lo visto se copia a `g.auto.seen[fecha]`.
+- Hábitos salen de `MEDAL_KINDS`; "sin" son los de `rw`. Hoy no cuenta ni rompe hasta que cierra el día (salvo un "sin" ya registrado).
+- Racha: `base` = racha de hoy; solo deja metas alcanzables (n − base ≤ días del periodo). `toggleGoal` no hace nada en una automática.

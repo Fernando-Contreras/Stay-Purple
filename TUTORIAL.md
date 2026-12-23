@@ -88,3 +88,7 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Prueba desde la nube (sin la PC de Juan) hecha el 2026-12-09: la app cargó sin errores y este cambio se subió desde la nube.
 
 - 💼 Trabajo automático: el tag de arranque `👔💼` marca tareas de trabajo. El tiempo cronometrado en ellas (`timeLog`, `workAutoMin`) se suma solo al Trabajo del día; a mano se pueden agregar varias entradas (`work.ents`, cada una con ✕). `workDuration` = entradas + cronómetro. Solo el día de hoy se recalcula solo; los días cerrados quedan como se guardaron. Tutorial de Puntaje (`tut2-work`), reglas y hint del tag actualizados.
+
+## Metas automáticas
+- En Metas, el botón «🤖 Meta automática» mide horas o veces de una tarea, días de un hábito, días sin algo, o llegar a una racha. Se marca sola y muestra una barra. No cuenta lo que hiciste antes de escribirla.
+- Las de días pagan 1,000 por día en un banco: caen juntos al llegar al número; si se corta antes, 25%.
