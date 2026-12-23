@@ -118,3 +118,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Lo importante va entre y=250 y y=1580: fuera de ahí, Instagram y WhatsApp ponen sus botones.
 - En enero el año es el anterior; en los primeros 7 días del mes, el mes es el anterior. «Lo que más hice» sale del `log`, que se recorta, y por eso dice «desde el…».
 - Una meta automatica de horas, veces o dias de tarea puede seguir VARIAS tareas a la vez (se suman): uto.tasks (ids); uto.task guarda la primera por compatibilidad. Ayudante: gaTasks(a).
+- METAS (2026-12-22): un solo boton '+ Agregar meta' por columna; dentro, la lista de tipos y al final '☑️ Manual' (texto + boton, data-tut goal-in/goal-go; el tutorial abre el formulario en Manual). Cuadrante 3 vuelve a ser 🤖3️⃣ ('Delegala o automatizala'); 🤝3️⃣ migra solo a 🤖3️⃣. El boton de idioma volvio a las reglas (lo habia quitado por error el commit de sonidos).
