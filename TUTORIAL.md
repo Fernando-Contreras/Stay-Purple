@@ -99,6 +99,7 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Tocar la pestaña en la que ya estás: si estás arriba te baja hasta abajo; si no, te sube.
 - Metas de promedio: «📉 Promedio por día» (bajar o subir tus horas de sueño, de trabajo, una recompensa…) medido en 7, 30 o 90 días, contados desde que la escribes. Se cumple sola al lograrlo.
 - Metas de horas o veces: pagan máximo 1,000 por cada hora o vez pedida; las de sueño, por cada 8 horas (`gaCap`).
+- La cinta de metas que rueda en Plan solo muestra las que no están abajo, en «Meta del día». Si todas están abajo, no sale.
 - Las metas de días dicen «vale 3,000 · no baja»: pagan 1,000 por cada día pedido, sin importar cuándo.
 - El nombre de una meta automática no se edita. En Plan, tocarlo abre la ventana de Metas justo en esa meta; el de una manual sí se edita ahí mismo.
 

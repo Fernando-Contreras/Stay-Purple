@@ -7493,8 +7493,14 @@ function renderPlanner(){
      a finished goal on the ticker is one more thing to read past. With none
      open it falls back to the sentence, which is the only time it is true
      that there is nothing to name. */
-  const openGoals=GOAL_KINDS.flatMap(kind=>
+  /* A goal already listed under the day's flags is not repeated here. Those are only known
+     further down, so the place is kept and filled once they are. */
+  const stripSpot=dv('');sum.appendChild(stripSpot);
+  const inFlags=new Set();
+  const fillStrip=()=>{
+  const allOpen=GOAL_KINDS.flatMap(kind=>
     goalsOf(kind).filter(g=>!g.doneOn).map(g=>({kind,g})));
+  const openGoals=allOpen.filter(({g})=>!inFlags.has(g.id));
   if(openGoals.length){
     const strip=dv('gnudge mt6');
     strip.title=t('goal-nudge');
@@ -7540,10 +7546,16 @@ function renderPlanner(){
     const chars=openGoals.reduce((s,x)=>s+String(x.g.title||'').length+3,0);
     track.style.animationDuration=Math.max(12,Math.round(chars*0.45))+'s';
     strip.appendChild(track);
-    sum.appendChild(gate(strip,'goals'));
-  }else{
-    sum.appendChild(gate(dv('xs ac ctr mt6 w6',t('goal-nudge')+' ↑'),'goals'));
+    stripSpot.appendChild(gate(strip,'goals'));
+    // With one or two short goals the second pass was in sight too, and each read twice.
+    requestAnimationFrame(()=>{
+      const its=track.children,n=its.length/2,lack=strip.clientWidth-track.scrollWidth/2;
+      if(strip.isConnected&&lack>0)[its[n-1],its[2*n-1]].forEach(e=>{e.style.paddingRight=Math.ceil(22+lack)+'px';});
+    });
+  }else if(!allOpen.length){
+    stripSpot.appendChild(gate(dv('xs ac ctr mt6 w6',t('goal-nudge')+' ↑'),'goals'));
   }
+  };
 
   /* What today's flags are aiming at. A row here is a goal and its check closes
      that goal: with the flag's own name on the row, ticking it to say "I reached
@@ -7586,7 +7598,7 @@ function renderPlanner(){
     });
     const rows=[...aims.values()]
       .sort((a,b)=>(!!a.goal.doneOn-!!b.goal.doneOn)||goalDeadline(a.goal).localeCompare(goalDeadline(b.goal)));
-    rows.forEach(({goal})=>{if(goal.doneOn)reachedIds.add(goal.id);});
+    rows.forEach(({goal})=>{inFlags.add(goal.id);if(goal.doneOn)reachedIds.add(goal.id);});
     const steps=list=>{
       const note=sp('sm dimmer flag-note','');
       list.forEach((r,i)=>{
@@ -7684,6 +7696,7 @@ function renderPlanner(){
       sum.appendChild(box);
     }
   }
+  fillStrip();
 
   /* One fold for the day's summary and the pomodoro together, the way Done and the bin fold by
      their heading: the whole bar is the button. Folded, it keeps the two numbers worth a glance
