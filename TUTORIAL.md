@@ -94,3 +94,4 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Las de días pagan 1,000 por día en un banco: caen juntos al llegar al número; si se corta antes, 25%.
 - Si una meta con banco se cierra sin cumplirse sale una tarjeta con lo cobrado y un botón para intentarla otra vez con 80% de la meta.
 - Tocar la pestaña en la que ya estás: si estás arriba te baja hasta abajo; si no, te sube.
+- Metas de promedio: «📉 Promedio por día» (bajar o subir tus horas de sueño, de trabajo, una recompensa…) medido en los últimos 7, 30 o 90 días. Se cumple sola al lograrlo.
