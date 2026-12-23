@@ -68,7 +68,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `index.html`.
 
 ## Tags especiales (desde 2026-12-11)
-- 🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 👔💼 Trabajo · 🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ cuadrantes.
+- 🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 👔💼 Trabajo · 🚨1️⃣ 👑2️⃣ 🤝3️⃣ 🤏🏼4️⃣ cuadrantes.
 - El tag es la marca: en los formularios ya no hay casillas 🏁 ni 🌅, ni cajita de cuadrante. Todo se elige con su tag, y solo cabe un cuadrante (el segundo reemplaza al primero).
 - En compu, al pasar el mouse sobre un tag especial sale qué significa.
 - Siempre salen primero, con 🔒: no se pueden renombrar ni borrar.
@@ -92,3 +92,5 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 ## Metas automáticas
 - En Metas, el botón «🤖 Meta automática» mide horas o veces de una tarea, días de un hábito, días sin algo, o llegar a una racha. Se marca sola y muestra una barra. No cuenta lo que hiciste antes de escribirla.
 - Las de días pagan 1,000 por día en un banco: caen juntos al llegar al número; si se corta antes, 25%.
+- Si una meta con banco se cierra sin cumplirse sale una tarjeta con lo cobrado y un botón para intentarla otra vez con 80% de la meta.
+- Tocar la pestaña en la que ya estás: si estás arriba te baja hasta abajo; si no, te sube.

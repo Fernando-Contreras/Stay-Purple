@@ -38,7 +38,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
   - Ya hubo un bug por mezclar las dos cosas.
 - **Pomodoro.** Al iniciar el ⏱ de una tarea también arranca un pomodoro, y ese pomodoro sigue corriendo cuando la tarea se detiene. Es a propósito: Juan lo confirmó.
 - **La semana va de lunes a domingo** (`periodBounds`).
-- **Tags especiales** (desde 2026-12-11): 🏁🏆🏁 (meta del día), 🌞🌻 (mañana), 👔💼 (trabajo) y 🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ (cuadrantes).
+- **Tags especiales** (desde 2026-12-11): 🏁🏆🏁 (meta del día), 🌞🌻 (mañana), 👔💼 (trabajo) y 🚨1️⃣ 👑2️⃣ 🤝3️⃣ 🤏🏼4️⃣ (cuadrantes).
   - El tag es la marca. `flagged`, `morning` y `priority` se derivan del tag en un solo lugar: `syncSpecial`, que se llama desde `addReminder` y `updateReminder`.
   - `reconcileSpecialTags` corre en cada `render`, después del pull. Solo **agrega**: una marca sin su tag gana el tag, y un tag sin su marca prende la marca. Así nada se pierde, ni con aparatos que tengan la versión vieja.
   - Las subtareas no heredan los especiales, salvo 💼.
@@ -102,3 +102,6 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Los logs (`log`, `timeLog`) se recortan: lo visto se copia a `g.auto.seen[fecha]`.
 - Hábitos salen de `MEDAL_KINDS`; "sin" son los de `rw`. Hoy no cuenta ni rompe hasta que cierra el día (salvo un "sin" ya registrado).
 - Racha: `base` = racha de hoy; solo deja metas alcanzables (n − base ≤ días del periodo). `toggleGoal` no hace nada en una automática.
+- Lo de hoy antes de crear la meta NO cuenta: las de esfuerzo guardan `auto.b0` (lo que había hoy) y lo restan el día de inicio; las de días guardan `auto.skip` (hoy ya decidido). Al cerrarse una de banco sale `showGoalClosed` (una vez, `g.closedSeen`) con botón para reintentar al 80% (`gaRetryPlan`).
+- Cuadrante 3 pasó de 🤖3️⃣ a 🤝3️⃣ (2026-12-22). `QUAD_LEGACY` sigue entendiendo el viejo y `migrateQuadTag` lo mueve cada vez que lo encuentra (tareas, biblioteca, filtro, log).
+- Botón de pestaña ya activa: arriba → baja hasta el fondo; en otro lugar → sube.
