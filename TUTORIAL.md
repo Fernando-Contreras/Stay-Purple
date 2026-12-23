@@ -71,7 +71,7 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `index.html`.
 
 ## Tags especiales (desde 2026-12-11)
-- 🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 👔💼 Trabajo · 🚨1️⃣ 👑2️⃣ 🤝3️⃣ 🤏🏼4️⃣ cuadrantes.
+- 🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 👔💼 Trabajo · 🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣ cuadrantes.
 - El tag es la marca: en los formularios ya no hay casillas 🏁 ni 🌅, ni cajita de cuadrante. Todo se elige con su tag, y solo cabe un cuadrante (el segundo reemplaza al primero).
 - En compu, al pasar el mouse sobre un tag especial sale qué significa.
 - Siempre salen primero, con 🔒: no se pueden renombrar ni borrar.
