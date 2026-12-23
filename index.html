@@ -1346,7 +1346,7 @@ function tutCtx(run){
     return (doneCount(m,tk)>0||m.completedOn===tk||!!m.done)&&!openNow;};
   return{mineAll,count:()=>mineAll().length,
     newGoals:()=>goals().filter(g=>!run.known.has(g.id)).length,
-    linked:()=>reminders().filter(r=>goalIdsOf(r).some(id=>!run.known.has(id))).length,
+    linked:()=>reminders().filter(r=>goalIdsServed(r).some(id=>!run.known.has(id))).length,
     doneN:()=>mineAll().filter(isDone).length,
     flagOpen:()=>{const m=mineAll().find(r=>r.flagged);return !m||!isDone(m);},
     // The first task made: its ⏱ to start, its ⏹ to end, and whether each has happened.
@@ -6579,6 +6579,9 @@ function goalIdsOf(r){
    task is allowed to be only the second. */
 /* The goals an automatic goal follows serve their tasks by themselves: "1 h of mixing" IS a goal that task
    works toward, so nobody has to link it by hand. The hand link stays for the goals you write yourself. */
+/* Whether a task can be put under it by hand: the goals you write, and the automatic ones that follow no task
+   (sleeping early, days without…). One that already chose its task is counted by that task alone. */
+function goalTakesTasks(g){return !(g.auto&&gaTasks(g.auto).length);}
 function goalIdsServed(r){
   if(!r)return[];
   const auto=goals().filter(g=>g.auto&&gaTasks(g.auto).includes(r.id)).map(g=>g.id);
@@ -6992,7 +6995,7 @@ function addAutoGoal(kind,auto,title){
   g._ts=CLOCK.now();savePlanner();return true;
 }
 function gaTitleFor(a){
-  return gaTitleRaw(a).replace(/^1 días\b/,'1 día').replace(/^1 days\b/,'1 day');
+  return gaTitleRaw(a).replace(/(^|\s)(1) días\b/,'$1$2 día').replace(/(^|\s)(1) days\b/,'$1$2 day');
 }
 function gaTitleRaw(a){
   const tt=()=>gaTasks(a).map(id=>{const x=reminders().find(y=>y.id===id);return String(x?x.title:'…').slice(0,30);}).join(' + ').slice(0,70)||'…';
@@ -9253,7 +9256,7 @@ function buildGoals(redraw){
         if(pick.style.display!=='none')psi.focus();
       });
       addBtn.title=t('goal-link-task');addBtn.dataset.tut='goal-link';
-      sb.appendChild(addBtn);
+      if(goalTakesTasks(g))sb.appendChild(addBtn);
       mid.appendChild(sb);
 
       const pick=dv('mt4');pick.style.display='none';pick.dataset.tut='goal-pick';
@@ -10899,7 +10902,7 @@ function renderReminderEditor(r){
      down to pick a second thing and shows about three rows of a list at a
      time. These are the same chips the tags use, and they toggle. */
   const openG=GOAL_KINDS.flatMap(k=>goalsOf(k)
-    .filter(g=>(!g.doneOn||picked.has(g.id))&&!(g.auto&&gaTasks(g.auto).includes(r.id)))
+    .filter(g=>picked.has(g.id)?!(g.auto&&gaTasks(g.auto).includes(r.id)):!g.doneOn&&goalTakesTasks(g))
     .map(g=>({g,k})));
   const gchips=dv('row gap6');gchips.style.flexWrap='wrap';
   const drawChips=()=>{
@@ -11286,7 +11289,7 @@ function renderBulkBar(visibleIds,redraw){
     /* Point them all at a big goal — one at a time, added to whatever each
        task already serves. Unpick from a task's own editor or the goals
        window; doing it here as well would be one more thing to get wrong. */
-    const openGoals=GOAL_KINDS.flatMap(k=>goalsOf(k).filter(g=>!g.doneOn).map(g=>({g,k})));
+    const openGoals=GOAL_KINDS.flatMap(k=>goalsOf(k).filter(g=>!g.doneOn&&goalTakesTasks(g)).map(g=>({g,k})));
     if(openGoals.length){
       const gi=sk('',[['',t('sel-goal-add')],...openGoals.map(({g,k})=>[g.id,`${GOAL_ICON[k]} ${g.title.slice(0,22)}`])],'');
       gi.style.cssText='flex:0 0 160px';
