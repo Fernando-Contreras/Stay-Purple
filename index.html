@@ -7353,11 +7353,14 @@ function renderPlanner(){
   const top=dv('g2 mb12');
   const sum=dv('card');sum.dataset.tut='day-card';
   const sr=dv('rowb');
+  // On a narrow phone the title, 📊, badge and count do not fit in one line: the
+  // right-hand group drops to its own line, whole, instead of squeezing the count.
+  sr.style.cssText='flex-wrap:wrap;column-gap:10px';
   sr.appendChild(sp('ctit',t('rem-title')));
   // The badge carries the day's colour on its own. Tinting the count and the
   // bar as well put green in two unrelated places at once — the day's standing
   // and the pomodoro's break phase — and neither read clearly.
-  const right=dv('row gap8');
+  const right=dv('row gap8');right.style.cssText='margin-left:auto;white-space:nowrap';
   // The week against the last one: numbers about the day, so it sits with the day's numbers.
   const wkBtn=bt('btn-ghost btn-sm','📊',()=>{STATE.showWeek=true;STATE.weekBack=null;weekSeen();render();});
   wkBtn.title=t('wk-title');wkBtn.dataset.tut='week-btn';
