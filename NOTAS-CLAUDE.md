@@ -151,3 +151,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Vacación: el ahorro cobrado tiene tope (`vacCharge`, `vacBase`) y, si se compra el mismo día (`vacSame`), se cobra lo que sube el color (`vacLift`). Nunca sale a favor. Esto manda sobre las notas viejas que dicen solo «la mitad».
 - Velocidad: `todayKey` se guarda por minuto y zona; `unbrokenTo(hist,fecha)` guarda el historial ordenado y lo compara en cada llamada; `dateWords` reusa formateadores. No volver a ordenar el historial dentro de `liveParts`.
 - `stoic-push` corre cada minuto: lee solo `planner->reminders` y `saved_at`, nunca el planner completo (gastaba ~260 MB al día de los 5 GB al mes gratis).
+- Estadisticas de tiempo de una tarea (tsLine, fila de la tarea): 'veces' y 'total' cuentan registros; promedio, dia mas rapido y dia mas lento se calculan por DIA de esa tarea (daySecs/taskDaySecs). Igual que el record de tmSave.

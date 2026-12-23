@@ -2760,7 +2760,7 @@ en:{
   'tl-save':'Save','tl-cancel':'Cancel','tl-only-flags':'🏁 Flags only','tl-change':'Change task','tl-complete':'Complete task','tl-completed':'Done: "{t}"','tl-auto':'done, back {d}','tl-undo':'Undo','tl-undone':'Back on the list: "{t}"',
   'sw-record':'New record!','sw-replace':'The stopwatch has {t} with no task. Start over at zero for this one?',
   'sw-change':'Change task','sw-change-to':'Time this on…','tm-max':'{n} timers at most. Stop one first.','tl-fix':'Fix it','tl-editlink':'Edit','tl-see':'See its times','tm-long':'⚠ {t} → {n}. Nobody focuses that long: did you forget to stop it?','tm-long-live':'⚠ "{n}" has been counting for over 12 hours. Is it really still going?','tm-gone':'(task deleted)','tm-has':'That task already has its own timer.','sw-stop-save':'Stop and save','sw-task-start':'Time this task',
-  'ts-line':'{n} times · total {tot} · average {avg} · fastest {min} · slowest {max}',
+  'ts-line':'{n} times · total {tot} · daily average {avg} · fastest day {min} · slowest day {max}',
   'cal-hi-q':'{q} The important ones get done when they have an hour. Drag the lit ones onto a time.','sync-veil':'Syncing…','cal-untimed':'No time','cal-tray-empty':'every task has a time',
   'cal-dur':'Minutes it takes on the calendar','cal-hint':'Drag a task onto the hours to give it a time, and off them to take it away; on a phone, hold it a moment first. Drag the bottom edge to change how long it is drawn — the list only ever shows when it starts. A task that repeats every few hours shows all its turns of the day; the faint ones are still to come. Drag across empty hours to make a new task for exactly that time.',
   'cal-arrange':'🪄 Lay out','flag-at':'at','flag-extra':'extra +{n}','cal-clear':'🧹 Clear times','cal-clear-hint':'Take the time off every task here, except the ones that repeat every few hours','cal-cleared':'{n} task(s) without a time',
@@ -3144,7 +3144,7 @@ es:{
   'tl-save':'Guardar','tl-cancel':'Cancelar','tl-only-flags':'🏁 Solo banderas','tl-change':'Cambiar tarea','tl-complete':'Completar tarea','tl-completed':'Hecha: "{t}"','tl-auto':'hecha, vuelve {d}','tl-undo':'Deshacer','tl-undone':'De vuelta en pendientes: "{t}"',
   'sw-record':'¡Nuevo récord!','sw-replace':'El cronómetro trae {t} sin tarea. ¿Lo pongo en cero para esta?',
   'sw-change':'Cambiar tarea','sw-change-to':'Cronometrar esto en…','tm-max':'Máximo {n} cronómetros. Detén uno primero.','tl-fix':'Corregir','tl-editlink':'Editar','tl-see':'Ver sus tiempos','tm-long':'⚠ {t} → {n}. Nadie se enfoca tanto tiempo: ¿se te olvidó detenerlo?','tm-long-live':'⚠ Llevas más de 12 horas con "{n}". ¿De verdad sigue corriendo?','tm-gone':'(tarea borrada)','tm-has':'Esa tarea ya tiene su propio cronómetro.','sw-stop-save':'Detener y guardar','sw-task-start':'Cronometrar esta tarea',
-  'ts-line':'{n} veces · total {tot} · promedio {avg} · más rápida {min} · más lenta {max}',
+  'ts-line':'{n} veces · total {tot} · promedio por día {avg} · día más rápido {min} · día más lento {max}',
   'cal-hi-q':'{q} Lo importante se hace cuando tiene hora. Arrastra las resaltadas a una hora.','sync-veil':'Sincronizando…','cal-untimed':'Sin hora','cal-tray-empty':'todas tienen hora',
   'cal-dur':'Minutos que dura en el calendario','cal-hint':'Arrastra una tarea a las horas para darle hora, y fuera de ellas para quitársela; en celular, déjala apretada un momento primero. Arrastra el borde de abajo para cambiar cuánto dura en el dibujo — la lista solo muestra a qué hora empieza. Una tarea que se repite cada tantas horas muestra todas sus vueltas del día; las tenues son las que faltan. Arrastra sobre horas vacías para crear una tarea nueva justo en ese horario.',
   'cal-arrange':'🪄 Acomodar','flag-at':'a las','flag-extra':'extra +{n}','cal-clear':'🧹 Quitar horas','cal-clear-hint':'Le quita la hora a todas las tareas de aquí, menos a las que se repiten cada cierto número de horas','cal-cleared':'{n} tarea(s) sin hora',
@@ -9477,10 +9477,17 @@ function tmStart(r){
 }
 // Every time logged on a task, in seconds: what its record and its average are made of.
 function taskSecs(id){return timeLog().filter(e=>e.rid===id&&e.sec>0).map(e=>e.sec);}
-function tsLine(a){
+// The same, added up by day: 30 min and then 1 min on one day is a day of 31.
+function daySecs(entries){
+  const m={};entries.forEach(e=>{if(e.sec>0)m[e.date]=(m[e.date]||0)+e.sec;});
+  return Object.values(m);
+}
+function taskDaySecs(id){return daySecs(timeLog().filter(e=>e.rid===id));}
+function tsLine(a,d){
+  d=d&&d.length?d:a;
   const n=a.length,tot=a.reduce((x,y)=>x+y,0);
-  return t('ts-line').replace('{n}',n).replace('{tot}',fmtSecs(tot)).replace('{avg}',fmtHMS(tot/n))
-    .replace('{min}',fmtHMS(Math.min(...a))).replace('{max}',fmtHMS(Math.max(...a)));
+  return t('ts-line').replace('{n}',n).replace('{tot}',fmtSecs(tot)).replace('{avg}',fmtHMS(tot/d.length))
+    .replace('{min}',fmtHMS(Math.min(...d))).replace('{max}',fmtHMS(Math.max(...d)));
 }
 /* A timer ends: its time goes on its task and it leaves the list. A faster time
    than every one before is a record; under half a minute is a slip of the thumb.
@@ -9974,7 +9981,7 @@ function renderTimeLogCard(){
     bar.appendChild(fill);box.appendChild(bar);
     if(STATE.tlOpen===g.key){
       const det=dv('s4 mt6');det.dataset.tut='tl-det';
-      if(g.items.length>1)det.appendChild(dv('xs ac',tsLine(g.items.map(e=>e.sec))));
+      if(g.items.length>1)det.appendChild(dv('xs ac',tsLine(g.items.map(e=>e.sec),daySecs(g.items))));
       g.items.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).forEach(e=>{
         if(STATE.tlEdit===e.id){
           /* A slip is fixed where it shows: the day and the minutes. Never a
@@ -11468,13 +11475,13 @@ function renderReminderRow(r,tk,opts){
     metaLine.appendChild(openTree);
   }
   // Its times so far: how many, the average and the record. Pressed, the whole line.
-  const ts=taskSecs(r.id);
+  const ts=taskSecs(r.id),tds=taskDaySecs(r.id);
   if(ts.length){
     if(meta.length||own)metaLine.appendChild(sp('',' · '));
-    const avg=ts.reduce((x,y)=>x+y,0)/ts.length;
-    const st=sp('','⏱ '+ts.length+'× · ⌀ '+fmtHMS(avg)+(ts.length>1?' · 🏆 '+fmtHMS(Math.min(...ts)):''));
-    st.style.cursor='pointer';st.title=tsLine(ts);
-    st.onclick=e=>{e.stopPropagation();flashToast(tsLine(ts),null,null,()=>goTaskTime(r.id));};
+    const avg=ts.reduce((x,y)=>x+y,0)/tds.length;
+    const st=sp('','⏱ '+ts.length+'× · ⌀ '+fmtHMS(avg)+(tds.length>1?' · 🏆 '+fmtHMS(Math.min(...tds)):''));
+    st.style.cursor='pointer';st.title=tsLine(ts,tds);
+    st.onclick=e=>{e.stopPropagation();flashToast(tsLine(ts,tds),null,null,()=>goTaskTime(r.id));};
     metaLine.appendChild(gate(st,'stopwatch'));
   }
   mid.appendChild(metaLine);
