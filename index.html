@@ -2710,7 +2710,7 @@ en:{
   'push-needlogin':'Sign in first — alerts need your account.',
   'push-denied':'Notifications are blocked for this site. Allow them in the browser settings and try again.',
   'push-failed':'Could not turn alerts on. Try again in a moment.',
-  'wr-title':'Your wrapped','wr-card':'Your {p} in Stoa','wr-card-sub':'Pictures ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the picture for the next one.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
+  'wr-title':'Your wrapped','wr-card':'Your {p} in Stoa','wr-card-sub':'Pictures ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the picture for the next one.','wr-hint-play':'Tap to move on. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-video':'Video','wr-vid-rec':'🔴 Recording… wait a few seconds.','wr-vid-ok':'Your video is ready: share it or save it.','wr-vid-no':'The video could not be made. Save the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
   'wk-title':'Week at a glance','wk-vs':'vs','wk-this':'Last 7 days','wk-last':'The 7 before','wk-before':'Week before','wk-view-now':'This vs last','wk-view-back':'Last vs the one before',
   'wk-points':'Points','wk-tasks':'Tasks completed','wk-goals':'Goals closed','wk-pom':'Pomodoros',
   'wk-work':'Work','wk-sleep':'Sleep per day','slp-of':'({n} of {m} days)','wk-reds':'Red days','wk-purples':'Purple days','wk-greens':'Green days','wk-yellows':'Yellow days','wk-best':'Best day',
@@ -3094,7 +3094,7 @@ es:{
   'push-needlogin':'Inicia sesión primero — los avisos necesitan tu cuenta.',
   'push-denied':'Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador y vuelve a intentar.',
   'push-failed':'No se pudieron prender los avisos. Intenta de nuevo en un momento.',
-  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stoa','wr-card-sub':'Imágenes listas para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca la imagen para ver la siguiente.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
+  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stoa','wr-card-sub':'Imágenes listas para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca la imagen para ver la siguiente.','wr-hint-play':'Toca para avanzar. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-video':'Video','wr-vid-rec':'🔴 Grabando… espera unos segundos.','wr-vid-ok':'Tu video está listo: compártelo o guárdalo.','wr-vid-no':'No se pudo hacer el video. Guarda la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
   'wk-title':'La semana de un vistazo','wk-vs':'contra','wk-this':'Últimos 7 días','wk-last':'Los 7 anteriores','wk-before':'Antepasada','wk-view-now':'Esta vs. pasada','wk-view-back':'Pasada vs. antepasada',
   'wk-points':'Puntos','wk-tasks':'Tareas completadas','wk-goals':'Metas cerradas','wk-pom':'Pomodoros',
   'wk-work':'Trabajo','wk-sleep':'Sueño por día','slp-of':'({n} de {m} días)','wk-reds':'Días rojos','wk-purples':'Días morados','wk-greens':'Días verdes','wk-yellows':'Días amarillos','wk-best':'Mejor día',
@@ -8198,7 +8198,7 @@ function wrSlides(D){
   const day=(d,o)=>capFirst(new Date(d+'T12:00:00').toLocaleDateString(isEs?'es-MX':'en-US',o));
   const nm=isEs?D.p.label.toLowerCase():D.p.label;
   const S_=[];
-  const add=(id,bg,ink,draw)=>S_.push({id,bg,ink,draw});
+  const add=(id,bg,ink,draw,o)=>S_.push({id,bg,ink,draw,dur:5500,step:120,...o});
   add('intro',['#1a1408','#5c3f06'],'#f8e7b8',g=>{
     g.logo(540,560,400);
     g.text(L('Mi ','My ')+nm,540,950,{size:170,weight:800,color:'#f5c842'});
@@ -8210,11 +8210,12 @@ function wrSlides(D){
     g.text(L('Mis días, por color','My days, by colour'),540,350,{size:66,weight:600});
     const by=new Map(D.days.map(d=>[d.date,d.f.status]));
     const s=new Date(D.p.start+'T12:00:00');
-    const cell=(x,y,sz,key)=>g.dot(x,y,sz,WR_COL[by.get(key)]||'rgba(255,255,255,.10)');
+    let seq=0;const cells=yr?366:31;
+    const cell=(x,y,sz,key)=>{const c=WR_COL[by.get(key)];g.pop(x,y,sz,c||'rgba(255,255,255,.10)',300+1700*seq++/cells);};
     if(yr){
       for(let m=0;m<12;m++){
         const y=440+m*56,n=new Date(s.getFullYear(),m+1,0).getDate();
-        g.text(capFirst(new Date(s.getFullYear(),m,1).toLocaleDateString(isEs?'es-MX':'en-US',{month:'short'})).replace('.','').slice(0,3),70,y+12,{size:30,weight:500,align:'left',alpha:.7});
+        g.text(capFirst(new Date(s.getFullYear(),m,1).toLocaleDateString(isEs?'es-MX':'en-US',{month:'short'})).replace('.','').slice(0,3),70,y+12,{size:30,weight:500,align:'left',alpha:.7,at:250+m*140});
         for(let d=1;d<=n;d++)cell(158+(d-1)*28.5,y,22,isoDate(new Date(s.getFullYear(),m,d)));
       }
     }else{
@@ -8222,21 +8223,21 @@ function wrSlides(D){
       for(let d=1;d<=n;d++){const k=off+d-1;cell(180+(k%7)*120,470+Math.floor(k/7)*112,92,isoDate(new Date(s.getFullYear(),s.getMonth(),d)));}
     }
     const c=[['purple',L('morados','purple')],['green',L('verdes','green')],['yellow',L('amarillos','yellow')],['red',L('rojos','red')]];
-    c.forEach(([k,lb],i)=>{const x=165+i*250;g.text(String(D.cols[k]),x,1260,{size:92,weight:800,color:WR_COL[k]});g.text(lb,x,1315,{size:36,weight:400,alpha:.8});});
-    if(good)g.text(good===1?L('1 día en verde o mejor','1 day green or better'):good+' '+L('días en verde o mejor','days green or better'),540,1440,{size:52,weight:600});
-  });
+    c.forEach(([k,lb],i)=>{const x=165+i*250;g.text(String(D.cols[k]),x,1260,{size:92,weight:800,color:WR_COL[k],count:D.cols[k],fmt:String,at:1800+i*150});g.text(lb,x,1315,{size:36,weight:400,alpha:.8,at:1800+i*150});});
+    if(good)g.text(good===1?L('1 día en verde o mejor','1 day green or better'):good+' '+L('días en verde o mejor','days green or better'),540,1440,{size:52,weight:600,at:2700});
+  },{dur:6500});
   if(D.workH||D.pom)add('focus',['#d9480f','#7a1b06'],'#fff4e6',g=>{
     const w=D.workH>0;
     g.text(L('Me enfoqué','I focused for'),540,440,{size:78,weight:600});
-    g.text(num(w?D.workH:D.pom),540,790,{size:380,weight:800});
+    g.text(num(w?D.workH:D.pom),540,790,{size:380,weight:800,count:w?D.workH:D.pom,fmt:num});
     g.text(w?(D.workH===1?L('hora de trabajo','hour of work'):L('horas de trabajo','hours of work')):'pomodoros 🍅',540,910,{size:80,weight:600});
     if(w&&D.pom)g.text('🍅 '+num(D.pom)+(D.pom===1?' pomodoro':' pomodoros'),540,1130,{size:78,weight:700});
     const h=w?D.workH:Math.round(D.pom*25/60),films=Math.round(h/2);
-    if(films>1)g.text(L('Lo mismo que ver ','The same as watching ')+num(films)+L(' películas. Pero no.',' films. But no.'),540,1330,{size:52,weight:400,alpha:.9});
+    if(films>1)g.text(L('Lo mismo que ver ','The same as watching ')+num(films)+L(' películas. Pero no.',' films. But no.'),540,1330,{size:52,weight:400,alpha:.9,at:1900});
   });
   if(D.tasks)add('tasks',['#0b7a55','#032a1e'],'#e9fff5',g=>{
     g.text(L('Terminé','I finished'),540,440,{size:78,weight:600});
-    g.text(num(D.tasks),540,790,{size:380,weight:800});
+    g.text(num(D.tasks),540,790,{size:380,weight:800,count:D.tasks,fmt:num});
     g.text(D.tasks===1?L('tarea','task'):L('tareas','tasks'),540,910,{size:80,weight:600});
     const a=Math.round(D.tasks/D.n*10)/10;
     g.text('✅ '+a+' '+L('al día','a day'),540,1130,{size:78,weight:700});
@@ -8256,7 +8257,7 @@ function wrSlides(D){
   if(D.runs.length)add('streak',['#c81e1e','#3d0707'],'#fff1ee',g=>{
     const b=D.runs[0];
     g.text(L('Mi mejor racha','My best streak'),540,420,{size:78,weight:600});
-    g.text(num(b.n),540,760,{size:360,weight:800,color:'#ffd9a0'});
+    g.text(num(b.n),540,760,{size:360,weight:800,color:'#ffd9a0',count:b.n,fmt:num});
     g.text(L('días seguidos','days in a row'),540,870,{size:72,weight:600});
     g.text(b.name,540,955,{size:52,weight:400,alpha:.9});
     D.runs.slice(1,4).forEach((r,i)=>{
@@ -8270,8 +8271,9 @@ function wrSlides(D){
     g.text(L('Mi mejor día','My best day'),540,440,{size:78,weight:600});
     g.text(day(D.best.date,{weekday:'long'}),540,690,{size:170,weight:800});
     g.text(day(D.best.date,{day:'numeric',month:'long'}).replace(/^./,c=>isEs?c.toLowerCase():c),540,820,{size:92,weight:600});
-    g.text('+'+num(Math.round(D.best.pts)),540,1130,{size:190,weight:800});
+    g.text('+'+num(Math.round(D.best.pts)),540,1130,{size:190,weight:800,count:Math.round(D.best.pts),fmt:v=>'+'+num(v)});
     g.text(L('puntos','points'),540,1220,{size:64,weight:500});
+    g.confetti(['#ffffff','#c81e1e','#6d28d9','#0b7a55']);
   });
   if(D.sleepN>=3)add('sleep',['#312e81','#080718'],'#e8e9ff',g=>{
     g.stars();
@@ -8283,7 +8285,7 @@ function wrSlides(D){
   const W=WR_WHO[D.who],e=isEs?0:1;
   add('who',['#6d28d9','#1a0838'],'#f6efff',g=>{
     g.text(L('El estoico que llevo dentro','The Stoic inside me'),540,400,{size:62,weight:500});
-    g.text(W.i,540,730,{size:260,weight:400});
+    g.text(W.i,540,730,{size:260,weight:400,pop:true});
     g.text(W.n[e],540,960,{size:140,weight:800});
     g.text(W.v[e],540,1060,{size:66,weight:600,color:'#d9c2ff'});
     g.wrap(W.d[e],540,1220,{size:54,weight:400,lh:74,max:820});
@@ -8306,49 +8308,76 @@ function wrSlides(D){
       g.text(v,960,y,{size:56,weight:800,align:'right',max:330});
       if(i<r.length-1)g.bar(120,y+34,840,2,'rgba(248,231,184,.16)');
     });
-  });
+    g.confetti(['#f5c842','#a78bfa','#34d399','#ef5b5b']);
+  },{step:65,dur:7000});
   return S_;
 }
 /* One picture. Everything that matters stays between 250 and 1580: above and below
-   that, Instagram and WhatsApp lay their own buttons over a story. */
-function wrPaint(cv,s){
-  const c=cv.getContext('2d');cv.width=WR_W;cv.height=WR_H;
+   that, Instagram and WhatsApp lay their own buttons over a story.
+   T is how many milliseconds the picture has been on screen: every piece comes in at
+   its own moment. Without it everything has already arrived, which is the still one. */
+function wrPaint(cv,s,T=Infinity,w=WR_W){
+  const moving=isFinite(T),clamp=v=>Math.max(0,Math.min(1,v));
+  const out=k=>1-Math.pow(1-k,3),back=k=>k<=0?0:1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);
+  let turn=0;const when=o=>o&&o.at!=null?o.at:150+s.step*turn++;
+  let last=1;   // how far in the latest line of text is: the bar drawn next to it goes along
+  const h=Math.round(w*WR_H/WR_W);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+  const c=cv.getContext('2d');c.setTransform(w/WR_W,0,0,w/WR_W,0,0);
   const gr=c.createLinearGradient(0,0,WR_W*.35,WR_H);gr.addColorStop(0,s.bg[0]);gr.addColorStop(1,s.bg[1]);
   c.fillStyle=gr;c.fillRect(0,0,WR_W,WR_H);
   // The Greek key, top and bottom: the same band a stoa would carry.
-  const key=y=>{
+  const slide=moving?(T*.02)%90:0;
+  const key=(y,dir)=>{
     c.save();c.globalAlpha=.3;c.strokeStyle=s.ink;c.lineWidth=7;c.lineCap='square';
     const u=15;c.beginPath();
-    for(let x=0;x<WR_W;x+=6*u){
+    for(let x=(dir*slide)-6*u;x<WR_W+6*u;x+=6*u){
       c.moveTo(x,y+5*u);c.lineTo(x,y);c.lineTo(x+5*u,y);c.lineTo(x+5*u,y+4*u-u);c.lineTo(x+2*u,y+3*u);c.lineTo(x+2*u,y+2*u);
       c.moveTo(x,y+5*u);c.lineTo(x+6*u,y+5*u);
     }
     c.stroke();c.restore();
   };
-  key(120);key(WR_H-195);
+  key(120,1);key(WR_H-195,-1);
   const font=(sz,w)=>`${w} ${sz}px Outfit, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
   const g={
     text(x_,x,y,o){
       let str=String(x_),sz=o.size;const max=o.max||940;
-      c.save();c.globalAlpha=o.alpha||1;c.fillStyle=o.color||s.ink;c.textAlign=o.align||'center';c.textBaseline='alphabetic';
+      const t0=when(o),k=clamp((T-t0)/520);last=k;if(k<=0)return;
+      c.save();c.globalAlpha=(o.alpha||1)*Math.min(1,k*1.6);c.fillStyle=o.color||s.ink;c.textAlign=o.align||'center';c.textBaseline='alphabetic';
       c.font=font(sz,o.weight);
       // A name is cut short with dots; a number or a phrase gets smaller until it fits.
       if(o.cut){if(c.measureText(str).width>max){let a=[...str];while(a.length&&c.measureText(a.join('').trimEnd()+'…').width>max)a.pop();str=a.join('').trimEnd()+'…';}}
       else while(sz>20&&c.measureText(str).width>max){sz-=4;c.font=font(sz,o.weight);}
-      c.fillText(str,x,y);c.restore();
+      // Sized for the final number, so it does not shake while it counts.
+      if(o.count!=null&&moving)str=o.fmt(Math.round(o.count*out(clamp((T-t0)/1300))));
+      if(o.pop){const z=back(k);c.translate(x,y-sz*.35);c.scale(z,z);c.translate(-x,-(y-sz*.35));c.fillText(str,x,y);}
+      else c.fillText(str,x,y+(1-out(k))*70);
+      c.restore();
     },
     wrap(str,x,y,o){
       c.font=font(o.size,o.weight);let ln='';const out=[];
       str.split(' ').forEach(w=>{const n=ln?ln+' '+w:w;if(c.measureText(n).width>o.max&&ln){out.push(ln);ln=w;}else ln=n;});out.push(ln);
       out.forEach((l,i)=>g.text(l,x,y+i*o.lh,o));
     },
-    bar(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h);},
+    bar(x,y,w,h,col){c.save();c.globalAlpha=last;c.fillStyle=col;c.fillRect(x,y,w*out(last),h);c.restore();},
     dot(x,y,d,col){c.fillStyle=col;c.beginPath();c.arc(x,y,d/2,0,Math.PI*2);c.fill();},
-    stars(){let r=7;for(let i=0;i<90;i++){r=(r*16807)%2147483647;const x=r%WR_W;r=(r*16807)%2147483647;const y=230+r%1400;g.dot(x,y,2+i%4,`rgba(255,255,255,${.12+(i%5)*.07})`);}},
-    logo(x,y,d){if(_wrLogo&&_wrLogo.naturalWidth)c.drawImage(_wrLogo,x-d/2,y-d/2,d,d);else g.text('🏛️',x,y+d*.3,{size:d*.8,weight:400});}
+    pop(x,y,d,col,at){const k=clamp((T-at)/320);if(k>0)g.dot(x,y,d*back(k),col);},
+    // Only while it moves: the still picture stays clean.
+    confetti(cols){
+      if(!moving||T<700||T>5200)return;
+      const e=(T-700)/1000;let r=11;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+      c.save();c.globalAlpha=clamp((5200-T)/900);
+      for(let i=0;i<90;i++){
+        const x=rnd()*WR_W,y=-60-rnd()*900+e*(420+rnd()*380),a=rnd()*6+e*(2+rnd()*5),w=14+rnd()*14;
+        c.save();c.translate(x+Math.sin(e*2+i)*40,y);c.rotate(a);c.scale(1,Math.abs(Math.cos(a*1.3))*.9+.1);
+        c.fillStyle=cols[i%cols.length];c.fillRect(-w/2,-w/3,w,w*.66);c.restore();
+      }
+      c.restore();
+    },
+    stars(){let r=7;for(let i=0;i<90;i++){r=(r*16807)%2147483647;const x=r%WR_W;r=(r*16807)%2147483647;const y=230+r%1400;g.dot(x,y,2+i%4,`rgba(255,255,255,${(.12+(i%5)*.07)*(moving?1+.9*Math.sin(T/420+i*1.7):1)})`);}},
+    logo(x,y,d){const z=back(clamp((T-when())/600));if(z<=0)return;d*=z;if(_wrLogo&&_wrLogo.naturalWidth)c.drawImage(_wrLogo,x-d/2,y-d/2,d,d);else g.text('🏛️',x,y+d*.3,{size:d*.8,weight:400});}
   };
   s.draw(g);
-  if(s.id!=='intro'&&s.id!=='sum')g.text('🏛️ Stoa',540,1575,{size:46,weight:700,alpha:.85});
+  if(s.id!=='intro'&&s.id!=='sum')g.text('🏛️ Stoa',540,1575,{size:46,weight:700,alpha:.85,at:300});
 }
 // The font and the temple have to be in hand before anything is drawn, or the picture is made without them.
 function wrReady(){
@@ -8383,48 +8412,123 @@ function renderWrappedModal(){
   const bars=dv('');bars.style.cssText='display:flex;gap:4px;margin-bottom:8px';panel.appendChild(bars);
   const cv=document.createElement('canvas');cv.id='wr-canvas';cv.width=WR_W;cv.height=WR_H;cv.setAttribute('role','img');
   // As tall as the screen leaves room for, so the buttons under it are always in sight.
-  cv.style.cssText='display:block;margin:0 auto;border-radius:14px;cursor:pointer;touch-action:manipulation;aspect-ratio:9/16;width:min(100%,calc((88dvh - 245px)*9/16));min-width:150px';
+  cv.style.cssText='display:block;margin:0 auto;border-radius:14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-touch-callout:none;aspect-ratio:9/16;width:min(100%,calc((88dvh - 290px)*9/16));min-width:150px';
   panel.appendChild(cv);
   const acts=dv('row gap6 mt10');acts.style.cssText+=';flex-wrap:wrap;justify-content:center';panel.appendChild(acts);
   const msg=dv('xs dimmer ctr mt8');panel.appendChild(msg);
   let slides=[],D=null,blob=null,turn=0;
+  /* It plays by itself, like a story: each picture has its time, then the next one. Holding
+     it down (or ⏸) stops it. Whoever asked their device for less motion gets the still ones. */
+  const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let T=0,play=!calm,held=false,rec=null,video=null,pauseBtn=null,fill=null;
   const load=()=>{D=wrData(wrPeriod(STATE.wrKind||'year'));slides=wrSlides(D);STATE.wrIdx=Math.max(0,Math.min(slides.length-1,STATE.wrIdx||0));};
-  const file=()=>new File([blob],`stoa-${D.p.start.slice(0,D.p.kind==='year'?4:7)}-${STATE.wrIdx+1}.png`,{type:'image/png'});
-  const save=()=>{
-    if(!blob)return;
-    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=file().name;
+  const nameOf=ext=>`stoa-${D.p.start.slice(0,D.p.kind==='year'?4:7)}-${STATE.wrIdx+1}.${ext}`;
+  // The file is always the finished picture, whatever moment the one on screen is at.
+  const still=()=>blob||(blob=new Promise(ok=>{const o=document.createElement('canvas');wrPaint(o,slides[STATE.wrIdx]);o.toBlob(ok,'image/png');}));
+  const image=async()=>new File([await still()],nameOf('png'),{type:'image/png'});
+  const canShare=f=>{try{return !!(navigator.canShare&&navigator.canShare({files:[f]}));}catch(e){return false;}};
+  const setPlay=on=>{play=on&&!calm;if(pauseBtn){pauseBtn.textContent=play?'⏸':'▶';pauseBtn.setAttribute('aria-label',t(play?'wr-pause':'wr-play'));}};
+  const save=f=>{
+    const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
     msg.textContent=t('wr-saved');
   };
-  const share=async()=>{
-    if(!blob)return;
-    try{await navigator.share({files:[file()]});}
-    // Closing the share sheet is not a failure; anything else still leaves the picture saved.
-    catch(e){if(e&&e.name!=='AbortError')save();}
+  const share=async f=>{
+    try{await navigator.share({files:[f]});}
+    // Closing the share sheet is not a failure; anything else still leaves the file saved.
+    catch(e){if(e&&e.name!=='AbortError')save(f);}
   };
-  const go=n=>{const i=STATE.wrIdx+n;if(i<0||i>=slides.length)return;STATE.wrIdx=i;show();};
-  function show(){
-    const s=slides[STATE.wrIdx],my=++turn;blob=null;
-    chips.innerHTML='';
-    ['year','month'].forEach(k=>chips.appendChild(bt((STATE.wrKind||'year')===k?'btn-ac btn-sm':'btn-ghost btn-sm',wrPeriod(k).label,()=>{STATE.wrKind=k;STATE.wrIdx=0;load();show();})));
-    bars.innerHTML='';
-    slides.forEach((_,i)=>{const b=dv('');b.style.cssText='flex:1;height:4px;border-radius:2px;background:'+(i<=STATE.wrIdx?'var(--ac)':'var(--b2)');bars.appendChild(b);});
-    acts.innerHTML='';msg.textContent=t('wr-hint');
+  // Only mp4: it is the one Instagram and WhatsApp take. A browser that cannot make it has no button.
+  const mp4=()=>typeof MediaRecorder!=='undefined'&&cv.captureStream?['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m)):'';
+  // Films what is on screen, from the start of this picture to its end.
+  const record=()=>{
+    const type=mp4(),parts=[],name=nameOf('mp4'),mine=turn;if(!type||rec)return;
+    wrPaint(cv,slides[STATE.wrIdx],0);
+    let r;try{r=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});}catch(e){msg.textContent=t('wr-vid-no');return;}
+    rec=r;video=null;T=0;held=false;setPlay(true);
+    r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
+    const end=()=>{r.stream.getTracks().forEach(k=>k.stop());if(rec===r)rec=null;};
+    r.onerror=()=>{end();if(ov.isConnected){buttons();msg.textContent=t('wr-vid-no');}};
+    r.onstop=()=>{
+      end();if(!ov.isConnected||mine!==turn)return;
+      setPlay(false);
+      if(parts.length)video=new File(parts,name,{type:'video/mp4'});
+      buttons();msg.textContent=t(video?'wr-vid-ok':'wr-vid-no');
+    };
+    r.start();buttons();
+  };
+  const go=n=>{const i=STATE.wrIdx+n;if(rec||i<0||i>=slides.length)return;STATE.wrIdx=i;show();};
+  function buttons(){
+    acts.innerHTML='';
+    if(rec){msg.textContent=t('wr-vid-rec');return;}
+    const s=slides[STATE.wrIdx];
     const bk=bt('btn-ghost btn-sm','‹',()=>go(-1)),nx=bt('btn-ghost btn-sm','›',()=>go(1));
     bk.disabled=!STATE.wrIdx;nx.disabled=STATE.wrIdx===slides.length-1;
     [[bk,'wr-back'],[nx,'wr-next']].forEach(([b,k])=>{b.setAttribute('aria-label',t(k));if(b.disabled)b.style.opacity='.35';});
+    const can=canShare(video||new File(['x'],'x.png',{type:'image/png'}));
+    // What is being sent is the finished picture, so that is what stays on screen.
+    const get=async f=>{setPlay(false);if(!video){T=s.dur;wrPaint(cv,s);if(fill)fill.style.width='100%';}f(video||await image());};
     acts.appendChild(bk);
-    let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.png',{type:'image/png'})]}));}catch(e){}
-    if(can)acts.appendChild(bt('btn-ac btn-sm','📤 '+t('wr-share'),share));
-    acts.appendChild(bt(can?'btn-ghost btn-sm':'btn-ac btn-sm','⬇️ '+t('wr-save'),save));
+    if(can)acts.appendChild(bt('btn-ac btn-sm','📤 '+t('wr-share'),()=>get(share)));
+    acts.appendChild(bt(can?'btn-ghost btn-sm':'btn-ac btn-sm','⬇️ '+t('wr-save'),()=>get(save)));
     acts.appendChild(nx);
-    if(s.id==='top')acts.appendChild(bt('btn-ghost btn-sm',(STATE.wrHide?'👁️ ':'🙈 ')+t(STATE.wrHide?'wr-names-on':'wr-names-off'),()=>{STATE.wrHide=!STATE.wrHide;show();}));
-    cv.setAttribute('aria-label',t('wr-title')+' '+(STATE.wrIdx+1)+'/'+slides.length);
-    wrPaint(cv,s);
-    // Made ready now: a phone only opens its share sheet straight from the press.
-    cv.toBlob(b=>{if(my===turn)blob=b;},'image/png');
+    const more=dv('row gap6');more.style.cssText+=';flex-basis:100%;justify-content:center';
+    if(!video&&!calm&&mp4())more.appendChild(bt('btn-ghost btn-sm','🎬 '+t('wr-video'),record));
+    if(s.id==='top')more.appendChild(bt('btn-ghost btn-sm',(STATE.wrHide?'👁️ ':'🙈 ')+t(STATE.wrHide?'wr-names-on':'wr-names-off'),()=>{STATE.wrHide=!STATE.wrHide;show(4000);}));
+    if(more.childNodes.length)acts.appendChild(more);
   }
-  cv.onclick=e=>{const r=cv.getBoundingClientRect();go(e.clientX-r.left<r.width/3?-1:1);};
+  function show(from){
+    const s=slides[STATE.wrIdx],my=++turn;blob=null;video=null;
+    // Paused, a picture is shown whole: stopped at its first instant it would be an empty page.
+    T=play?from||0:s.dur;
+    chips.innerHTML='';
+    ['year','month'].forEach(k=>chips.appendChild(bt((STATE.wrKind||'year')===k?'btn-ac btn-sm':'btn-ghost btn-sm',wrPeriod(k).label,()=>{if(rec)return;STATE.wrKind=k;STATE.wrIdx=0;load();setPlay(true);show();})));
+    pauseBtn=null;
+    if(!calm){
+      pauseBtn=bt('btn-ghost btn-sm','',()=>{
+        if(rec)return;
+        // Pressed at the very end there is nothing left to resume: it starts over.
+        if(!play&&T>=slides[STATE.wrIdx].dur){STATE.wrIdx=STATE.wrIdx===slides.length-1?0:STATE.wrIdx;setPlay(true);show();return;}
+        setPlay(!play);
+      });
+      pauseBtn.style.marginLeft='auto';chips.appendChild(pauseBtn);setPlay(play);
+    }
+    bars.innerHTML='';fill=null;
+    slides.forEach((_,i)=>{
+      const b=dv(''),f=dv('');b.style.cssText='flex:1;height:4px;border-radius:2px;background:var(--b2);overflow:hidden';
+      f.style.cssText='height:100%;background:var(--ac);width:'+(i<STATE.wrIdx||(calm&&i===STATE.wrIdx)?100:0)+'%';
+      if(i===STATE.wrIdx)fill=f;b.appendChild(f);bars.appendChild(b);
+    });
+    msg.textContent=t(calm?'wr-hint':'wr-hint-play');buttons();
+    cv.setAttribute('aria-label',t('wr-title')+' '+(STATE.wrIdx+1)+'/'+slides.length);
+    if(calm){wrPaint(cv,s);return;}
+    let before=0;
+    const frame=now=>{
+      if(!ov.isConnected){if(rec){try{rec.stop();}catch(e){}}return;}
+      if(my!==turn)return;
+      // Counted in small steps: time spent in another app or tab does not run the story on.
+      const dt=before?Math.min(250,now-before):0;before=now;
+      if(play&&!held&&T<s.dur){
+        T+=dt;wrPaint(cv,s,T,rec?WR_W:720);if(fill)fill.style.width=Math.min(100,T/s.dur*100)+'%';
+        if(T>=s.dur){
+          if(rec){if(rec.state!=='inactive')rec.stop();}
+          else if(STATE.wrIdx<slides.length-1){go(1);return;}
+          else setPlay(false);
+        }
+      }
+      requestAnimationFrame(frame);
+    };
+    // Lighter on a phone while it only plays; full size when it is being filmed.
+    if(play)wrPaint(cv,s,T,720);else{wrPaint(cv,s);fill.style.width='100%';}
+    requestAnimationFrame(frame);
+  }
+  // A short press turns the page; a long one holds it still while it lasts.
+  let downAt=0;
+  cv.onpointerdown=()=>{downAt=Date.now();held=!rec;};
+  const lift=()=>{held=false;};
+  cv.onpointerup=cv.onpointercancel=cv.onpointerleave=lift;
+  cv.oncontextmenu=e=>e.preventDefault();
+  cv.onclick=e=>{if(downAt&&Date.now()-downAt>300)return;const r=cv.getBoundingClientRect();go(e.clientX-r.left<r.width/3?-1:1);};
   const keys=e=>{
     if(!ov.isConnected){document.removeEventListener('keydown',keys);return;}
     if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);
