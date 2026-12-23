@@ -1,8 +1,8 @@
-/* Stoic Block — the part that runs all the time.
+/* Stoa Block — the part that runs all the time.
 
    Every half minute (and at every switch of tab or window) it looks at which of
    the listed sites is being used and credits the time to it. Then it asks
-   Stoic's cloud for today's record and for the time measured by every browser
+   Stoa's cloud for today's record and for the time measured by every browser
    signed in to this account, works out whether the procrastination time —
    logged by hand plus measured — has reached what today's pomodoros allow
    (logic.js), and if it has, turns on a redirect for each listed site and sends
@@ -11,7 +11,7 @@
 
    What it writes: only its own measurements, to its own small table
    (procrastination_time), one row per day, site and browser. It NEVER writes to
-   Stoic's own record of the day: that record is edited by the app on every
+   Stoa's own record of the day: that record is edited by the app on every
    device, and a second writer in it is how counts get overwritten. The app
    reads the measurements and turns them into entries itself.
 
@@ -226,7 +226,7 @@ function paintBadge(st){
   else{text=String(st.left);color=st.left<=5?'#d4a017':'#2f9e44';}
   chrome.action.setBadgeText({text});
   chrome.action.setBadgeBackgroundColor({color});
-  let title='Stoic Block';
+  let title='Stoa Block';
   if(st.blocked&&st.needPoms)title+=' · te '+(st.needPoms===1?'falta 1 pomodoro':'faltan '+st.needPoms+' pomodoros')+' para desbloquear';
   else if(st.colorCapped)title+=' · bloqueado: techo de tu color de hoy';
   else if(st.blocked)title+=' · bloqueado';
@@ -264,7 +264,7 @@ async function check(){
       await pushMeasure(own,!rows.missing);
     }
     await set({status:st});
-    try{await applyBlocking(st.blocked,sites);}catch(e){console.warn('Stoic Block: could not apply rules',e);}
+    try{await applyBlocking(st.blocked,sites);}catch(e){console.warn('Stoa Block: could not apply rules',e);}
     paintBadge(st);
     return st;
   })().finally(()=>{busy=null;});

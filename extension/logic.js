@@ -1,4 +1,4 @@
-/* Stoic Block — the rules, with nothing in here that talks to the browser, so
+/* Stoa Block — the rules, with nothing in here that talks to the browser, so
    they can be tested on their own.
 
    The one decision this extension makes is: "is the time you have spent on
