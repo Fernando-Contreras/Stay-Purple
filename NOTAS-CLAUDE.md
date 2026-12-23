@@ -157,5 +157,5 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Estadisticas de tiempo de una tarea (tsLine, fila de la tarea): 'veces' y 'total' cuentan registros; promedio, dia mas rapido y dia mas lento se calculan por DIA de esa tarea (daySecs/taskDaySecs). Igual que el record de tmSave.
 - Nombre de una meta automática: nunca se escribe a mano. En Plan, tocarlo llama a `openGoal(id)` (abre Metas en esa meta). En Metas, ✏️ y 🗑 van uno arriba del otro.
 - `goalWorthAt` en metas de días = base × días pedidos (en rachas, solo los que faltan desde `base`). Antes Plan mostraba ahí base × días que quedan, un número falso.
-- DECISIONES DE JUAN (2026-12-23): cualquier día con un 🍅 sube la racha de pomodoros, también los automáticos y los puestos a mano (`pomRunDay`). El banner del Wrapped sale solo en diciembre; el resto del año es un botón 📤 Compartir.
+- DECISIONES DE JUAN (2026-12-23): cualquier día con un 🍅 sube la racha de pomodoros, también los automáticos y los puestos a mano (`pomRunDay`). El banner del Wrapped sale solo en diciembre; el resto del año es un botón 📤 Compartir hasta abajo, arriba de «Reiniciar todo».
 - Palabras de Juan en las reglas: «precio base», no «precio normal»; «rachas positivas», no «rachas buenas». Sin órdenes: «Recuerda», no «No lo olvides».

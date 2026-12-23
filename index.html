@@ -8723,13 +8723,14 @@ function wrReady(){
   return Promise.race([Promise.all([img,fonts]),new Promise(ok=>setTimeout(ok,2500))]);
 }
 // The way in, on Stats. Three days are the least there is a story in.
+function wrDecember(){return todayKey().slice(5,7)==='12';}
 function renderWrappedCard(){
   const p=wrPeriod('year');
   if(STATE.history.filter(d=>!d._gap&&d.date>=p.start&&d.date<=p.end).length<3)return null;
   /* The big card is December's. The rest of the year it is a plain button, and it opens on the
      month, unless the month still has too little to tell. */
-  if(todayKey().slice(5,7)!=='12'){
-    const row=dv('row mt8 mb8');row.style.justifyContent='flex-end';
+  if(!wrDecember()){
+    const row=dv('row mt16');row.style.justifyContent='center';
     const s=bt('btn-ghost btn-sm','📤 '+t('wr-share'),()=>{
       const m=wrPeriod('month'),n=STATE.history.filter(d=>!d._gap&&d.date>=m.start&&d.date<=m.end).length;
       STATE.showWrapped=true;STATE.wrKind=n<3?'year':'month';STATE.wrIdx=0;render();
@@ -13269,9 +13270,9 @@ function renderApp(){
     // The medals are built inside renderStats but belong above everything on
     // this tab, the logged-time card included, so they are taken out and put first.
     _medalShelf=null;_statsTop=null;
-    const statsEl=gate(renderStats(total,sc),'stats');
+    const statsEl=gate(renderStats(total,sc),'stats'),wr=renderWrappedCard();
     if(statsEl&&statsEl.nodeType&&!statsEl.hidden){
-      const wr=renderWrappedCard();if(wr)wrap.appendChild(gate(wr,'stats'));
+      if(wrDecember()&&wr)wrap.appendChild(gate(wr,'stats'));
       if(_medalShelf)wrap.appendChild(_medalShelf);
       if(_statsTop)wrap.appendChild(_statsTop);
     }
@@ -13279,6 +13280,7 @@ function renderApp(){
     wrap.appendChild(gate(renderTimeLogCard(),'stopwatch'));
     wrap.appendChild(renderMoreStats());
     wrap.appendChild(statsEl);
+    if(!wrDecember()&&wr)wrap.appendChild(gate(wr,'stats'));   // the plain button, down here
     wrap.appendChild(renderDangerZone());
     wrap.appendChild(dv('xs dimmer ctr mt16 mb16',t('made-by')));
     /* The charts here open a day on click (openDay sets dayDetail), but that popup used to be
@@ -16913,30 +16915,30 @@ function renderRules(onClose){
   ];
   // [title, lines]: folded, one topic each.
   const more=es?[
-    ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Termínalas antes de las 10:30 y ganas ${n('+'+FLAG_EXTRA_MAX)} más. Después va bajando.`,'Tu racha multiplica todo eso.']],
+    ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Antes de las 10:30 ganas ${n('+'+FLAG_EXTRA_MAX)} más.`,'Tu racha lo multiplica.']],
     ['🏆 Metas largas',['De una semana, tres meses o un año.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`]],
     ['🏷️ Tags (etiquetas)',['Ponle uno a tu tarea y Stoa sabe qué es:','🏁🏆🏁 Meta del día','🌞🌻 Rutina de la mañana','👔💼 Trabajo. El tiempo que cronometres se suma solo.','🚨1️⃣ Urgente e importante','👑2️⃣ Importante, sin prisa','🤖3️⃣ Urgente, poco importante','🤏🏼4️⃣ Ni urgente ni importante','Estos no se pueden borrar ni renombrar. 🔒']],
     ['🎨 Puntos por color',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repetir color varios días lo hace crecer.','En un buen día los gustos no suben por la racha: 🟡 los ligeros, 🟢 los medios, 🟣 los grandes.']],
     ['🔥 Cuánto multiplica una racha',[`Lo bueno: 9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))}`,`Los gustos: 7 días ${no('×7')} · 100 días ${no(c100)}`,'En un día rojo, lo bueno se paga normal.']],
-    ['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos son de ese día. Los ves cuando termina.','Lo que hagas al día siguiente no te los quita.','Si te das el gusto, tu racha «sin…» empieza de nuevo.']],
+    ['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos salen al terminar el día. Ya son tuyos.']],
     ['🌐 Redes sociales',['Tienes 30 minutos al día a precio base.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
     ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stoa te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
     ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas positivas no se rompen.','Los gustos cuestan su precio base, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas positivas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['⚖️ Balanza',['Está en Estadísticas. Compara lo que ganas con lo que gastas.','¿Pesan más tus gustos? A enfocarse.','¿Pesa más tu disciplina? Date un gusto.']],
-    ['🎁 Wrapped',['Tu mes o tu año en imágenes para compartir. Está en Estadísticas: toca 📤 Compartir.','En diciembre sale en grande, hasta arriba.','Puedes ocultar tus gustos. Tu diario nunca sale.']],
+    ['🎁 Wrapped',['Tu mes o tu año en imágenes para compartir.','Está en Estadísticas, hasta abajo. En diciembre, hasta arriba.','Puedes ocultar tus gustos. Tu diario nunca sale.']],
     ['☁️ ¿Dónde se guarda?',['Se guarda solo.','Sin cuenta: solo en este aparato.','Con cuenta: en todos tus aparatos.']]
   ]:[
-    ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Finish them before 10:30 and you earn ${n('+'+FLAG_EXTRA_MAX)} more. After that it goes down.`,'Your run multiplies all of it.']],
+    ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your run multiplies it.']],
     ['🏆 Long goals',['For a week, three months or a year.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`]],
     ['🏷️ Tags (labels)',['Put one on your task and Stoa knows what it is:','🏁🏆🏁 Goal of the day','🌞🌻 Morning routine','👔💼 Work. The time you track is added by itself.','🚨1️⃣ Urgent and important','👑2️⃣ Important, no rush','🤖3️⃣ Urgent, not very important','🤏🏼4️⃣ Not urgent, not important','These cannot be deleted or renamed. 🔒']],
     ['🎨 Points for your colour',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repeating a colour for several days makes it grow.','On a good day treats do not go up with their run: 🟡 light ones, 🟢 medium ones, 🟣 big ones.']],
     ['🔥 How much a run multiplies',[`Good things: 9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))}`,`Treats: 7 days ${no('×7')} · 100 days ${no(c100)}`,'On a red day, good things pay the normal amount.']],
-    ['✨ A prize for skipping it',[`A whole day without: ${cl}`,'The points belong to that day. You see them once it is over.','What you do the next day does not take them away.','If you have the treat, your "without…" run starts again.']],
+    ['✨ A prize for skipping it',[`A whole day without: ${cl}`,'The points show when the day ends. They are yours to keep.']],
     ['🌐 Social media',['You have 30 minutes a day at base price.','Your pomodoros give you more, up to your best colour:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
     ['🍅 Pomodoro',['Press Start and focus. Stoa tells you when to rest.','With 🔁 it carries on by itself, with breaks.','With a stopwatch running it carries on by itself, with no breaks.']],
     ['🏖️ Vacation',['Bad day, or a day off? Buy it a vacation with your points.','That day goes up one colour and your positive runs do not end.','Treats cost their base price, but their runs keep going. A "without…" run does end if you do it.','If you did nothing, your positive runs are paused.','The more days in a row and the more runs you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
     ['⚖️ Scale',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
-    ['🎁 Wrapped',['Your month or year as pictures to share. It is in Stats: tap 📤 Share.','In December it shows big, at the top.','You can hide your treats. Your diary never shows.']],
+    ['🎁 Wrapped',['Your month or year as pictures to share.','It is in Stats, at the bottom. In December, at the top.','You can hide your treats. Your diary never shows.']],
     ['☁️ Where is it saved?',['It saves by itself.','No account: only on this device.','With an account: on all your devices.']]
   ];
   const lines=l=>`<div class="s6">${l.map(x=>`<div>${x}</div>`).join('')}</div>`;

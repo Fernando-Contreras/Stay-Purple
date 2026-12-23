@@ -104,7 +104,7 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - El nombre de una meta automática no se edita. En Plan, tocarlo abre la ventana de Metas justo en esa meta; el de una manual sí se edita ahí mismo.
 
 ## Wrapped (2026-12-22)
-- En diciembre, tarjeta 🎁 hasta arriba de Estadísticas; el resto del año, ahí mismo un botón 📤 Compartir (abre en el mes). Abre tu año o tu mes en imágenes verticales (1080×1920) para historias, con un solo botón: 📤 Compartir.
+- En diciembre, tarjeta 🎁 hasta arriba de Estadísticas; el resto del año, un botón 📤 Compartir hasta abajo, arriba de «Reiniciar todo» (abre en el mes). Abre tu año o tu mes en imágenes verticales (1080×1920) para historias, con un solo botón: 📤 Compartir.
 - Sale con 3 días registrados o más. No tiene tour: al abrir dice unos segundos «Toca a los lados. Deja presionado para pausar.»
 - Ocupa toda la pantalla, como una historia: tocar a la izquierda regresa, lo demás avanza; deslizar hacia abajo cierra. En computadora hay flechas ‹ › a los lados.
 - Se anima y avanza sola, como una historia (⏸ la pausa). 📤 Compartir graba la imagen en pantalla (mp4, unos 6 s) y abre el menú de compartir; si el celular pide otro toque, el botón dice «Enviar video». Sin mp4 o con menos movimiento, comparte la imagen; si el navegador no sabe compartir, dice «Guardar» y descarga.
