@@ -5746,10 +5746,11 @@ function pomoRemaining(p){return Math.max(0,pomoPhaseLen(p)-pomoElapsed(p));}
 /* Is a work clock going (the free stopwatch or a task's)? While one is, the pomodoro keeps
    chaining focus and break by itself, the same as with auto-run on: the work did not stop, so
    neither should the count. Same cap on how long it may go unwatched. */
+const POMO_CAP_H=4;   // hours a chain (stopwatch or 🔁) may run unwatched before it stops itself; a person's own pick wins
 function workClockOn(){return !!(STATE.pomo&&(swState().running||tmList().some(m=>m.running)));}
 function catchUpFocusLegs(p,backlog,legStart){
   let phase=p.phase,done=p.doneInCycle,run=true,autoRun=!!p.autoRun||workClockOn(),caught=0,focus=0;
-  const capH=p.autoRunCapHours??2,since=p.autoRunSince||legStart;
+  const capH=p.autoRunCapHours??POMO_CAP_H,since=p.autoRunSince||legStart;
   const len=ph=>(ph==='focus'?Math.max(1,p.focus):ph==='long'?Math.max(1,p.longBrk):Math.max(1,p.brk))*60;
   while(caught<6*3600&&backlog>=len(phase)){
     backlog-=len(phase);caught+=len(phase);
@@ -5903,7 +5904,7 @@ function pomoFinishPhase(auto,atMs){
      armed for. */
   const chain=!!p.autoRun||workClockOn();
   if(chain&&!p.autoRunSince)p.autoRunSince=CLOCK.now(); // safety net for a state saved before this existed
-  const capH=p.autoRunCapHours??2;
+  const capH=p.autoRunCapHours??POMO_CAP_H;
   const capped=chain&&capH>0&&((atMs||CLOCK.now())-p.autoRunSince)>=capH*3600000;
   if(capped)p.autoRun=false;
   p.running=chain&&!capped;
@@ -9130,8 +9131,8 @@ function renderPomoCard(){
      turns itself back off — see pomoFinishPhase. A width-only select, same
      trick as the hide-timed-reminders picker: the global select{width:100%}
      rule would otherwise stretch it across the whole row. */
-  const capSel=sk('',[['0',t('pomo-auto-cap-off')],['1','1h'],['2','2h'],['3','3h'],['4','4h'],['6','6h']],
-    String(p.autoRunCapHours??2));
+  const capSel=sk('',[['0',t('pomo-auto-cap-off')],['1','1h'],['2','2h'],['3','3h'],['4','4h'],['6','6h'],['8','8h']],
+    String(p.autoRunCapHours??POMO_CAP_H));
   capSel.title=t('pomo-auto-cap-title');
   capSel.style.cssText='width:auto;border:1px solid var(--b2);border-radius:9px;padding:2px 6px;background:var(--sur2);color:var(--t3);font-size:11px';
   capSel.onchange=()=>{p.autoRunCapHours=parseInt(capSel.value)||0;savePomo();render();};

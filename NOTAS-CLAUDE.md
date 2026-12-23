@@ -136,3 +136,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
   - Vacación y «sin X»: si lo haces, la medalla, la racha y la meta se rompen. Un día vacío con vacación se salta (`vacSkips`, `gaEmptyVac`): ni suma ni rompe ni paga.
   - Precio de la vacación: por el tamaño del bloque seguido, sin importar el orden de compra. La de hoy no cobra el rescate de rachas; así se queda. No se compra por adelantado.
 - Metas automaticas en curso se pueden editar (lapiz junto al bote): cambia el numero y las tareas (hours/times/taskdays); conserva inicio, plazo y banco; si cambian las tareas, el avance de esas tareas se recalcula. Para medir otra cosa: borrar y crear otra. Metas cumplidas o cerradas no se editan. gaEditForm.
+- Tope de la cadena sin vigilar (cronometro o 🔁): por defecto 4 h (POMO_CAP_H; antes 2 h cortaba sesiones de 3 h). Opciones: sin limite, 1,2,3,4,6,8 h; lo que Juan elija en el selector manda.
