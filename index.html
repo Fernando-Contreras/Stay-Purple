@@ -8624,21 +8624,18 @@ function wrSlides(D){
     if(D.late)g.text('🦉 '+D.late+(D.late===1?L(' desvelo',' late night'):L(' desvelos',' late nights')),540,D.early?1240:1130,{size:72,weight:700});
   });
   if(D.treats.length)add('treats',['#d6246e','#3a0520'],'#fff0f6',g=>{
-    g.text(L('Mis gustos','My treats'),540,400,{size:110,weight:800});
+    g.text(L('Mis recompensas','My rewards'),540,400,{size:110,weight:800});
     g.text(L('También son parte. Sin culpa.','They count too. No guilt.'),540,480,{size:48,weight:400,alpha:.85});
-    // With the numbers hidden, no figure at all: "on 59 days" and "3 days without" tell the same thing.
-    if(wrHidden('treats')){
-      const y0=900-(D.treats.length-1)*85;
-      D.treats.forEach((x,i)=>g.text(rewardLabel(x.r),540,y0+i*170,{size:84,weight:700}));
-      return;
-    }
+    /* Hidden, every figure is a smudge: the times, the days, and the days without, which would give the rest
+       away. What is smudged is always the same made-up "88", so there is nothing under it to work out. */
+    const hid=wrHidden('treats'),fig=v=>hid?['88']:v;
     D.treats.forEach((x,i)=>{
-      const y=680+i*190;
+      const y=680+i*190,m=x.r.byMinutes;
       g.text(rewardLabel(x.r),130,y,{size:64,weight:700,align:'left',max:590});
-      g.text(x.r.byMinutes?(x.n<60?Math.round(x.n)+'m':num(Math.round(x.n/60))+'h'):num(x.n)+'×',950,y,{size:84,weight:800,align:'right',max:220,color:'#ffd1e3'});
-      g.text(L('en ','on ')+num(x.on)+(x.on===1?L(' día',' day'):L(' días',' days')),130,y+62,{size:40,weight:400,align:'left',alpha:.75});
+      g.line([fig(m?(x.n<60?String(Math.round(x.n)):num(Math.round(x.n/60))):num(x.n)),m?(x.n<60&&!hid?'m':'h'):'×'],950,y,{size:84,weight:800,align:'right',color:'#ffd1e3'});
+      g.line([L('en ','on '),fig(num(x.on)),x.on===1&&!hid?L(' día',' day'):L(' días',' days')],130,y+62,{size:40,weight:400,align:'left',alpha:.75});
     });
-    if(D.cleanN)g.text('✨ '+num(D.cleanN)+(D.cleanN===1?L(' día sin ninguno',' day without any'):L(' días sin ninguno',' days without any')),540,1475,{size:56,weight:700});
+    if(D.cleanN||hid)g.line(['✨ ',fig(num(D.cleanN)),D.cleanN===1&&!hid?L(' día sin ninguna',' day without any'):L(' días sin ninguna',' days without any')],540,1475,{size:56,weight:700});
   });
   const W=WR_WHO[D.who],e=isEs?0:1;
   add('who',['#6d28d9','#1a0838'],'#f6efff',g=>{
@@ -8720,6 +8717,23 @@ function wrPaint(cv,s,T=Infinity,w=WR_W){
       if(o.count!=null&&moving)str=o.fmt(Math.round(o.count*out(clamp((T-t0)/1300))));
       if(o.pop){const z=back(k);c.translate(x,y-sz*.35);c.scale(z,z);c.translate(-x,-(y-sz*.35));c.fillText(str,x,y);}
       else c.fillText(str,x,y+(1-out(k))*70);
+      c.restore();
+    },
+    /* One line in pieces; a piece inside a list is drawn as a smudge. By its shadow alone, the letters
+       themselves off the picture: a canvas blur filter does not exist on an iPhone. */
+    line(parts,x,y,o){
+      const k=clamp((T-when(o))/520);last=k;if(k<=0)return;
+      c.save();c.globalAlpha=(o.alpha||1)*Math.min(1,k*1.6);c.textAlign='left';c.textBaseline='alphabetic';c.font=font(o.size,o.weight);
+      const ws=parts.map(p=>c.measureText(String(p)).width),all=ws.reduce((a,b)=>a+b,0);
+      let px=o.align==='left'?x:o.align==='right'?x-all:x-all/2;y+=(1-out(k))*70;
+      parts.forEach((p,i)=>{
+        c.fillStyle=o.color||s.ink;
+        if(Array.isArray(p)){
+          c.save();c.shadowColor=o.color||s.ink;c.shadowBlur=o.size*.42*w/WR_W;c.shadowOffsetX=3*w;c.shadowOffsetY=0;
+          c.fillText(p[0],px-3*WR_W,y);c.fillText(p[0],px-3*WR_W,y);c.restore();
+        }else c.fillText(p,px,y);
+        px+=ws[i];
+      });
       c.restore();
     },
     wrap(str,x,y,o){
@@ -16991,7 +17005,7 @@ function renderRules(onClose){
     ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stoa te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
     ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas positivas no se rompen.','Los gustos cuestan su precio base, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas positivas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['⚖️ Balanza',['Está en Estadísticas. Compara lo que ganas con lo que gastas.','¿Pesan más tus gustos? A enfocarse.','¿Pesa más tu disciplina? Date un gusto.']],
-    ['🎁 Wrapped',['Tu mes o tu año en un video para compartir.','Está en Estadísticas, hasta abajo. En diciembre, hasta arriba.','Puedes ocultar los números de tus gustos. Tu diario nunca sale.']],
+    ['🎁 Wrapped',['Tu mes o tu año en un video para compartir.','Está en Estadísticas, hasta abajo. En diciembre, hasta arriba.','Puedes ocultar los números de tus recompensas. Tu diario nunca sale.']],
     ['☁️ ¿Dónde se guarda?',['Se guarda solo.','Sin cuenta: solo en este aparato.','Con cuenta: en todos tus aparatos.']]
   ]:[
     ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your run multiplies it.']],
@@ -17004,7 +17018,7 @@ function renderRules(onClose){
     ['🍅 Pomodoro',['Press Start and focus. Stoa tells you when to rest.','With 🔁 it carries on by itself, with breaks.','With a stopwatch running it carries on by itself, with no breaks.']],
     ['🏖️ Vacation',['Bad day, or a day off? Buy it a vacation with your points.','That day goes up one colour and your positive runs do not end.','Treats cost their base price, but their runs keep going. A "without…" run does end if you do it.','If you did nothing, your positive runs are paused.','The more days in a row and the more runs you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
     ['⚖️ Scale',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
-    ['🎁 Wrapped',['Your month or year as a video to share.','It is in Stats, at the bottom. In December, at the top.','You can hide the numbers of your treats. Your diary never shows.']],
+    ['🎁 Wrapped',['Your month or year as a video to share.','It is in Stats, at the bottom. In December, at the top.','You can hide the numbers of your rewards. Your diary never shows.']],
     ['☁️ Where is it saved?',['It saves by itself.','No account: only on this device.','With an account: on all your devices.']]
   ];
   const lines=l=>`<div class="s6">${l.map(x=>`<div>${x}</div>`).join('')}</div>`;
