@@ -111,3 +111,9 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - NOMBRE (2026-12-22): la app se llama **Stoa** (antes Stoic) en todo lo que ve la gente: título, encabezado, textos ES/EN, manifiesto, notificaciones. NO cambió: la carpeta/repo `Stoic`, la URL `/Stoic/`, las llaves `st_*`, los ids internos (`stoic-title`) ni la extensión «Stoic Block». Stoa = el pórtico donde enseñaban los estoicos.
 - La extensión es **Stoa Block** (v0.2.1). Siguen con nombre viejo, a propósito: la tabla `stoic_data` de Supabase, `stoicDay`, `STOIC_URL` y los ids internos.
 - La vacación muestra su desglose en una línea bajo cada día (`vacLine`: Base · Rachas · ½ recompensas) y el recibo completo en el confirm y el tooltip.
+
+## Wrapped (2026-12-22)
+- `renderWrappedCard`/`renderWrappedModal` en Estadísticas; `wrData` junta los números, `wrSlides` define cada imagen y `wrPaint` la dibuja en canvas (lo que se ve es el archivo que se comparte).
+- **Privacidad:** es para publicar. Nunca agregar recompensas, rachas de «sin…» (`MEDAL_KINDS` con `rw`), notas ni diario.
+- Lo importante va entre y=250 y y=1580: fuera de ahí, Instagram y WhatsApp ponen sus botones.
+- En enero el año es el anterior; en los primeros 7 días del mes, el mes es el anterior. «Lo que más hice» sale del `log`, que se recorta, y por eso dice «desde el…».

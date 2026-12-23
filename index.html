@@ -8158,7 +8158,9 @@ function wrData(p){
     });
     return{k:m.k,name:t(m.name),n:best};
   }).filter(r=>r.n>1).sort((a,b)=>b.n-a.n);
-  const cols={purple:0,green:0,yellow:0,red:0};days.forEach(d=>{if(cols[d.f.status]!==undefined)cols[d.f.status]++;});
+  const cols={purple:0,green:0,yellow:0,red:0};
+  // Today is not over: while it is still red it is left blank instead of counted against you.
+  days.forEach(d=>{if(d.date===tk&&d.f.status==='red')d.f.status='';if(cols[d.f.status]!==undefined)cols[d.f.status]++;});
   const slept=days.filter(d=>d.sleep>0);
   const best=days.reduce((a,d)=>!a||d.pts>a.pts?d:a,null);
   const rate=fn=>days.length?days.filter(fn).length/days.length:0;
@@ -8184,12 +8186,12 @@ function wrSlides(D){
   const isEs=STATE.lang==='es',L=(es,en)=>isEs?es:en,yr=D.p.kind==='year';
   const num=v=>Number(v).toLocaleString(isEs?'es-MX':'en-US');
   const day=(d,o)=>capFirst(new Date(d+'T12:00:00').toLocaleDateString(isEs?'es-MX':'en-US',o));
-  const inP=yr?L('en ','in ')+D.p.label:L('en ','in ')+(isEs?D.p.label.toLowerCase():D.p.label);
+  const nm=isEs?D.p.label.toLowerCase():D.p.label;
   const S_=[];
   const add=(id,bg,ink,draw)=>S_.push({id,bg,ink,draw});
   add('intro',['#1a1408','#5c3f06'],'#f8e7b8',g=>{
     g.logo(540,560,400);
-    g.text(L('Mi ','My ')+D.p.label,540,950,{size:170,weight:800,color:'#f5c842'});
+    g.text(L('Mi ','My ')+nm,540,950,{size:170,weight:800,color:'#f5c842'});
     g.text(L('en Stoa','in Stoa'),540,1080,{size:100,weight:600});
     g.text(D.n+' '+L('días registrados','days logged'),540,1270,{size:58,weight:400,alpha:.85});
   });
@@ -8210,7 +8212,7 @@ function wrSlides(D){
       for(let d=1;d<=n;d++){const k=off+d-1;cell(180+(k%7)*120,470+Math.floor(k/7)*112,92,isoDate(new Date(s.getFullYear(),s.getMonth(),d)));}
     }
     const c=[['purple',L('morados','purple')],['green',L('verdes','green')],['yellow',L('amarillos','yellow')],['red',L('rojos','red')]];
-    c.forEach(([k,nm],i)=>{const x=165+i*250;g.text(String(D.cols[k]),x,1260,{size:92,weight:800,color:WR_COL[k]});g.text(nm,x,1315,{size:36,weight:400,alpha:.8});});
+    c.forEach(([k,lb],i)=>{const x=165+i*250;g.text(String(D.cols[k]),x,1260,{size:92,weight:800,color:WR_COL[k]});g.text(lb,x,1315,{size:36,weight:400,alpha:.8});});
     if(good)g.text(good===1?L('1 día en verde o mejor','1 day green or better'):good+' '+L('días en verde o mejor','days green or better'),540,1440,{size:52,weight:600});
   });
   if(D.workH||D.pom)add('focus',['#d9480f','#7a1b06'],'#fff4e6',g=>{
@@ -8278,7 +8280,7 @@ function wrSlides(D){
   });
   add('sum',['#14100a','#3d2a06'],'#f8e7b8',g=>{
     g.logo(540,390,210);
-    g.text(L('Mi ','My ')+D.p.label+L(' en Stoa',' in Stoa'),540,600,{size:80,weight:800,color:'#f5c842'});
+    g.text(L('Mi ','My ')+nm+L(' en Stoa',' in Stoa'),540,600,{size:80,weight:800,color:'#f5c842'});
     const r=[['📅',L('Días registrados','Days logged'),num(D.n)]];
     if(good)r.push(['🟢',L('Días verdes o mejor','Green days or better'),num(good)]);
     if(D.tasks)r.push(['✅',L('Tareas hechas','Tasks done'),num(D.tasks)]);
@@ -8352,7 +8354,7 @@ function renderWrappedCard(){
   const p=wrPeriod('year');
   if(STATE.history.filter(d=>!d._gap&&d.date>=p.start&&d.date<=p.end).length<3)return null;
   const b=el('button','card');b.id='wr-card';
-  b.style.cssText='display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;margin-top:12px;border:0;color:#f8e7b8;background:linear-gradient(110deg,#3d2a06,#6d28d9)';
+  b.style.cssText='display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;margin:12px 0;border:0;color:#f8e7b8;background:linear-gradient(110deg,#3d2a06,#6d28d9)';
   b.appendChild(sp('xxl','🎁'));
   const m=dv('f1');m.appendChild(dv('md w7',t('wr-card').replace('{p}',p.label)));m.appendChild(dv('xs',t('wr-card-sub')));
   b.appendChild(m);b.appendChild(sp('lg w7','›'));
@@ -8371,7 +8373,7 @@ function renderWrappedModal(){
   const bars=dv('');bars.style.cssText='display:flex;gap:4px;margin-bottom:8px';panel.appendChild(bars);
   const cv=document.createElement('canvas');cv.id='wr-canvas';cv.width=WR_W;cv.height=WR_H;cv.setAttribute('role','img');
   // As tall as the screen leaves room for, so the buttons under it are always in sight.
-  cv.style.cssText='display:block;margin:0 auto;border-radius:14px;cursor:pointer;touch-action:manipulation;aspect-ratio:9/16;width:min(100%,calc((100dvh - 250px)*9/16));min-width:170px';
+  cv.style.cssText='display:block;margin:0 auto;border-radius:14px;cursor:pointer;touch-action:manipulation;aspect-ratio:9/16;width:min(100%,calc((88dvh - 245px)*9/16));min-width:150px';
   panel.appendChild(cv);
   const acts=dv('row gap6 mt10');acts.style.cssText+=';flex-wrap:wrap;justify-content:center';panel.appendChild(acts);
   const msg=dv('xs dimmer ctr mt8');panel.appendChild(msg);

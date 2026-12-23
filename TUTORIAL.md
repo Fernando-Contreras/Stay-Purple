@@ -95,3 +95,8 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Si una meta con banco se cierra sin cumplirse sale una tarjeta con lo cobrado y un botón para intentarla otra vez con 80% de la meta.
 - Tocar la pestaña en la que ya estás: si estás arriba te baja hasta abajo; si no, te sube.
 - Metas de promedio: «📉 Promedio por día» (bajar o subir tus horas de sueño, de trabajo, una recompensa…) medido en los últimos 7, 30 o 90 días. Se cumple sola al lograrlo.
+
+## Wrapped (2026-12-22)
+- Tarjeta 🎁 hasta arriba de Estadísticas: abre tu año o tu mes en imágenes verticales (1080×1920) para historias, con Compartir y Guardar.
+- Sale con 3 días registrados o más. No tiene tour: la ventana ya dice «Toca la imagen para ver la siguiente».
+- Nunca muestra recompensas ni diario. Los nombres de tareas solo salen en «Lo que más hice», y ahí hay un botón para ocultarlos.
