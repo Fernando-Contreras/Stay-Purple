@@ -2765,7 +2765,7 @@ en:{
   'push-needlogin':'Sign in first — alerts need your account.',
   'push-denied':'Notifications are blocked for this site. Allow them in the browser settings and try again.',
   'push-failed':'Could not turn alerts on. Try again in a moment.',
-  'wr-title':'Your wrapped','wr-card':'Your {p} in Stoa','wr-card-sub':'A video ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the sides to go back or on.','wr-hint-play':'Tap the sides. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-send':'Send video','wr-vid-rec':'🎬 Filming your wrapped. Stay in Stoa.','wr-vid-ok':'Your video is ready. Tap Send.','wr-vid-no':'The video could not be made. Share the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
+  'wr-title':'Your wrapped','wr-card':'Your {p} in Stoa','wr-card-sub':'A video ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the sides to go back or on.','wr-hint-play':'Tap the sides. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-send':'Send video','wr-vid-rec':'🎬 Filming your wrapped. Stay in Stoa.','wr-vid-ok':'Your video is ready. Tap Send.','wr-vid-no':'The video could not be made. Share the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-nums-off':'Hide numbers','wr-nums-on':'Show numbers','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
   'wk-title':'Week at a glance','wk-vs':'vs','wk-this':'Last 7 days','wk-last':'The 7 before','wk-before':'Week before','wk-view-now':'This vs last','wk-view-back':'Last vs the one before',
   'wk-points':'Points','wk-tasks':'Tasks completed','wk-goals':'Goals closed','wk-pom':'Pomodoros',
   'wk-work':'Work','wk-sleep':'Sleep per day','slp-of':'({n} of {m} days)','wk-reds':'Red days','wk-purples':'Purple days','wk-greens':'Green days','wk-yellows':'Yellow days','wk-best':'Best day',
@@ -3149,7 +3149,7 @@ es:{
   'push-needlogin':'Inicia sesión primero — los avisos necesitan tu cuenta.',
   'push-denied':'Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador y vuelve a intentar.',
   'push-failed':'No se pudieron prender los avisos. Intenta de nuevo en un momento.',
-  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stoa','wr-card-sub':'Un video listo para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca a los lados para avanzar o regresar.','wr-hint-play':'Toca a los lados. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-send':'Enviar video','wr-vid-rec':'🎬 Grabando tu Wrapped. No salgas de Stoa.','wr-vid-ok':'Tu video está listo. Toca Enviar.','wr-vid-no':'No se pudo hacer el video. Comparte la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
+  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stoa','wr-card-sub':'Un video listo para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca a los lados para avanzar o regresar.','wr-hint-play':'Toca a los lados. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-send':'Enviar video','wr-vid-rec':'🎬 Grabando tu Wrapped. No salgas de Stoa.','wr-vid-ok':'Tu video está listo. Toca Enviar.','wr-vid-no':'No se pudo hacer el video. Comparte la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-nums-off':'Ocultar números','wr-nums-on':'Mostrar números','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
   'wk-title':'La semana de un vistazo','wk-vs':'contra','wk-this':'Últimos 7 días','wk-last':'Los 7 anteriores','wk-before':'Antepasada','wk-view-now':'Esta vs. pasada','wk-view-back':'Pasada vs. antepasada',
   'wk-points':'Puntos','wk-tasks':'Tareas completadas','wk-goals':'Metas cerradas','wk-pom':'Pomodoros',
   'wk-work':'Trabajo','wk-sleep':'Sueño por día','slp-of':'({n} de {m} días)','wk-reds':'Días rojos','wk-purples':'Días morados','wk-greens':'Días verdes','wk-yellows':'Días amarillos','wk-best':'Mejor día',
@@ -8528,6 +8528,10 @@ const WR_WHO={
 };
 const WR_COL={purple:'#a78bfa',green:'#34d399',yellow:'#f5c842',red:'#ef5b5b'};
 let _wrLogo=null;
+/* What each person keeps off their wrapped, remembered on this device so it is chosen once:
+   treats = the numbers of the treats (never the names: everybody has them), top = the names of the tasks. */
+function wrHidden(k){try{return localStorage.getItem('st_wr_hide_'+k)==='1';}catch(e){return !!STATE['wrHide_'+k];}}
+function wrHideSet(k,on){STATE['wrHide_'+k]=on;try{on?localStorage.setItem('st_wr_hide_'+k,'1'):localStorage.removeItem('st_wr_hide_'+k);}catch(e){}}
 function wrSlides(D){
   const isEs=STATE.lang==='es',L=(es,en)=>isEs?es:en,yr=D.p.kind==='year';
   const num=v=>Number(v).toLocaleString(isEs?'es-MX':'en-US');
@@ -8585,7 +8589,7 @@ function wrSlides(D){
     D.top.forEach((x,i)=>{
       const y=620+i*180;
       g.text(String(i+1),130,y+22,{size:110,weight:800,color:'#9ec1ff'});
-      if(STATE.wrHide)g.bar(220,y-36,Math.max(180,470-i*50),56,'rgba(255,255,255,.28)');
+      if(wrHidden('top'))g.bar(220,y-36,Math.max(180,470-i*50),56,'rgba(255,255,255,.28)');
       else g.text(x.title,220,y+6,{size:58,weight:600,align:'left',max:740,cut:true});
       g.text(x.n+(x.n===1?L(' día',' day'):L(' días',' days')),220,y+66,{size:40,weight:400,align:'left',alpha:.75});
     });
@@ -8622,10 +8626,15 @@ function wrSlides(D){
   if(D.treats.length)add('treats',['#d6246e','#3a0520'],'#fff0f6',g=>{
     g.text(L('Mis gustos','My treats'),540,400,{size:110,weight:800});
     g.text(L('También son parte. Sin culpa.','They count too. No guilt.'),540,480,{size:48,weight:400,alpha:.85});
+    // With the numbers hidden, no figure at all: "on 59 days" and "3 days without" tell the same thing.
+    if(wrHidden('treats')){
+      const y0=900-(D.treats.length-1)*85;
+      D.treats.forEach((x,i)=>g.text(rewardLabel(x.r),540,y0+i*170,{size:84,weight:700}));
+      return;
+    }
     D.treats.forEach((x,i)=>{
       const y=680+i*190;
-      if(STATE.wrHide)g.bar(130,y-44,Math.max(180,420-i*50),58,'rgba(255,255,255,.28)');
-      else g.text(rewardLabel(x.r),130,y,{size:64,weight:700,align:'left',max:590});
+      g.text(rewardLabel(x.r),130,y,{size:64,weight:700,align:'left',max:590});
       g.text(x.r.byMinutes?(x.n<60?Math.round(x.n)+'m':num(Math.round(x.n/60))+'h'):num(x.n)+'×',950,y,{size:84,weight:800,align:'right',max:220,color:'#ffd1e3'});
       g.text(L('en ','on ')+num(x.on)+(x.on===1?L(' día',' day'):L(' días',' days')),130,y+62,{size:40,weight:400,align:'left',alpha:.75});
     });
@@ -8888,8 +8897,12 @@ function renderWrappedModal(){
       if(film){record();return;}
       setPlay(false);T=s.dur;wrPaint(cv,s);if(fill)fill.style.width='100%';give(await image());
     }));
-    // On every picture, not only the two with names: the video carries them all.
-    if(slides.some(x=>x.id==='top'||x.id==='treats'))acts.appendChild(bt('',(STATE.wrHide?'👁️ ':'🙈 ')+t(STATE.wrHide?'wr-names-on':'wr-names-off'),()=>{STATE.wrHide=!STATE.wrHide;video=null;show(4000);}));
+    // Each on its own picture, where you see what it hides. The video keeps the choice.
+    const what={top:'names',treats:'nums'}[s.id];
+    if(what){
+      const off=wrHidden(s.id);
+      acts.appendChild(bt('',(off?'👁️ ':'🙈 ')+t('wr-'+what+(off?'-on':'-off')),()=>{wrHideSet(s.id,!off);video=null;show(4000);}));
+    }
   }
   function show(from){
     const s=slides[STATE.wrIdx],my=++turn;blob=null;
@@ -16978,7 +16991,7 @@ function renderRules(onClose){
     ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stoa te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
     ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas positivas no se rompen.','Los gustos cuestan su precio base, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas positivas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['⚖️ Balanza',['Está en Estadísticas. Compara lo que ganas con lo que gastas.','¿Pesan más tus gustos? A enfocarse.','¿Pesa más tu disciplina? Date un gusto.']],
-    ['🎁 Wrapped',['Tu mes o tu año en un video para compartir.','Está en Estadísticas, hasta abajo. En diciembre, hasta arriba.','Puedes ocultar tus gustos. Tu diario nunca sale.']],
+    ['🎁 Wrapped',['Tu mes o tu año en un video para compartir.','Está en Estadísticas, hasta abajo. En diciembre, hasta arriba.','Puedes ocultar los números de tus gustos. Tu diario nunca sale.']],
     ['☁️ ¿Dónde se guarda?',['Se guarda solo.','Sin cuenta: solo en este aparato.','Con cuenta: en todos tus aparatos.']]
   ]:[
     ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your run multiplies it.']],
@@ -16991,7 +17004,7 @@ function renderRules(onClose){
     ['🍅 Pomodoro',['Press Start and focus. Stoa tells you when to rest.','With 🔁 it carries on by itself, with breaks.','With a stopwatch running it carries on by itself, with no breaks.']],
     ['🏖️ Vacation',['Bad day, or a day off? Buy it a vacation with your points.','That day goes up one colour and your positive runs do not end.','Treats cost their base price, but their runs keep going. A "without…" run does end if you do it.','If you did nothing, your positive runs are paused.','The more days in a row and the more runs you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
     ['⚖️ Scale',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
-    ['🎁 Wrapped',['Your month or year as a video to share.','It is in Stats, at the bottom. In December, at the top.','You can hide your treats. Your diary never shows.']],
+    ['🎁 Wrapped',['Your month or year as a video to share.','It is in Stats, at the bottom. In December, at the top.','You can hide the numbers of your treats. Your diary never shows.']],
     ['☁️ Where is it saved?',['It saves by itself.','No account: only on this device.','With an account: on all your devices.']]
   ];
   const lines=l=>`<div class="s6">${l.map(x=>`<div>${x}</div>`).join('')}</div>`;

@@ -117,7 +117,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Pantalla completa (2026-12-23): `.wr-ov`/`.wr-stage`. `fit()` acomoda la imagen (en celular a todo lo ancho, con `bg` pintando el mismo degradado hasta los bordes) y los controles van encima. Los toques viven en `panel`; los avisos salen con `say()`.
 - Un solo botón (Juan, 2026-12-23): Compartir = video. No hay Guardar aparte: para la imagen, captura de pantalla (dejando presionado se esconden los botones). `navigator.share` exige un toque reciente; por eso existe «Enviar video» al terminar de grabar.
 - El resumen lleva TODOS los colores con su número: solo «días verdes» hacía parecer que el resto fue rojo (Juan, 2026-12-23).
-- **Privacidad:** es para publicar. Las recompensas van SOLO en la imagen «Mis gustos» (Juan lo pidió), con botón para ocultar nombres; nunca en el resumen ni en rachas de «sin…» (`MEDAL_KINDS` con `rw`). Nunca notas ni diario.
+- **Privacidad:** es para publicar. Las recompensas van SOLO en la imagen «Mis gustos» (Juan lo pidió), con botón para ocultar los NÚMEROS (lo que da pena es cuánto, no qué: Juan, 2026-12-23; `wrHidden`, se recuerda en el aparato); nunca en el resumen ni en rachas de «sin…» (`MEDAL_KINDS` con `rw`). Nunca notas ni diario.
 - Lo importante va entre y=250 y y=1580: fuera de ahí, Instagram y WhatsApp ponen sus botones.
 - En enero el año es el anterior; en los primeros 7 días del mes, el mes es el anterior. «Lo que más hice» sale del `log`, que se recorta, y por eso dice «desde el…».
 - Una meta automatica de horas, veces o dias de tarea puede seguir VARIAS tareas a la vez (se suman): uto.tasks (ids); uto.task guarda la primera por compatibilidad. Ayudante: gaTasks(a).
