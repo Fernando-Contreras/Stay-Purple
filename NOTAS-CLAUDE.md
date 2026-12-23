@@ -124,3 +124,11 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Metas automaticas: nuevo tipo 'sleep' (horas dormidas sumadas en el periodo, como las de trabajo; paga como las de esfuerzo) y las listas de habitos llevan emoji (gaKindLabel, GA_ICON; los de 'sin' usan el icono de su recompensa).
 - Una meta automatica que sigue una tarea (horas/veces/dias de tarea) la sirve sola: goalIdsServed(r) = enlaces a mano + metas automaticas con esa tarea; asi la tarea con 🏁 ya no sale con 'Sin meta programada'. El '+' (al servicio de) queda para metas manuales.
 - El ＋ 'al servicio de' y los chips de tareas solo salen en metas MANUALES (goals window); el formulario de editar tarea solo ofrece metas manuales (o enlaces ya hechos). Las automaticas siguen a su tarea solas.
+- CHOQUES ENTRE SISTEMAS (2026-12-22, arreglados):
+  - Un día sin registrar corta TODAS las rachas, hoy y en el historial (`unbroken`, usado por `CALC.streaks` y `liveParts`). No calcules rachas por otro camino.
+  - Una meta puede cerrarse en un día sin registrar y sus puntos cuentan (`liveParts` devuelve `gap` y `goals`).
+  - El registro de tareas se corta por cantidad: `gaRefreshSeen` nunca baja lo copiado de su día más viejo.
+  - Procrastinación: los primeros 30 min no rompen racha, medalla, meta ni wrapped (siempre `dayHasReward`).
+  - Meta de promedio de una recompensa borrada (`gaOrphan`): ni se cumple ni se deshace.
+  - `autoGoalsTick` usa el día en mano (`gaToday`), espera a estar sincronizado y guarda SIN estampar el día como cambiado.
+- PENDIENTE de decisión de Juan: cuánto pagan las metas fáciles y las de promedio, si la vacación perdona rachas malas, si un día vacío con vacación suma, el precio según el orden de compra y el rescate de la vacación de hoy.

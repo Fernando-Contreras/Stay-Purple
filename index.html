@@ -3364,7 +3364,8 @@ function vacUndo(k){
   const i=STATE.history.findIndex(h=>h.date===k);if(i<0)return;
   const e={...STATE.history[i],_ts:CLOCK.now(),vac:false,vacCost:0};
   if(e.vacFrom){e.status=e.vacFrom;e.vacFrom='';}
-  if(e.vacGap){e._gap=true;e.todayPoints=-1000;e.vacGap=false;}
+  // Only a day still empty goes back to "not logged": one filled in since is a real day.
+  if(e.vacGap){if(!(gapHasData(e))){e._gap=true;e.todayPoints=-1000;}e.vacGap=false;}
   STATE.history[i]=e;S.set(K.HIST,STATE.history);
   SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
 }
@@ -3556,6 +3557,15 @@ function flagExtra(hhmm){
    days: a day is clean once it is over. Your own rewards do not pay, or adding a few would mint points. */
 const CLEAN_IDS=['drugs','internet','macanazo'];
 function cleanBase(id){return Math.round(rewardCost(rewardById(id))/10);}
+/* The stretch of logged days, with none missing, that ends at the end of a sorted list. A day never logged
+   ends every run, good or bad — read here by today's runs AND by the ones past days are scored with, or a
+   reward cost one thing today and another tomorrow. */
+function dayNum(k){return Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10))/864e5;}
+function unbroken(sorted){
+  let i=sorted.length;
+  while(i>0&&!sorted[i-1]._gap&&(i===sorted.length||dayNum(sorted[i].date)-dayNum(sorted[i-1].date)===1))i--;
+  return sorted.slice(i);
+}
 const CALC={
   status(pct,flag,vac){
     let s=pct>=100?'purple':pct>=85?'green':pct>=50?'yellow':'red';
@@ -3604,7 +3614,9 @@ const CALC={
   streaks(history,today){
     const tk=todayKey();
     // #1 FIX: exclude today from history scan entirely
-    const hist=[...history].filter(d=>d.date!==tk).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    const ref=(today&&today._date)||tk;
+    let hist=unbroken(history.filter(d=>d.date<ref).sort((a,b)=>a.date.localeCompare(b.date)));
+    if(hist.length&&hist[hist.length-1].date!==dayAdd(ref,-1))hist=[];   // yesterday was never logged
     /* Through dayHasReward, so a day inside the flat 30-minute floor of a
        minutes-based reward neither carries its run forward nor breaks the
        clean one. The pomodoro-widened allowance (freeMinsFor) does not
@@ -3787,7 +3799,8 @@ const CALC={
      grew, instead of leaving you to guess from a single total. */
   liveParts(e, allHistory){
     const zero={base:0,mB:0,fB:0,pom:0,wrk:0,slp:0,col:0,vac:0,clean:0,goals:0,latePen:0,pen:0};
-    if(e._gap)return{...zero,gap:e.todayPoints||-1000};
+    // A goal can close on a day never logged (a run in a row breaks there): what it paid still counts.
+    if(e._gap)return{...zero,gap:e.todayPoints||-1000,goals:goalPointsOn(e.date)};
     /* Whether this day was good enough to be charged at base — it never
        shortens the run, only this one day's bill. See TIER_FORGIVES. */
     const st=e.status||'red';
@@ -3817,11 +3830,11 @@ const CALC={
     const cleanRuns={};   // the built-ins this day went without, and for how many days
 
     // If we have the full history, recompute the REAL streak at this exact day
-    // by counting backward through REGISTERED days only (no invented days, no gaps assumed).
+    // by counting backward from it. A day never logged ends the run (see unbroken).
     if(allHistory && allHistory.length){
-      const sorted=[...allHistory].filter(d=>!d._gap).sort((a,b)=>a.date.localeCompare(b.date));
-      const idx=sorted.findIndex(d=>d.date===e.date);
-      if(idx>=0){
+      const sorted=unbroken(allHistory.filter(d=>d.date<=e.date).sort((a,b)=>a.date.localeCompare(b.date)));
+      const idx=sorted.length-1;
+      if(idx>=0&&sorted[idx].date===e.date){
         /* No colour breaks any run, positive or otherwise — each counts days
            you did the thing, and the day's colour only changes what it is
            worth or charged on that day. See posMult and TIER_FORGIVES. */
@@ -3934,9 +3947,9 @@ const CALC={
       else if(typeof rewardById==='function'){
         const r=rewardById(p.type);
         if(r&&!rewardForgives(r).includes(own)&&Array.isArray(allHistory)){
-          const sorted=[...allHistory].filter(h=>!h._gap).sort((a,b)=>a.date.localeCompare(b.date));
-          const idx=sorted.findIndex(h=>h.date===e.date);
-          if(idx>=0){
+          const sorted=unbroken(allHistory.filter(h=>h.date<=e.date).sort((a,b)=>a.date.localeCompare(b.date)));
+          const idx=sorted.length-1;
+          if(idx>=0&&sorted[idx].date===e.date){
             const run=this.streakAtDay(sorted,idx,d=>dayHasReward(d,r));
             mult=r.byMinutes?this.minsMult(penMinutesOn(e,p.type),run,e.pomodoros,e):capPenStreak(run);
           }
@@ -3956,7 +3969,7 @@ const CALC={
   // The day's number is the sum of its parts and nothing besides.
   liveScore(e, allHistory){
     const p=this.liveParts(e,allHistory);
-    if(p.gap!==undefined)return p.gap;
+    if(p.gap!==undefined)return p.gap+p.goals;
     return p.base+p.mB+p.fB+p.pom+p.wrk+p.slp+p.col+(p.vac||0)+p.clean+p.goals+p.latePen+p.pen;
   },
   buildEntry(today,streaks,date){
@@ -4135,10 +4148,11 @@ function loadToday(){
 
 /* Days that hold real numbers but were left marked "not logged" (the mark used
    to survive when the other device's day landed on top of it). */
+function gapHasData(d){return !!(d.completedTasks||d.totalTasks||d.pomodoros||d.penalties?.length||d.workDuration||d.sleepDuration||d.napDuration);}
 function healGaps(){
   let n=0;
   (STATE.history||[]).forEach(d=>{
-    if(d&&d._gap&&(d.completedTasks||d.totalTasks||d.pomodoros||d.penalties?.length||d.workDuration||d.sleepDuration||d.napDuration)){delete d._gap;n++;}
+    if(d&&d._gap&&gapHasData(d)){delete d._gap;n++;}
   });
   if(n)S.set(K.HIST,STATE.history);
   return n>0;
@@ -6657,8 +6671,11 @@ function gaState(kind,d,map,tk){
   if(today&&ok===!!kind.rw)return{ok:null,vac};   // done-type not yet done, or without-type not yet over
   return{ok,vac};
 }
+/* The day in hand. A clock or time zone moved back leaves today's numbers dated tomorrow (see loadToday):
+   they belong to that day, not to the date the clock says. */
+function gaToday(){const tk=todayKey(),d=STATE.today._date||'';return d>tk?d:tk;}
 function gaRunNow(kind){
-  const tk=todayKey(),map=histMap();
+  const tk=gaToday(),map=histMap();
   const dates=[...new Set([...map.keys(),tk])].filter(d=>d<=tk).sort();
   let run=0;
   dates.forEach(d=>{const st=gaState(kind,d,map,tk);if(st.ok===null)return;if(st.ok)run++;else if(!st.vac||kind.rw)run=0;});
@@ -6673,12 +6690,15 @@ function gaTasks(a){return a.tasks&&a.tasks.length?a.tasks:(a.task?[a.task]:[]);
 function gaRefreshSeen(g){
   const a=g.auto,ids=gaTasks(a);
   if(!ids.length||!(a.t==='hours'||a.t==='times'||a.t==='taskdays'))return false;
-  const tk=todayKey(),per=new Map();let oldest=tk;
+  const tk=gaToday(),per=new Map();let oldest=tk;
   if(a.t==='hours')timeLog().forEach(e=>{if(e.date<oldest)oldest=e.date;if(ids.includes(e.rid))per.set(e.date,(per.get(e.date)||0)+(e.sec||0));});
   else completionLog().forEach(e=>{if(e.date<oldest)oldest=e.date;if(ids.includes(e.srcId))per.set(e.date,(per.get(e.date)||0)+1);});
   const seen=a.seen||(a.seen={});let dirty=false;
+  /* The log is cut by number of entries, so its oldest day may be missing some: what was already
+     copied for that day is kept, never lowered. */
   gaDates(oldest>g.start?oldest:g.start,tk).forEach(d=>{
     const v=per.get(d)||0;
+    if(d===oldest&&d!==tk&&(seen[d]||0)>v)return;
     if(v){if(seen[d]!==v){seen[d]=v;dirty=true;}}
     else if(seen[d]){delete seen[d];dirty=true;}
   });
@@ -6722,13 +6742,16 @@ function gaAvg(a,endKey){
   return n>=Math.ceil(a.win*.8)?{avg:sum/n,n}:null;
 }
 function gaFmt(v){return String(Math.round(v*10)/10);}
+// An average of a reward that was deleted: there is nothing left to measure, so it can neither be met nor undone.
+function gaOrphan(g){const m=g.auto&&g.auto.t==='avg'&&g.auto.m||'';return m.startsWith('rw:')&&!rewardById(m.slice(3));}
 function gaEval(g){
-  const a=g.auto,tk=todayKey(),dl=goalDeadline(g),map=histMap();
+  const a=g.auto,tk=gaToday(),dl=goalDeadline(g),map=histMap();
   const r={cur:0,need:a.n,cnt:0,metOn:null,brokenOn:null,closedOn:null,reach:true,bank:!!GA_BANK[a.t]};
   if(a.t==='avg'){
     /* Met on the first day whose last win closed days already average what was asked. */
     const ok=v=>a.dir==='down'?v<=a.n+1e-9:v>=a.n-1e-9;
     r.bank=false;
+    if(gaOrphan(g)){r.cur=null;return r;}
     for(const d of gaDates(g.start,tk)){const x=gaAvg(a,dayAdd(d,-1));if(x&&ok(x.avg)){r.metOn=d;break;}}
     const now=gaAvg(a,dayAdd(tk,-1));r.cur=now?now.avg:null;
     return r;
@@ -6778,8 +6801,12 @@ function gaEval(g){
 function autoGoalsTick(){
   const list=goals().filter(g=>g.auto);
   if(!list.length){_gaReady=true;return;}
-  const tk=todayKey();let changed=false,fx=null,fxC=null;
+  // Midnight passed but yesterday is not filed yet, or this copy may be old: wait, or old numbers would be judged.
+  if(STATE.today._date&&STATE.today._date<todayKey())return;
+  if(!syncFresh()){_redrawOwed=true;return;}
+  const tk=gaToday();let changed=false,fx=null,fxC=null;
   list.forEach(g=>{
+    if(gaOrphan(g))return;
     if(gaRefreshSeen(g))changed=true;
     const r=gaEval(g);
     let doneOn=null,closed=false,points=0;
@@ -6800,7 +6827,9 @@ function autoGoalsTick(){
     if(g.closed&&!g.closedSeen&&!fxC){g.closedSeen=true;g._ts=CLOCK.now();changed=true;fxC=g;}
     else if(!g.closed&&g.closedSeen){g.closedSeen=false;changed=true;}
   });
-  if(changed)savePlanner();
+  /* Saved and sent, but nobody touched anything: the day and the list are not stamped as changed, or this
+     copy would pass for the newest one on the other device. */
+  if(changed){_goalDayMap=null;S.set(K.PLANNER,STATE.planner);save();}
   _gaReady=true;
   if(fx)showGoalDone(fx);
   if(fxC)showGoalClosed(fxC);
@@ -8181,11 +8210,11 @@ function wrPeriod(kind){
 function wrData(p){
   const tk=todayKey(),live=tk>=p.start&&tk<=p.end;
   const days=STATE.history.filter(d=>!d._gap&&d.date>=p.start&&d.date<=p.end&&d.date!==tk)
-    .map(d=>({date:d.date,vac:!!d.vac,pens:d.penalties||[],f:dayFacts(d,false),pts:CALC.liveScore(d,STATE.history),clean:!(d.penalties||[]).length,
+    .map(d=>({date:d.date,vac:!!d.vac,pens:d.penalties||[],f:dayFacts(d,false),pts:CALC.liveScore(d,STATE.history),clean:!rewards().some(r=>dayHasReward(d,r)),
       pom:d.pomodoros||0,work:d.workDuration||0,sleep:(d.sleepDuration||0)+(d.napDuration||0),done:d.completedTasks||0}));
   if(live){
     const td=STATE.today,s=td.sleep||{};
-    days.push({date:tk,vac:!!td.vac,pens:td.penalties||[],f:dayFacts(null,true),clean:!(td.penalties||[]).length,
+    days.push({date:tk,vac:!!td.vac,pens:td.penalties||[],f:dayFacts(null,true),clean:!rewards().some(r=>dayHasReward(td,r)),
       pts:CALC.score(td,applyStreakOverrides(CALC.streaks(STATE.history,td))).total,
       pom:td.pomodoros||0,work:(td.work&&td.work.workDuration)||0,sleep:(s.sleepDuration||0)+(s.napDuration||0),done:td.completed||0});
   }
@@ -11831,7 +11860,7 @@ function dayFacts(entry,isToday){
     return{status:live.status,morning:!!STATE.today.morningCompleted,flags:!!STATE.today.flagCompleted,
       work:STATE.today.work?.workDuration||0,
       pomodoros:STATE.today.pomodoros||0,earlyBed:!!STATE.today.sleep?.sleptEarly,
-      drugs:pens.some(p=>p.type==='drugs'),proc:pens.some(p=>p.type==='internet'),org:pens.some(p=>p.type==='macanazo')};
+      drugs:pens.some(p=>p.type==='drugs'),proc:dayHasReward(STATE.today,'internet'),org:pens.some(p=>p.type==='macanazo')};   // the first 30 min are not a slip
   }
   const pens=entry.penalties||[];
   return{status:entry.status,
@@ -11839,7 +11868,7 @@ function dayFacts(entry,isToday){
     flags:!!entry.streaks?.some(s=>s.type==='flags'&&s.active),
     work:entry.workDuration||0,
     pomodoros:entry.pomodoros||0,earlyBed:!!entry.sleptEarly,
-    drugs:pens.some(p=>p.type==='drugs'),proc:pens.some(p=>p.type==='internet'),org:pens.some(p=>p.type==='macanazo')};
+    drugs:pens.some(p=>p.type==='drugs'),proc:dayHasReward(entry,'internet'),org:pens.some(p=>p.type==='macanazo')};
 }
 /* Every medal ever earned, worked out from the days themselves rather than
    kept in a list somewhere. Fixing a day you logged wrong re-earns — or
@@ -15410,7 +15439,7 @@ function balanceData(sc){
   const add=(k,v)=>{if(!v)return;by[k]+=v;if(v>0)pos+=v;else neg-=v;};
   [...histMap().values()].filter(d=>d.date!==todayKey()).forEach(d=>{
     const p=split(CALC.liveParts(d,STATE.history));
-    if(p.gap!==undefined){add('gap',p.gap);return;}
+    if(p.gap!==undefined){add('gap',p.gap);if(p.goals)add('goals',p.goals);return;}
     KEYS.forEach(k=>add(k,p[k]||0));addRew(p.penBy);
     const v=CALC.liveScore(d,STATE.history);if(v>0)goodDays.push(v);
   });
@@ -15992,7 +16021,7 @@ function renderStats(total,sc){
   // The same day list the total adds up: gaps filled in, real days laid over.
   [...histMap().values()].filter(d=>d.date!==todayKey()).forEach(d=>{
     const p=colSplit(CALC.liveParts(d,STATE.history));
-    if(p.gap!==undefined){gapTot+=p.gap;return;}
+    if(p.gap!==undefined){gapTot+=p.gap;srcTot.goals+=p.goals||0;return;}
     SRC.forEach(([,,k])=>srcTot[k]+=p[k]||0);
     addPenBy(p.penBy);
   });
@@ -16551,7 +16580,7 @@ function renderRules(onClose){
     ['🎨 Tu color','',['<span class="cr w6">🔴 menos de 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> de tus tareas','Termina todas tus 🏁: subes un color.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Cada color tiene su racha: 🟡 días sin rojo · 🟢 días en verde o más · 🟣 días en morado · 🔴 días rojos seguidos (resta más).']],
     ['🏷️ Tags especiales','',['Ponle el tag a la tarea y listo:','🏁🏆🏁 Meta del día · 🌞🌻 Rutina de la mañana · 👔💼 Trabajo','Cuadrantes: 🚨1️⃣ urgente e importante · 👑2️⃣ importante · 🤖3️⃣ urgente · 🤏🏼4️⃣ ninguno','🔒 No se pueden renombrar ni borrar.']],
     ['🔥 Rachas','',['Días seguidos haciendo algo. Multiplican tus puntos.',`9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))} · 400 días ${n('×'+multAt(400))}`,'Se rompen si un día no lo haces.']],
-    ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro: 7 días ${n('×7')} · 28 días ${n('×14')} · 100 días ${n('×'+Math.round(capPenStreak(100)))}.`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span>.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
+    ['🤤 Restas','ng',[rw,`Mientras más seguido, más caro: 7 días ${n('×7')} · 28 días ${n('×14')} · 100 días ${n('×'+Math.round(capPenStreak(100)))}.`,'Desvelarte resta.',`Día sin registrar: <span class="cr w6">−1,000</span> y se cortan tus rachas.`,'Un buen día cobra a precio normal: 🟡 lo ligero · 🟢 lo medio · 🟣 lo grande.']],
     ['🏖️ Vacación','',['Pagas puntos y el día sube un color: nunca es rojo ni "sin registrar".','Tus rachas buenas no se pierden. Si cumples ese día, suben.','Recompensas a precio base. Las rachas malas siguen contando.',`Una semana cuesta lo que ahorraste en 30 días. Cada día seguido, 50% más. Solo con puntos que ya tienes (total positivo). Se suma lo que salvan tus rachas y la mitad de lo que ahorras en recompensas.`,`Botón 🏖️ en Puntaje: hoy y ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['🌐 Redes gratis','',['Tus pomodoros te dan minutos.','Máximo según tu mejor color: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Lo que pases, resta.']],
     ['🍅 Pomodoro','',['Con un cronómetro prendido, sigue solo y sin descansos.','Con 🔁, sigue solo y con descansos.','Los que arrancan solos suman puntos, pero no suben su racha.','Los que pones a mano tampoco.']],
@@ -16564,7 +16593,7 @@ function renderRules(onClose){
     ['🎨 Your colour','',['<span class="cr w6">🔴 under 50%</span> · <span class="cy w6">🟡 50%</span> · <span class="cg w6">🟢 85%</span> · <span class="cp w6">🟣 100%</span> of your tasks','Finish all your 🏁: up one colour.',`Extra: 🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 <span class="cr w6">−10</span>`,'Each colour has its own run: 🟡 days without red · 🟢 days green or better · 🟣 purple days · 🔴 red days in a row (costs more).']],
     ['🏷️ Special tags','',['Give the task the tag, that is all:','🏁🏆🏁 Goal of the day · 🌞🌻 Morning routine · 👔💼 Work','Quadrants: 🚨1️⃣ urgent and important · 👑2️⃣ important · 🤖3️⃣ urgent · 🤏🏼4️⃣ neither','🔒 They cannot be renamed or deleted.']],
     ['🔥 Runs','',['Days in a row doing something. They multiply your points.',`9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))} · 400 days ${n('×'+multAt(400))}`,'Skip a day and the run ends.']],
-    ['🤤 You lose','ng',[rw,`The more often, the dearer: 7 days ${n('×7')} · 28 days ${n('×14')} · 100 days ${n('×'+Math.round(capPenStreak(100)))}.`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span>.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
+    ['🤤 You lose','ng',[rw,`The more often, the dearer: 7 days ${n('×7')} · 28 days ${n('×14')} · 100 days ${n('×'+Math.round(capPenStreak(100)))}.`,'Staying up late costs.',`A day not logged: <span class="cr w6">−1,000</span> and your runs end.`,'A good day charges normal price: 🟡 light · 🟢 medium · 🟣 big.']],
     ['🏖️ Vacation','',['Pay points and the day goes up one colour: never red, never "not logged".','Your good runs are never lost. If you do the thing that day, they grow.','Rewards at base price. Bad runs keep counting.',`A week costs what you saved in 30 days. Each day in a row, 50% more. Only with points you already have (positive total). It adds what your runs get back and half of what you save on rewards.`,`🏖️ button in Score: today and ${VAC_BACK} days back. Older days: Edit history.`]],
     ['🌐 Free social media','',['Your pomodoros give you minutes.','Cap by your best colour: 🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 min.','Anything past it costs.']],
     ['🍅 Pomodoro','',['With a stopwatch running, it carries on by itself, with no breaks.','With 🔁, it carries on by itself, with breaks.','Ones that start by themselves earn points but do not raise their run.','Neither do hand-typed ones.']],
