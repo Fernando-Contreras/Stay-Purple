@@ -132,3 +132,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
   - Meta de promedio de una recompensa borrada (`gaOrphan`): ni se cumple ni se deshace.
   - `autoGoalsTick` usa el día en mano (`gaToday`), espera a estar sincronizado y guarda SIN estampar el día como cambiado.
 - PENDIENTE de decisión de Juan: cuánto pagan las metas fáciles y las de promedio, si la vacación perdona rachas malas, si un día vacío con vacación suma, el precio según el orden de compra y el rescate de la vacación de hoy.
+- Metas automaticas en curso se pueden editar (lapiz junto al bote): cambia el numero y las tareas (hours/times/taskdays); conserva inicio, plazo y banco; si cambian las tareas, el avance de esas tareas se recalcula. Para medir otra cosa: borrar y crear otra. Metas cumplidas o cerradas no se editan. gaEditForm.
