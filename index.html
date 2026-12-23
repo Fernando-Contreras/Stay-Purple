@@ -3479,21 +3479,11 @@ const FREE_MINS_POMS=8;
    re-scored from their pomodoro counts and must not move. The lengths a day was
    lived with travel with it (today._pomoCfg, entry.pomoCfg). */
 const FREE_RULE_FROM='2026-10-29';
-/* The pomodoro RUN only counts days the app's own timer paid at least part of a
-   pomodoro into (pomoBanked). Pomodoros typed by hand still count for the day —
-   points, free time — but nothing proves they happened, so they cannot keep a
-   run alive. Days before this date keep the old rule (any pomodoro) so nobody's
-   existing run is cut. */
-const POMO_RUN_FROM='2026-11-07';
-function pomRunDay(d){
-  if(!d)return false;
-  if((d.date||d._date||todayKey())<POMO_RUN_FROM)return (d.pomodoros||0)>0;
-  /* pomoLive is the part of the timer's pay that came from legs someone started
-     or skipped into by hand; auto-run legs that carried on alone are in
-     pomoBanked but not here. A day from before pomoLive existed falls back on
-     pomoBanked. */
-  return ((d.pomoLive!==undefined?d.pomoLive:d.pomoBanked)||0)>0;
-}
+/* The pomodoro run counts every day with a pomodoro, however it got there: started,
+   carried on by itself or typed in — the same question its medal asks (MEDAL_KINDS). From
+   2026-11-07 to 2026-12-23 only the ones someone started counted; pomoLive and pomoBanked,
+   kept for that and for the sync, no longer decide it. */
+function pomRunDay(d){return !!d&&(d.pomodoros||0)>0;}
 const POMO_CFG_DEFAULT={brk:5,longBrk:15,cycle:4};
 function pomoCfgFrom(p){
   const n=(v,d,lo,hi)=>{v=Math.round(Number(v));return isFinite(v)&&v>=lo?Math.min(hi,v):d;};
@@ -5985,8 +5975,7 @@ function pomoFinishPhase(auto,atMs){
     if(auto){
       const mins=Math.max(1,p.focus);
       p.minutesToday+=mins;
-      // Only a leg someone started (or skipped into) feeds the pomodoro run; one
-      // that auto-run carried on alone still pays points, but proves nobody was there.
+      // Whether someone started this leg travels with it (pomoLive). Points and run are the same either way.
       addPomodoroMinutes(mins,!p.legAuto);
     }
     p.doneInCycle=(p.doneInCycle+1)%Math.max(1,p.cycle);
@@ -6012,9 +6001,8 @@ function pomoFinishPhase(auto,atMs){
   const capped=chain&&capH>0&&((atMs||CLOCK.now())-p.autoRunSince)>=capH*3600000;
   if(capped)p.autoRun=false;
   p.running=chain&&!capped;
-  // A leg that auto-run carried on alone is flagged, so its pomodoro still pays
-  // points but does not feed the pomodoro run. (The wall-clock cap above is what
-  // stops an unwatched timer.)
+  // A leg that auto-run carried on alone is flagged; it pays and counts like any other.
+  // The wall-clock cap above is what stops an unwatched timer.
   p.legAuto=!!(p.running&&auto);
   p.startedAt=p.running?CLOCK.now():0;
   p.elapsed=0;
@@ -8738,6 +8726,16 @@ function wrReady(){
 function renderWrappedCard(){
   const p=wrPeriod('year');
   if(STATE.history.filter(d=>!d._gap&&d.date>=p.start&&d.date<=p.end).length<3)return null;
+  /* The big card is December's. The rest of the year it is a plain button, and it opens on the
+     month, unless the month still has too little to tell. */
+  if(todayKey().slice(5,7)!=='12'){
+    const row=dv('row mt8 mb8');row.style.justifyContent='flex-end';
+    const s=bt('btn-ghost btn-sm','📤 '+t('wr-share'),()=>{
+      const m=wrPeriod('month'),n=STATE.history.filter(d=>!d._gap&&d.date>=m.start&&d.date<=m.end).length;
+      STATE.showWrapped=true;STATE.wrKind=n<3?'year':'month';STATE.wrIdx=0;render();
+    });
+    s.id='wr-open';row.appendChild(s);return row;
+  }
   const b=el('button','card');b.id='wr-card';
   b.style.cssText='display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;margin:12px 0;border:0;color:#f8e7b8;background:linear-gradient(110deg,#3d2a06,#6d28d9)';
   b.appendChild(sp('xxl','🎁'));
@@ -13630,7 +13628,7 @@ function renderPomCard(sk_,todayStatus){
   const tr=dv('rowb mb8');tr.appendChild(sp('ctit',t('pom-lbl')));tr.appendChild(sp('xxl w7 ac mo',shown));card.appendChild(tr);
   // Pomodoros ride a streak now, the same as work and sleep — a day on top of
   // a run of others pays more than the same pomodoros on their own.
-  const pomoStreak=(pomRunDay(STATE.today)||STATE.today.vac?sk_?.pomoStreak:1)||1;   // the run rides once the timer has run today, see score()
+  const pomoStreak=(pomRunDay(STATE.today)||STATE.today.vac?sk_?.pomoStreak:1)||1;   // the run rides once today has a pomodoro, see score()
   card.appendChild(sp('xs dim',ptsLine(val*POM_PTS,pomoStreak,todayStatus)));
   const step=d=>{
     STATE.today.pomodoros=Math.max(0,Math.round(((STATE.today.pomodoros||0)+d)*10)/10);
@@ -16902,43 +16900,43 @@ function renderRules(onClose){
     ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
-    ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es al revés: cada día seguido cuesta más.']],
-    ['⚠️ No lo olvides',[`Abre Stoa todos los días. Un día sin registrar cuesta ${no('−1,000')} y corta tus rachas.`]]
+    ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
+    ['⚠️ Recuerda',[`Stoa funciona mejor si registras diario. Un día sin registrar cuesta ${no('−1,000')} y corta tus rachas.`]]
   ]:[
     ['👋 Stoa in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
     ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
-    ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the other way round: each day in a row costs more.']],
-    ['⚠️ Do not forget',[`Open Stoa every day. A day not logged costs ${no('−1,000')} and ends your runs.`]]
+    ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
+    ['⚠️ Remember',[`Stoa works best if you log every day. A day not logged costs ${no('−1,000')} and ends your runs.`]]
   ];
   // [title, lines]: folded, one topic each.
   const more=es?[
-    ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Antes de las 10:30 ganas hasta ${n('+'+FLAG_EXTRA_MAX)} más.`]],
+    ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Termínalas antes de las 10:30 y ganas ${n('+'+FLAG_EXTRA_MAX)} más. Después va bajando.`,'Tu racha multiplica todo eso.']],
     ['🏆 Metas largas',['De una semana, tres meses o un año.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`]],
     ['🏷️ Tags (etiquetas)',['Ponle uno a tu tarea y Stoa sabe qué es:','🏁🏆🏁 Meta del día','🌞🌻 Rutina de la mañana','👔💼 Trabajo. El tiempo que cronometres se suma solo.','🚨1️⃣ Urgente e importante','👑2️⃣ Importante, sin prisa','🤖3️⃣ Urgente, poco importante','🤏🏼4️⃣ Ni urgente ni importante','Estos no se pueden borrar ni renombrar. 🔒']],
     ['🎨 Puntos por color',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repetir color varios días lo hace crecer.','En un buen día los gustos no suben por la racha: 🟡 los ligeros, 🟢 los medios, 🟣 los grandes.']],
     ['🔥 Cuánto multiplica una racha',[`Lo bueno: 9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))}`,`Los gustos: 7 días ${no('×7')} · 100 días ${no(c100)}`,'En un día rojo, lo bueno se paga normal.']],
-    ['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos llegan al día siguiente.']],
-    ['🌐 Redes sociales',['Tienes 30 minutos al día a precio normal.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
-    ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stoa te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.','Para subir tu racha, inícialo tú. Los automáticos y los que pones a mano solo dan puntos.']],
-    ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas buenas no se rompen.','Los gustos cuestan su precio normal, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
+    ['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos son de ese día. Los ves cuando termina.','Lo que hagas al día siguiente no te los quita.','Si te das el gusto, tu racha «sin…» empieza de nuevo.']],
+    ['🌐 Redes sociales',['Tienes 30 minutos al día a precio base.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
+    ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stoa te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
+    ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas positivas no se rompen.','Los gustos cuestan su precio base, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas positivas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['⚖️ Balanza',['Está en Estadísticas. Compara lo que ganas con lo que gastas.','¿Pesan más tus gustos? A enfocarse.','¿Pesa más tu disciplina? Date un gusto.']],
-    ['🎁 Wrapped',['Tu mes o tu año en imágenes para compartir. Está en Estadísticas.','Puedes ocultar tus gustos. Tu diario nunca sale.']],
+    ['🎁 Wrapped',['Tu mes o tu año en imágenes para compartir. Está en Estadísticas: toca 📤 Compartir.','En diciembre sale en grande, hasta arriba.','Puedes ocultar tus gustos. Tu diario nunca sale.']],
     ['☁️ ¿Dónde se guarda?',['Se guarda solo.','Sin cuenta: solo en este aparato.','Con cuenta: en todos tus aparatos.']]
   ]:[
-    ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Before 10:30 you earn up to ${n('+'+FLAG_EXTRA_MAX)} more.`]],
+    ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Finish them before 10:30 and you earn ${n('+'+FLAG_EXTRA_MAX)} more. After that it goes down.`,'Your run multiplies all of it.']],
     ['🏆 Long goals',['For a week, three months or a year.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`]],
     ['🏷️ Tags (labels)',['Put one on your task and Stoa knows what it is:','🏁🏆🏁 Goal of the day','🌞🌻 Morning routine','👔💼 Work. The time you track is added by itself.','🚨1️⃣ Urgent and important','👑2️⃣ Important, no rush','🤖3️⃣ Urgent, not very important','🤏🏼4️⃣ Not urgent, not important','These cannot be deleted or renamed. 🔒']],
     ['🎨 Points for your colour',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repeating a colour for several days makes it grow.','On a good day treats do not go up with their run: 🟡 light ones, 🟢 medium ones, 🟣 big ones.']],
     ['🔥 How much a run multiplies',[`Good things: 9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))}`,`Treats: 7 days ${no('×7')} · 100 days ${no(c100)}`,'On a red day, good things pay the normal amount.']],
-    ['✨ A prize for skipping it',[`A whole day without: ${cl}`,'The points arrive the next day.']],
-    ['🌐 Social media',['You have 30 minutes a day at the normal price.','Your pomodoros give you more, up to your best colour:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
-    ['🍅 Pomodoro',['Press Start and focus. Stoa tells you when to rest.','With 🔁 it carries on by itself, with breaks.','With a stopwatch running it carries on by itself, with no breaks.','To grow your run, start it yourself. Automatic and hand-typed ones only give points.']],
-    ['🏖️ Vacation',['Bad day, or a day off? Buy it a vacation with your points.','That day goes up one colour and your good runs do not end.','Treats cost their normal price, but their runs keep going. A "without…" run does end if you do it.','If you did nothing, your runs are paused.','The more days in a row and the more runs you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
+    ['✨ A prize for skipping it',[`A whole day without: ${cl}`,'The points belong to that day. You see them once it is over.','What you do the next day does not take them away.','If you have the treat, your "without…" run starts again.']],
+    ['🌐 Social media',['You have 30 minutes a day at base price.','Your pomodoros give you more, up to your best colour:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
+    ['🍅 Pomodoro',['Press Start and focus. Stoa tells you when to rest.','With 🔁 it carries on by itself, with breaks.','With a stopwatch running it carries on by itself, with no breaks.']],
+    ['🏖️ Vacation',['Bad day, or a day off? Buy it a vacation with your points.','That day goes up one colour and your positive runs do not end.','Treats cost their base price, but their runs keep going. A "without…" run does end if you do it.','If you did nothing, your positive runs are paused.','The more days in a row and the more runs you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
     ['⚖️ Scale',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
-    ['🎁 Wrapped',['Your month or year as pictures to share. It is in Stats.','You can hide your treats. Your diary never shows.']],
+    ['🎁 Wrapped',['Your month or year as pictures to share. It is in Stats: tap 📤 Share.','In December it shows big, at the top.','You can hide your treats. Your diary never shows.']],
     ['☁️ Where is it saved?',['It saves by itself.','No account: only on this device.','With an account: on all your devices.']]
   ];
   const lines=l=>`<div class="s6">${l.map(x=>`<div>${x}</div>`).join('')}</div>`;
