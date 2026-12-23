@@ -117,3 +117,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - **Privacidad:** es para publicar. Nunca agregar recompensas, rachas de «sin…» (`MEDAL_KINDS` con `rw`), notas ni diario.
 - Lo importante va entre y=250 y y=1580: fuera de ahí, Instagram y WhatsApp ponen sus botones.
 - En enero el año es el anterior; en los primeros 7 días del mes, el mes es el anterior. «Lo que más hice» sale del `log`, que se recorta, y por eso dice «desde el…».
+- Una meta automatica de horas, veces o dias de tarea puede seguir VARIAS tareas a la vez (se suman): uto.tasks (ids); uto.task guarda la primera por compatibilidad. Ayudante: gaTasks(a).
