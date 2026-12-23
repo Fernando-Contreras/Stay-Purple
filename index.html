@@ -9449,9 +9449,14 @@ function tmSave(m){
     return null;
   }
   if(sec<=0)return{r,sec:0};
-  const before=taskSecs(r.id);
+  /* A record is a day, not a piece of one: 30 minutes and then 1 more is 31 minutes of that task that day, so it
+     is the day's total that is set against the other days. Without that, the 1 minute alone "beat" every record. */
+  const day=todayKey(),perDay={};
+  timeLog().forEach(e=>{if(e.rid===r.id&&e.sec>0&&e.date!==day)perDay[e.date]=(perDay[e.date]||0)+e.sec;});
+  const others=Object.values(perDay);
   const eid=logTime(sec,r);
-  const rec=before.length&&sec>=30&&sec<Math.min(...before);
+  const dayTotal=timeLog().filter(e=>e.rid===r.id&&e.date===day).reduce((x,e)=>x+(e.sec||0),0);
+  const rec=others.length>0&&sec>=30&&dayTotal<Math.min(...others);
   return{r,sec,rec,eid};
 }
 function tmStop(m){
