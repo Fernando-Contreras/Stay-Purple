@@ -1,2 +1,2 @@
-# Stoic
+# Stoa
 My First App, bitchesss

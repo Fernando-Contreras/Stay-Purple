@@ -1,6 +1,6 @@
 {
-  "name": "Stoic",
-  "short_name": "Stoic",
+  "name": "Stoa",
+  "short_name": "Stoa",
   "description": "Daily accountability tracker — your list turns into points and a colour.",
   "start_url": "./",
   "scope": "./",

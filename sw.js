@@ -11,7 +11,7 @@
    could pin itself on a phone forever — not worth it.
 
    Bump CACHE to drop everything the old worker kept. */
-const CACHE = 'stoic-v1';
+const CACHE = 'stoic-v2';
 const SHELL = [
   './',
   './index.html',
