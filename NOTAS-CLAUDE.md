@@ -145,3 +145,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - `CALC.score` (hoy) y `CALC.liveParts` (historial) deben dar lo mismo. Tareas y 🍅 solo multiplican por su racha si hoy ya se cumplieron las 🏁 o corrió el cronómetro.
 - La app usa su propia zona horaria (`appTZ`): para probar medianoche, avanza `CLOCK.now` hasta que cambie `todayKey()`.
 - Los respaldos se llaman `stoa-respaldo-FECHA.json` (los viejos `stoic-respaldo-*` se siguen pudiendo importar). «Mi estoico» del Wrapped es la palabra, no el nombre: se queda.
+- Metas automaticas: su nombre se recalcula de lo que miden (gaSyncTitle; renombrar una tarea renombra la meta; sin edicion a mano; '1 dia' en singular). El + y las fichas de tareas estan en TODAS las metas; la tarea que una meta automatica mide sale fija (sin X). El formulario de tarea ofrece las metas abiertas salvo las que ya siguen esa tarea.
