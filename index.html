@@ -67,6 +67,34 @@ html,body{overflow-x:clip}
 .rule-d[open]{padding-bottom:14px}
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;
   display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}
+/* The wrapped fills the screen like a story: the picture behind, the controls over it.
+   The !important ones undo what a phone does to every other window (a sheet from below). */
+.ovl.wr-ov{padding:0;overflow:hidden;z-index:70;background:rgba(0,0,0,.92);touch-action:none;
+  align-items:stretch;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ovl.wr-ov>.wr-stage{position:relative;flex:none;height:100%!important;max-height:none!important;width:var(--ww,100%)!important;
+  margin:0!important;padding:0!important;border-radius:0!important;overflow:visible!important;cursor:pointer}
+.wr-stage canvas{position:absolute;display:block}
+.wr-top,.wr-bot{position:absolute;left:0;right:0;transition:opacity .15s}
+.wr-top{top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0}
+.wr-bot{bottom:0;padding:0 12px calc(14px + env(safe-area-inset-bottom,0px))}
+.wr-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wr-bot .wr-row{justify-content:center}
+.wr-bars{display:flex;gap:4px;margin-bottom:10px}
+.wr-stage button{min-height:40px;padding:8px 13px;font-size:14px;border-radius:20px;white-space:nowrap;
+  background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.wr-stage button.on{background:#fff;color:#111;border-color:#fff}
+.wr-stage button.ico{width:40px;padding:0;font-size:16px}
+.wr-msg{width:fit-content;max-width:100%;margin:0 auto 10px;padding:6px 14px;border-radius:16px;text-align:center;
+  font-size:13px;background:rgba(0,0,0,.65);color:#fff;transition:opacity .3s}
+.wr-msg.off{opacity:0}
+@media(max-width:350px){.wr-bot button:not(.ico){padding:8px 9px;font-size:13px}.wr-bot .wr-row{gap:5px}}
+/* Held still, only the picture is left. The wait is so a tap does not make it blink. */
+.wr-hold .wr-top,.wr-hold .wr-bot{opacity:0;transition-delay:.25s}
+.wr-stage button.wr-nav{position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;padding:0;font-size:24px;border-radius:50%}
+.wr-nav.l{left:-64px}.wr-nav.r{right:-64px}
+.wr-nav:disabled{opacity:.25;cursor:default}
+/* On a phone the sides of the picture are the arrows; these stay only for screen readers. */
+@media(max-width:700px),(hover:none){.wr-stage button.wr-nav{opacity:0;pointer-events:none}.wr-nav.l{left:0}.wr-nav.r{right:0}}
 /* Likewise the tab switcher: described here so a phone can move it to the
    bottom of the screen, where a thumb already is. */
 .tabbar{justify-content:center;border:1px solid var(--b2);border-radius:11px;
@@ -2735,7 +2763,7 @@ en:{
   'push-needlogin':'Sign in first — alerts need your account.',
   'push-denied':'Notifications are blocked for this site. Allow them in the browser settings and try again.',
   'push-failed':'Could not turn alerts on. Try again in a moment.',
-  'wr-title':'Your wrapped','wr-card':'Your {p} in Stoa','wr-card-sub':'Pictures ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the picture for the next one.','wr-hint-play':'Tap to move on. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-video':'Video','wr-vid-rec':'🔴 Recording… wait a few seconds.','wr-vid-ok':'Your video is ready: share it or save it.','wr-vid-no':'The video could not be made. Save the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
+  'wr-title':'Your wrapped','wr-card':'Your {p} in Stoa','wr-card-sub':'Pictures ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the sides to go back or on.','wr-hint-play':'Tap the sides. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-video':'Video','wr-vid-rec':'🔴 Recording… wait a few seconds.','wr-vid-ok':'Your video is ready: share it or save it.','wr-vid-no':'The video could not be made. Save the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
   'wk-title':'Week at a glance','wk-vs':'vs','wk-this':'Last 7 days','wk-last':'The 7 before','wk-before':'Week before','wk-view-now':'This vs last','wk-view-back':'Last vs the one before',
   'wk-points':'Points','wk-tasks':'Tasks completed','wk-goals':'Goals closed','wk-pom':'Pomodoros',
   'wk-work':'Work','wk-sleep':'Sleep per day','slp-of':'({n} of {m} days)','wk-reds':'Red days','wk-purples':'Purple days','wk-greens':'Green days','wk-yellows':'Yellow days','wk-best':'Best day',
@@ -3119,7 +3147,7 @@ es:{
   'push-needlogin':'Inicia sesión primero — los avisos necesitan tu cuenta.',
   'push-denied':'Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador y vuelve a intentar.',
   'push-failed':'No se pudieron prender los avisos. Intenta de nuevo en un momento.',
-  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stoa','wr-card-sub':'Imágenes listas para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca la imagen para ver la siguiente.','wr-hint-play':'Toca para avanzar. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-video':'Video','wr-vid-rec':'🔴 Grabando… espera unos segundos.','wr-vid-ok':'Tu video está listo: compártelo o guárdalo.','wr-vid-no':'No se pudo hacer el video. Guarda la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
+  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stoa','wr-card-sub':'Imágenes listas para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca a los lados para avanzar o regresar.','wr-hint-play':'Toca a los lados. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-video':'Video','wr-vid-rec':'🔴 Grabando… espera unos segundos.','wr-vid-ok':'Tu video está listo: compártelo o guárdalo.','wr-vid-no':'No se pudo hacer el video. Guarda la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
   'wk-title':'La semana de un vistazo','wk-vs':'contra','wk-this':'Últimos 7 días','wk-last':'Los 7 anteriores','wk-before':'Antepasada','wk-view-now':'Esta vs. pasada','wk-view-back':'Pasada vs. antepasada',
   'wk-points':'Puntos','wk-tasks':'Tareas completadas','wk-goals':'Metas cerradas','wk-pom':'Pomodoros',
   'wk-work':'Trabajo','wk-sleep':'Sueño por día','slp-of':'({n} de {m} días)','wk-reds':'Días rojos','wk-purples':'Días morados','wk-greens':'Días verdes','wk-yellows':'Días amarillos','wk-best':'Mejor día',
@@ -8685,20 +8713,20 @@ function renderWrappedCard(){
 }
 function renderWrappedModal(){
   const close=()=>{STATE.showWrapped=false;render();};
-  const ov=dv('fi');ov.classList.add('ovl');closeOnBackdrop(ov,close);
-  const panel=dv('card');panel.dataset.tut='wrapped-panel';
-  panel.style.cssText='max-width:420px;width:100%;margin:auto;padding:12px';
-  ov.appendChild(panel);
-  const hd=dv('rowb mb8');hd.appendChild(sp('ctit','🎁 '+t('wr-title')));
-  const x=bt('btn-icon','✕',close);x.setAttribute('aria-label',t('wr-close'));hd.appendChild(x);panel.appendChild(hd);
-  const chips=dv('row gap6 mb8');panel.appendChild(chips);
-  const bars=dv('');bars.style.cssText='display:flex;gap:4px;margin-bottom:8px';panel.appendChild(bars);
-  const cv=document.createElement('canvas');cv.id='wr-canvas';cv.width=WR_W;cv.height=WR_H;cv.setAttribute('role','img');
-  // As tall as the screen leaves room for, so the buttons under it are always in sight.
-  cv.style.cssText='display:block;margin:0 auto;border-radius:14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-touch-callout:none;aspect-ratio:9/16;width:min(100%,calc((88dvh - 290px)*9/16));min-width:150px';
-  panel.appendChild(cv);
-  const acts=dv('row gap6 mt10');acts.style.cssText+=';flex-wrap:wrap;justify-content:center';panel.appendChild(acts);
-  const msg=dv('xs dimmer ctr mt8');panel.appendChild(msg);
+  const ov=dv('fi');ov.classList.add('ovl','wr-ov');closeOnBackdrop(ov,close);
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',t('wr-title'));
+  const panel=dv('wr-stage');panel.dataset.tut='wrapped-panel';ov.appendChild(panel);
+  // Behind the picture, its own colours carried on to the edges of the screen.
+  const bg=document.createElement('canvas');bg.setAttribute('aria-hidden','true');panel.appendChild(bg);
+  const cv=document.createElement('canvas');cv.id='wr-canvas';cv.width=WR_W;cv.height=WR_H;cv.setAttribute('role','img');panel.appendChild(cv);
+  const nav=(k,n)=>{const b=bt('wr-nav '+(n<0?'l':'r'),n<0?'‹':'›',()=>go(n));b.setAttribute('aria-label',t(k));panel.appendChild(b);return b;};
+  const bk=nav('wr-back',-1),nx=nav('wr-next',1);
+  const top=dv('wr-top'),bars=dv('wr-bars'),chips=dv('wr-row');top.appendChild(bars);top.appendChild(chips);panel.appendChild(top);
+  const bot=dv('wr-bot'),msg=dv('wr-msg off'),acts=dv('wr-row');msg.setAttribute('role','status');
+  bot.appendChild(msg);bot.appendChild(acts);panel.appendChild(bot);
+  let msgT=0,hinted=false;
+  // A line over the buttons. With a time it goes away by itself, so it never stays on the picture.
+  const say=(txt,ms)=>{clearTimeout(msgT);if(txt)msg.textContent=txt;msg.classList.toggle('off',!txt);if(txt&&ms)msgT=setTimeout(()=>msg.classList.add('off'),ms);};
   let slides=[],D=null,blob=null,turn=0;
   /* It plays by itself, like a story: each picture has its time, then the next one. Holding
      it down (or ⏸) stops it. Whoever asked their device for less motion gets the still ones. */
@@ -8714,7 +8742,7 @@ function renderWrappedModal(){
   const save=f=>{
     const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-    msg.textContent=t('wr-saved');
+    say(t('wr-saved'),4000);
   };
   const share=async f=>{
     try{await navigator.share({files:[f]});}
@@ -8727,62 +8755,80 @@ function renderWrappedModal(){
   const record=()=>{
     const type=mp4(),parts=[],name=nameOf('mp4'),mine=turn;if(!type||rec)return;
     wrPaint(cv,slides[STATE.wrIdx],0);
-    let r;try{r=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});}catch(e){msg.textContent=t('wr-vid-no');return;}
+    let r;try{r=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:8e6});}catch(e){say(t('wr-vid-no'),5000);return;}
     rec=r;video=null;T=0;held=false;setPlay(true);
     r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);};
     const end=()=>{r.stream.getTracks().forEach(k=>k.stop());if(rec===r)rec=null;};
-    r.onerror=()=>{end();if(ov.isConnected){buttons();msg.textContent=t('wr-vid-no');}};
+    r.onerror=()=>{end();if(ov.isConnected){buttons();say(t('wr-vid-no'),5000);}};
     r.onstop=()=>{
       end();if(!ov.isConnected||mine!==turn)return;
       setPlay(false);
       if(parts.length)video=new File(parts,name,{type:'video/mp4'});
-      buttons();msg.textContent=t(video?'wr-vid-ok':'wr-vid-no');
+      buttons();say(t(video?'wr-vid-ok':'wr-vid-no'),5000);
     };
     r.start();buttons();
   };
   const go=n=>{const i=STATE.wrIdx+n;if(rec||i<0||i>=slides.length)return;STATE.wrIdx=i;show();};
+  /* The picture as wide as a phone's screen, its middle (where the words are, y 250–1580)
+     centred between the controls. On a wide screen, whole and as tall as fits. */
+  function fit(){
+    const W=ov.clientWidth,H=ov.clientHeight,phone=W<=600;if(!W||!H)return;
+    const safe=e=>parseFloat(getComputedStyle(e)[e===top?'paddingTop':'paddingBottom'])||0;
+    const hd=safe(top)+54,ft=safe(bot)+46,room=H-hd-ft;
+    const cw=Math.round(phone?Math.min(W,room*WR_W/1330):Math.min(W,(H-24)*WR_W/WR_H)),ch=Math.round(cw*WR_H/WR_W);
+    const ww=phone?W:Math.max(cw,Math.min(W,340)),x=Math.round((ww-cw)/2);
+    const y=Math.round(phone?hd+(room-ch*1330/WR_H)/2-ch*250/WR_H:(H-ch)/2);
+    panel.style.setProperty('--ww',ww+'px');
+    cv.style.cssText=`left:${x}px;top:${y}px;width:${cw}px;height:${ch}px;border-radius:${phone?0:14}px`;
+    bg.style.display=phone?'':'none';
+    const s=slides[STATE.wrIdx];if(!phone||!s)return;
+    bg.width=W;bg.height=H;bg.style.cssText=`left:0;top:0;width:${W}px;height:${H}px`;
+    const c=bg.getContext('2d'),gr=c.createLinearGradient(x,y,x+cw*.35,y+ch);
+    gr.addColorStop(0,s.bg[0]);gr.addColorStop(1,s.bg[1]);c.fillStyle=gr;c.fillRect(0,0,W,H);
+  }
+  // As sharp as this screen can show, and no more.
+  const sharp=()=>Math.max(540,Math.min(WR_W,Math.round((cv.clientWidth||360)*(window.devicePixelRatio||1))));
   function buttons(){
     acts.innerHTML='';
-    if(rec){msg.textContent=t('wr-vid-rec');return;}
+    bk.disabled=!!rec||!STATE.wrIdx;nx.disabled=!!rec||STATE.wrIdx===slides.length-1;
+    if(rec){say(t('wr-vid-rec'));return;}
     const s=slides[STATE.wrIdx];
-    const bk=bt('btn-ghost btn-sm','‹',()=>go(-1)),nx=bt('btn-ghost btn-sm','›',()=>go(1));
-    bk.disabled=!STATE.wrIdx;nx.disabled=STATE.wrIdx===slides.length-1;
-    [[bk,'wr-back'],[nx,'wr-next']].forEach(([b,k])=>{b.setAttribute('aria-label',t(k));if(b.disabled)b.style.opacity='.35';});
     const can=canShare(video||new File(['x'],'x.png',{type:'image/png'}));
     // What is being sent is the finished picture, so that is what stays on screen.
     const get=async f=>{setPlay(false);if(!video){T=s.dur;wrPaint(cv,s);if(fill)fill.style.width='100%';}f(video||await image());};
-    acts.appendChild(bk);
-    if(can)acts.appendChild(bt('btn-ac btn-sm','📤 '+t('wr-share'),()=>get(share)));
-    acts.appendChild(bt(can?'btn-ghost btn-sm':'btn-ac btn-sm','⬇️ '+t('wr-save'),()=>get(save)));
-    acts.appendChild(nx);
-    const more=dv('row gap6');more.style.cssText+=';flex-basis:100%;justify-content:center';
-    if(!video&&!calm&&mp4())more.appendChild(bt('btn-ghost btn-sm','🎬 '+t('wr-video'),record));
-    if(s.id==='top'||s.id==='treats')more.appendChild(bt('btn-ghost btn-sm',(STATE.wrHide?'👁️ ':'🙈 ')+t(STATE.wrHide?'wr-names-on':'wr-names-off'),()=>{STATE.wrHide=!STATE.wrHide;show(4000);}));
-    if(more.childNodes.length)acts.appendChild(more);
+    if(can)acts.appendChild(bt('on','📤 '+t('wr-share'),()=>get(share)));
+    acts.appendChild(bt(can?'':'on','⬇️ '+t('wr-save'),()=>get(save)));
+    if(!video&&!calm&&mp4())acts.appendChild(bt('','🎬 '+t('wr-video'),record));
+    if(s.id==='top'||s.id==='treats')acts.appendChild(bt('',(STATE.wrHide?'👁️ ':'🙈 ')+t(STATE.wrHide?'wr-names-on':'wr-names-off'),()=>{STATE.wrHide=!STATE.wrHide;show(4000);}));
   }
   function show(from){
     const s=slides[STATE.wrIdx],my=++turn;blob=null;video=null;
     // Paused, a picture is shown whole: stopped at its first instant it would be an empty page.
     T=play?from||0:s.dur;
     chips.innerHTML='';
-    ['year','month'].forEach(k=>chips.appendChild(bt((STATE.wrKind||'year')===k?'btn-ac btn-sm':'btn-ghost btn-sm',wrPeriod(k).label,()=>{if(rec)return;STATE.wrKind=k;STATE.wrIdx=0;load();setPlay(true);show();})));
+    ['year','month'].forEach(k=>chips.appendChild(bt((STATE.wrKind||'year')===k?'on':'',wrPeriod(k).label,()=>{if(rec)return;STATE.wrKind=k;STATE.wrIdx=0;load();setPlay(true);show();})));
     pauseBtn=null;
     if(!calm){
-      pauseBtn=bt('btn-ghost btn-sm','',()=>{
+      pauseBtn=bt('ico','',()=>{
         if(rec)return;
         // Pressed at the very end there is nothing left to resume: it starts over.
         if(!play&&T>=slides[STATE.wrIdx].dur){STATE.wrIdx=STATE.wrIdx===slides.length-1?0:STATE.wrIdx;setPlay(true);show();return;}
         setPlay(!play);
       });
-      pauseBtn.style.marginLeft='auto';chips.appendChild(pauseBtn);setPlay(play);
+      chips.appendChild(pauseBtn);setPlay(play);
     }
+    const x=bt('ico','✕',close);x.setAttribute('aria-label',t('wr-close'));chips.appendChild(x);
+    (pauseBtn||x).style.marginLeft='auto';
     bars.innerHTML='';fill=null;
     slides.forEach((_,i)=>{
-      const b=dv(''),f=dv('');b.style.cssText='flex:1;height:4px;border-radius:2px;background:var(--b2);overflow:hidden';
-      f.style.cssText='height:100%;background:var(--ac);width:'+(i<STATE.wrIdx||(calm&&i===STATE.wrIdx)?100:0)+'%';
+      const b=dv(''),f=dv('');b.style.cssText='position:relative;flex:1;height:4px;border-radius:2px;overflow:hidden';
+      const k=dv('');k.style.cssText='position:absolute;inset:0;opacity:.28;background:'+s.ink;b.appendChild(k);
+      f.style.cssText='position:relative;height:100%;background:'+s.ink+';width:'+(i<STATE.wrIdx||(calm&&i===STATE.wrIdx)?100:0)+'%';
       if(i===STATE.wrIdx)fill=f;b.appendChild(f);bars.appendChild(b);
     });
-    msg.textContent=t(calm?'wr-hint':'wr-hint-play');buttons();
+    fit();buttons();
+    // How it works is said once, on opening; after that the picture is left alone.
+    if(hinted)say('');else{hinted=true;say(t(calm?'wr-hint':'wr-hint-play'),4500);}
     cv.setAttribute('aria-label',t('wr-title')+' '+(STATE.wrIdx+1)+'/'+slides.length);
     if(calm){wrPaint(cv,s);return;}
     let before=0;
@@ -8792,7 +8838,7 @@ function renderWrappedModal(){
       // Counted in small steps: time spent in another app or tab does not run the story on.
       const dt=before?Math.min(250,now-before):0;before=now;
       if(play&&!held&&T<s.dur){
-        T+=dt;wrPaint(cv,s,T,rec?WR_W:720);if(fill)fill.style.width=Math.min(100,T/s.dur*100)+'%';
+        T+=dt;wrPaint(cv,s,T,rec?WR_W:sharp());if(fill)fill.style.width=Math.min(100,T/s.dur*100)+'%';
         if(T>=s.dur){
           if(rec){if(rec.state!=='inactive')rec.stop();}
           else if(STATE.wrIdx<slides.length-1){go(1);return;}
@@ -8802,16 +8848,31 @@ function renderWrappedModal(){
       requestAnimationFrame(frame);
     };
     // Lighter on a phone while it only plays; full size when it is being filmed.
-    if(play)wrPaint(cv,s,T,720);else{wrPaint(cv,s);fill.style.width='100%';}
+    if(play)wrPaint(cv,s,T,sharp());else{wrPaint(cv,s);fill.style.width='100%';}
     requestAnimationFrame(frame);
   }
-  // A short press turns the page; a long one holds it still while it lasts.
-  let downAt=0;
-  cv.onpointerdown=()=>{downAt=Date.now();held=!rec;};
-  const lift=()=>{held=false;};
-  cv.onpointerup=cv.onpointercancel=cv.onpointerleave=lift;
-  cv.oncontextmenu=e=>e.preventDefault();
-  cv.onclick=e=>{if(downAt&&Date.now()-downAt>300)return;const r=cv.getBoundingClientRect();go(e.clientX-r.left<r.width/3?-1:1);};
+  // Like any story: a tap on the left goes back, elsewhere goes on; holding stops it;
+  // a swipe to the side turns the page and a swipe down closes.
+  let down=null,moved=false;
+  panel.onpointerdown=e=>{
+    if(e.target.closest('button')||!e.isPrimary){down=null;return;}
+    down={x:e.clientX,y:e.clientY,at:Date.now()};moved=false;held=!rec;panel.classList.toggle('wr-hold',held);
+  };
+  const lift=()=>{held=false;panel.classList.remove('wr-hold');};
+  panel.onpointerup=e=>{
+    lift();if(!down)return;
+    const dx=e.clientX-down.x,dy=e.clientY-down.y;moved=Math.hypot(dx,dy)>12;
+    if(dy>90&&dy>Math.abs(dx)*1.5)close();
+    else if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1);
+  };
+  panel.onpointercancel=()=>{lift();down=null;};panel.onpointerleave=lift;
+  panel.oncontextmenu=e=>e.preventDefault();
+  panel.onclick=e=>{
+    if(!down||moved||e.target.closest('button')||Date.now()-down.at>300)return;
+    const r=panel.getBoundingClientRect();go(e.clientX-r.left<r.width/3?-1:1);
+  };
+  const refit=()=>{if(!ov.isConnected){window.removeEventListener('resize',refit);return;}fit();};
+  window.addEventListener('resize',refit);
   const keys=e=>{
     if(!ov.isConnected){document.removeEventListener('keydown',keys);return;}
     if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);

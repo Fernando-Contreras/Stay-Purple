@@ -102,6 +102,7 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 
 ## Wrapped (2026-12-22)
 - Tarjeta 🎁 hasta arriba de Estadísticas: abre tu año o tu mes en imágenes verticales (1080×1920) para historias, con Compartir y Guardar.
-- Sale con 3 días registrados o más. No tiene tour: la ventana ya dice «Toca para avanzar. Deja presionado para pausar.»
+- Sale con 3 días registrados o más. No tiene tour: al abrir dice unos segundos «Toca a los lados. Deja presionado para pausar.»
+- Ocupa toda la pantalla, como una historia: tocar a la izquierda regresa, lo demás avanza; deslizar hacia abajo cierra. En computadora hay flechas ‹ › a los lados.
 - Se anima y avanza sola, como una historia (⏸ la pausa). 🎬 Video graba la imagen en pantalla (mp4, unos 6 s); el botón solo sale si el navegador puede hacer mp4.
 - Nunca muestra el diario. Los nombres de tareas solo salen en «Lo que más hice» y las recompensas solo en «Mis gustos»; en las dos hay un botón para ocultar los nombres.
