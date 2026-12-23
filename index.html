@@ -1038,7 +1038,9 @@ const tutForm=n=>({win:'showAddForm',form:n});
 // A time some hours from now, so it can be left alone and still show something later.
 const tutSuggest=n=>()=>{
   const i=document.querySelector('[data-tut="add-time"]');
-  if(i)i.value=String(Math.min(23,appNow().getHours()+n)).padStart(2,'0')+':00';
+  // Late at night both examples hit the last hour: keep the second one later than the first.
+  const h=appNow().getHours()+n;
+  if(i)i.value=h>23?(n>1?'23:59':'23:30'):String(h).padStart(2,'0')+':00';
 };
 // The calendar on the day of the task just made, at its hour.
 const tutTask=()=>TUT.run&&TUT.run.ctx&&TUT.run.ctx.mineAll()[0];
@@ -1084,6 +1086,11 @@ const tutDiaryAway=()=>{tutCalDay();tutDiaryClose();};
 const tutYesterday=()=>{const d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()-1);return isoDate(d);};
 const tutHistDay=()=>{STATE.calSel=tutYesterday();render();};
 const tutHasStep=()=>{const tk=todayKey();return reminders().some(r=>r.flagged&&!r.done&&r.completedOn!==tk&&r.due&&r.due<=tk);};
+// In a goal's task list, the button of the open 🏁: the step just made for it.
+const tutPickBtn=()=>{
+  const tk=todayKey(),r=reminders().find(x=>x.flagged&&!x.done&&x.completedOn!==tk&&x.due&&x.due<=tk);
+  return r&&document.querySelector('[data-tut-pick="'+r.id+'"]');
+};
 // The button the form offers once it has understood a date in the title.
 const tutChip=()=>{const b=document.querySelector('[data-tut="add-nlp"]');return !!b&&b.style.display!=='none';};
 const TUT_STAGES={
@@ -1169,7 +1176,8 @@ const TUT_STAGES={
     // A replay may have no goal, so no +: it shows where one goes.
     {id:'goalLink',target:()=>document.querySelector('[data-tut="goal-link"]')||document.querySelector('[data-tut="goal-in"]'),
                    win:'showGoals', press:true, temp:true, text:'tut2-link'},
-    {id:'goalPick',target:'[data-tut="goal-pick"]', win:'showGoals', soft:true, latch:true, text:'tut2-pick', done:c=>c.linked()>0},
+    // Light the step itself, not the whole list: by now more than one task carries a 🏁.
+    {id:'goalPick',target:()=>tutPickBtn()||document.querySelector('[data-tut="goal-pick"]'), win:'showGoals', soft:true, latch:true, text:'tut2-pick', done:c=>c.linked()>0},
     {id:'goalDone',target:'[data-tut="goal-chips"]', win:'showGoals', text:'tut2-linked', manual:true, look:true, after:tutClose('showGoals')},
     {id:'goalHow', tab:'plan', target:'[data-tut="flag-box"]', text:'tut2-goalhow', manual:true, look:true},
     {id:'next2',   manual:true, choice:true,                text:'tut2-next'}
@@ -2611,7 +2619,7 @@ en:{
   'tut2-goalback':'Tap a box to go back to your goals.',
   'tut2-goalhow':'Your goal is now in Goals to annihilate, with its step beside it.\nTick the step in the list. This box is for the day you reach the goal.',
   'tut2-link':'This ＋ links tasks to your goal. Tap it.',
-  'tut2-pick':'Pick your 🏁.',
+  'tut2-pick':'Tap your step to link it to the goal.',
   'tut2-linked':'Done: your 🏁 is now a step toward your goal.\nIdea: move one step toward your goals every day.\nYou can also link from ✏️ on any task.',
   'tut2-next':'Done ✅\nStill to come: calendars, diary, stats and more. Now or tomorrow?',
   'tut3-hi':'Last part 🏛️\nYour day and your history: calendar, diary, stats and the full form.',
@@ -2747,7 +2755,7 @@ en:{
   'wkgoal-all-full':'Weekly, quarterly and yearly goals are all full. Finish or delete one first.',
   'wkgoal-add-title':'Add a goal for this task',
   'goal-unlink':'Remove from this goal','goal-link-task':'Add a task to this goal',
-  'goal-link-search':'Which task is a step toward it? (type to search)',
+  'goal-link-search':'Find your step',
   'rem-has-kids':'This one has subtasks of its own, so it cannot become one. Two levels is the limit.',
   'rem-bad-parent':'That cannot be its parent.',
   'rem-parent-is':'Subtask of','rem-parent-search':'Nest under… (type to search)','rem-parent-none':'Nothing matches',
@@ -2995,7 +3003,7 @@ es:{
   'tut2-goalback':'Toca un cuadrito para volver a tus metas.',
   'tut2-goalhow':'Tu meta ya salió en Metas por exterminar, con su paso al lado.\nEl paso se marca en Pendientes. Esta casilla es para el día que cumplas la meta.',
   'tut2-link':'Este ＋ liga tareas a tu meta. Tócalo.',
-  'tut2-pick':'Elige tu 🏁.',
+  'tut2-pick':'Toca tu paso para ligarlo a la meta.',
   'tut2-linked':'Listo: tu 🏁 ya es un paso hacia tu meta.\nIdea: cada día avanza un paso hacia tus metas.\nTambién se liga con ✏️ en cualquier tarea.',
   'tut2-next':'Listo ✅\nFalta: calendarios, diario, estadísticas y más. ¿Ahora o mañana?',
   'tut3-hi':'Última parte 🏛️\nTu día y tu historia: calendario, diario, estadísticas y el formulario completo.',
@@ -3131,7 +3139,7 @@ es:{
   'wkgoal-all-full':'Las metas semanales, trimestrales y anuales están llenas. Termina o borra una primero.',
   'wkgoal-add-title':'Añadir una meta para esta tarea',
   'goal-unlink':'Quitar de esta meta','goal-link-task':'Agregar una tarea a esta meta',
-  'goal-link-search':'¿Cuál tarea es un paso hacia ella? (escribe para buscar)',
+  'goal-link-search':'Busca tu paso',
   'rem-has-kids':'Esta ya tiene subtareas, así que no puede volverse una. El límite son 2 niveles.',
   'rem-bad-parent':'Esa no puede ser su tarea padre.',
   'rem-parent-is':'Subtarea de','rem-parent-search':'Meterla bajo… (escribe para buscar)','rem-parent-none':'Nada coincide',
@@ -8806,11 +8814,13 @@ function buildGoals(redraw){
               .sort((a,b)=>(!!b.flagged-!!a.flagged)||(a.due||'').localeCompare(b.due||''));   // flags first, finished today or not
         if(!hits.length){pres.appendChild(sp('xs dimmer',t('rem-parent-none')));return;}
         hits.slice(0,8).forEach(x=>{
-          pres.appendChild(bt('btn-ghost btn-xs',((x.done||x.completedOn===tk)?'✓ ':'')+x.title.slice(0,34),()=>{
+          const pb=bt('btn-ghost btn-xs',((x.done||x.completedOn===tk)?'✓ ':'')+x.title.slice(0,34),()=>{
             // Same reason as the unlink chip above: the newly-linked task's
             // own row needs to pick this up too, not only the panel here.
             setGoalLink(x.id,g.id,true);render();
-          }));
+          });
+          pb.dataset.tutPick=x.id;
+          pres.appendChild(pb);
         });
       };
       psi.oninput=runSearch;

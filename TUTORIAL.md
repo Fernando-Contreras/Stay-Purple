@@ -19,6 +19,8 @@ Tocar 🏛️ Stoic abre las reglas; ahí están modo claro/oscuro, idioma y �
 - Cada burbuja trae una barrita de avance debajo del título: se ve cuánto falta sin leer números.
 - La parte 1 ya no enseña los botones de vista ni pide desmarcar la 🏁: lo primero es el tour «Tu lista»; para metas, el tour de Metas crea su propio paso 🏁 si no hay uno abierto (`tutHasStep`).
 - En celular la barra de pestañas va pegada abajo: lo que el tutorial señala nunca se queda debajo de ella (si no, el dedo cae en otra pestaña). En `doIt`/`stopIt` la burbuja se pone arriba de la tarea para que se vea su nombre (`clear: tutTaskRow`).
+- En el tour de Metas, `goalPick` ilumina **el botón de tu paso** (la 🏁 abierta) y dice «Toca tu paso para ligarlo a la meta» (antes: toda la lista y «Elige tu 🏁», con dos 🏁 a la vista).
+- De noche las horas sugeridas de los ejemplos quedan 23:30 y 23:59, para que «Te la puse más tarde» siga siendo cierto.
 - Las partes 2 y 3 largas siguen en el código (`TUT_STAGES[2]`, `[3]`) solo como fuente de los pasos de los tours.
 
 ## Parte 1 · Lo esencial (20 pasos; antes 27)
