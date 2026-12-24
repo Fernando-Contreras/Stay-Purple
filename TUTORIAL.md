@@ -46,7 +46,7 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 | `time2` | formulario | Te la puse más tarde. Cámbiala si quieres. |
 | `addIt2` | formulario | Toca «Agregar». |
 | `flagged` | Siguiente | Aquí salen tus metas grandes (semana, trimestre, año). ⏎ Tu 🏁 aún no tiene, por eso el ⚠️. La creas después. |
-| `colour` | Siguiente | Este es tu día. Rojo = nada hecho. ⏎ La meta: salir del rojo. ⏎ ¿Haces todo? Esta tarjeta se pone morada 💜 *(alt con 1 hecha: Mitad hecha: amarillo 🟡 y se prende el fuego azul. ⏎ Cada día sin rojo suma a tu racha.)* |
+| `colour` | Siguiente | Este es tu día. Rojo = nada hecho. ⏎ La meta: salir del rojo. ⏎ ¿Haces todo? El fondo se pone morado 💜 *(alt con 1 hecha: Mitad hecha: amarillo 🟡 y se prende el fuego azul. ⏎ Cada día sin rojo suma a tu racha.)* |
 | `tick` | hacer | Marca esta tarea como hecha. *(se salta si el ⏱ ya la marcó)* |
 | `half` | Siguiente | (mismo texto que el alt de `colour`; se salta si ya salió) |
 | `tick2` | hacer | Ahora marca tu 🏁. |

@@ -110,13 +110,25 @@ html,body{overflow-x:clip}
 .tabbar::before{content:'';position:absolute;left:50%;transform:translateX(-50%);
   width:100vw;top:-14px;bottom:-10px;background:var(--bg);z-index:-1}
 .apphdr{padding:20px 0 16px}
-/* Purple is earned: the day's card, and only it, while today's colour is purple. What is pressed stays gold. */
-.card.day-purple{border-color:#8b5cf6;background:#171026}
-body.light .card.day-purple{background:#f3edff}
 .nm-purple{color:#a78bfa}
 body.light .nm-purple{color:#7c3aed}
-body.purple-day{--bg:#140d26}
-body.light.purple-day{--bg:#ebe3ff}
+/* Purple is earned: on a purple day the background is brushed purple metal with a shine that crosses it.
+   Only transforms move, so a phone does not repaint the page. Cards and buttons never change: a tinted
+   card looked selected. */
+body.purple-day{--bg:#140d26;--t3:#aaa3cc;background:transparent}
+body.light.purple-day{--bg:#e6dcff;--t3:#5f5680}
+body.purple-day:not(.light) .nm-purple{color:#cdbffe;text-shadow:0 2px 10px #140d26}
+body.light.purple-day .nm-purple{color:#5b21b6}
+.metal{display:none;position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;background:#140d26}
+body.purple-day .metal{display:block}
+.metal::before{content:'';position:absolute;top:0;bottom:0;left:-100%;width:300%;background:linear-gradient(105deg,#140d26 0%,#3b1f7a 9%,#1b1036 18%,#46288c 27%,#24144a 35%,#140d26 44%,#3d2380 54%,#1b1036 63%,#5230a0 72%,#2a1758 80%,#140d26 90%,#3b1f7a 100%);animation:metalmove 16s ease-in-out infinite alternate;will-change:transform}
+.metal::after{content:'';position:absolute;top:-10%;bottom:-10%;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(196,181,253,.1) 30%,rgba(237,233,254,.38) 50%,rgba(196,181,253,.1) 70%,transparent);animation:metalshine 6s ease-in-out infinite;will-change:transform}
+body.light .metal{background:#e6dcff}
+body.light .metal::before{background:linear-gradient(105deg,#e6dcff 0%,#c9b5fb 9%,#efe8ff 18%,#bba3f7 27%,#e2d6ff 35%,#f1ebff 44%,#c4aefa 54%,#ebe3ff 63%,#b59bf5 72%,#ddd0ff 80%,#efe8ff 90%,#c9b5fb 100%)}
+body.light .metal::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.3) 30%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.3) 70%,transparent)}
+@keyframes metalmove{from{transform:translateX(-30%)}to{transform:translateX(30%)}}
+@keyframes metalshine{0%{transform:translateX(-120%) skewX(-18deg)}65%,100%{transform:translateX(260%) skewX(-18deg)}}
+@media(prefers-reduced-motion:reduce){.metal::before{animation:none}.metal::after{display:none}}
 .lav-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9998}
 .lav-rain img{position:absolute;top:-60px;width:auto;animation:lavfall 3s ease-in both}
 @keyframes lavfall{0%{transform:translateY(0) rotate(-20deg);opacity:1}80%{opacity:1}100%{transform:translateY(110vh) rotate(50deg);opacity:0}}
@@ -2665,7 +2677,7 @@ en:{
   'tut1-vhide':'Your 🏁 has a time far off, so it is hidden. Timed tasks show up a few hours before (you choose how many here).',
   'tut1-prefs':'Tap "Stay Purple" for the rules, light mode, language, and to see this 🎓 tutorial again.',
   'tut1-flagged':'Your big goals show here (week, quarter, year).\nYour 🏁 has none yet, hence the ⚠️. You will make one later.',
-  'day-purple':'Today is a purple day','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and this card turns purple 💜',
+  'day-purple':'Today is a purple day','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the background turns purple 💜',
   'tut1-tick':'Tick this task as done.',
   'tut1-half':'Half done: yellow 🟡, and the blue fire lights up.\nEvery day without red adds to your streak.',
   'tut1-tick2':'Now tick your 🏁.',
@@ -3047,7 +3059,7 @@ es:{
   'tut1-vhide':'Tu 🏁 tiene hora y falta mucho, así que no se ve. Las tareas con hora aparecen unas horas antes (aquí eliges cuántas).',
   'tut1-prefs':'Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial.',
   'tut1-flagged':'Aquí salen tus metas grandes (semana, trimestre, año).\nTu 🏁 aún no tiene, por eso el ⚠️. La creas después.',
-  'day-purple':'Hoy es un día morado','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? Esta tarjeta se pone morada 💜',
+  'day-purple':'Hoy es un día morado','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? El fondo se pone morado 💜',
   'tut1-tick':'Marca esta tarea como hecha.',
   'tut1-half':'Mitad hecha: amarillo 🟡 y se prende el fuego azul.\nCada día sin rojo suma a tu racha.',
   'tut1-tick2':'Ahora marca tu 🏁.',
@@ -7557,7 +7569,7 @@ function renderPlanner(){
 
   const top=dv('g2 mb12');
   const sum=dv('card');sum.dataset.tut='day-card';
-  if(dayStatus==='purple'){sum.classList.add('day-purple');sum.appendChild(dv('sm w7 ctr mb6 day-purple-msg',t('day-purple')));}
+  if(dayStatus==='purple')sum.appendChild(dv('sm w7 ctr mb6 day-purple-msg',t('day-purple')));
   const sr=dv('rowb');
   // On a narrow phone the title, 📊, badge and count do not fit in one line: the
   // right-hand group drops to its own line, whole, instead of squeezing the count.
@@ -12293,16 +12305,16 @@ function isPurpleDay(){
   return !!STATE.authed&&CALC.status(pct,d.flagCompleted||false,d.vac)==='purple';
 }
 /* A purple day tints the background and the scale, never what is pressed. It goes on last: drawing the
-   Plan tab is what brings today's count up to date. The lavender falls once a day, and only for a task
-   just ticked, not for a day that was already purple when the app opened. */
-let _tickAt=0,_rainDay='';
+   Plan tab is what brings today's count up to date. The lavender falls every time a tick turns the day
+   purple, not for a day that was already purple when the app opened. */
+let _tickAt=0;
 function dayMood(){
-  const on=isPurpleDay();
+  const on=isPurpleDay(),was=document.body.classList.contains('purple-day');
+  if(on&&!document.querySelector('.metal')){const m=document.createElement('div');m.className='metal';m.setAttribute('aria-hidden','true');document.body.prepend(m);}
   document.body.classList.toggle('purple-day',on);
-  if(!on||Date.now()-_tickAt>3000)return;
+  if(!on||was||Date.now()-_tickAt>3000||balStill())return;
   _tickAt=0;
-  if(_rainDay===todayKey()||balStill())return;
-  _rainDay=todayKey();
+  document.querySelectorAll('.lav-rain').forEach(x=>x.remove());
   const box=document.createElement('div');box.className='lav-rain';box.setAttribute('aria-hidden','true');
   box.innerHTML=Array.from({length:18},(_,i)=>`<img src="${LOGO}" alt="" style="left:${Math.round(i*5.5+Math.random()*4)}%;height:${Math.round(24+Math.random()*22)}px;animation-delay:${(Math.random()*1.1).toFixed(2)}s">`).join('');
   document.body.appendChild(box);setTimeout(()=>box.remove(),4500);
@@ -17159,7 +17171,7 @@ function renderRules(onClose){
   const top=es?[
     ['👋 Stay Purple en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
     ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
-    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','¿Día morado? La tarjeta de tu día, el fondo y la balanza se ponen morados. 💜']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','¿Día morado? El fondo y la balanza se ponen morados. 💜']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
     ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
@@ -17167,7 +17179,7 @@ function renderRules(onClose){
   ]:[
     ['👋 Stay Purple in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
-    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Purple day? Your day\'s card, the background and the scale turn purple. 💜']],
+    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Purple day? The background and the scale turn purple. 💜']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
     ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
