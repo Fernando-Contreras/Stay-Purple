@@ -188,3 +188,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Minuto morado en modo claro (Juan, 2026-12-24): es el MISMO que en oscuro (fondo y tarjetas morado oscuro, letras claras). El lila pálido casi no se notaba.
 - Manita bajo el nombre (`title-hint`): a los nuevos (menos de 7 días en el historial) les dice que ahí están idioma, modo claro y reglas, hagan o salten el tutorial. Se va al tocar el nombre una vez.
 - En inglés, «racha» es **streak**, nunca «run».
+- Inglés, correcciones de una tester nativa (2026-12-24): en botones «View», no «See»; «at a glance», no «in 1 minute».
