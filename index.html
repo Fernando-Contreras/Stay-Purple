@@ -9,7 +9,7 @@
      is the favicon's job, not the title's — both at once read as a stutter. -->
 <title>Stay Purple</title>
 <!-- Browser-tab icon: inline SVG emoji, so it stays single-file and works offline -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%238042ec'/%3E%3Cstop offset='1' stop-color='%233a1480'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='100'%3E%3Cstop stop-color='%23ffe28c'/%3E%3Cstop offset='1' stop-color='%23d69e18'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23p)'/%3E%3Cg fill='url(%23g)' transform='translate(14 14) scale(.72)'%3E%3Cpath d='M50 6L96 32H4z'/%3E%3Crect x='8' y='36' width='84' height='8' rx='1.6'/%3E%3Crect x='12.5' y='48' width='11' height='28' rx='1.6'/%3E%3Crect x='33.8' y='48' width='11' height='28' rx='1.6'/%3E%3Crect x='55.2' y='48' width='11' height='28' rx='1.6'/%3E%3Crect x='76.5' y='48' width='11' height='28' rx='1.6'/%3E%3Crect x='8' y='80' width='84' height='6' rx='1.6'/%3E%3Crect x='2' y='88' width='96' height='7' rx='1.6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='100'%3E%3Cstop stop-color='%23c4b0ff'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M50 3L99 32H1z'/%3E%3Crect x='6' y='36' width='88' height='9' rx='1.5'/%3E%3Crect x='11' y='49' width='12' height='28' rx='1.5'/%3E%3Crect x='33' y='49' width='12' height='28' rx='1.5'/%3E%3Crect x='55' y='49' width='12' height='28' rx='1.5'/%3E%3Crect x='77' y='49' width='12' height='28' rx='1.5'/%3E%3Crect x='6' y='81' width='88' height='6' rx='1.5'/%3E%3Crect x='0' y='90' width='100' height='8' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- Installable: added to a phone's home screen it opens on its own, full
@@ -182,6 +182,48 @@ body.light .glow{background:linear-gradient(165deg,#f1ebff,#ece5ff 55%,#e6dcff)}
   padding:11px 14px;border-radius:16px;background:var(--sur2);border:1px solid var(--b3);box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(-14px);transition:opacity .25s,transform .25s}
 .stoa-float.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.stoa-svg.again g,#day-stoa.hit,.stoa-float.hit .stoa-svg{animation:none}}
+/* The way into the wrapped: brushed purple metal with a light that crosses it, gold edges and a fan of stories. */
+.wrc{--sa:#fff0b8;--sb:#f7d46a;--sc:#eab82f;--sd:#c8940f;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:20px;width:100%;
+  text-align:left;margin:14px 0;padding:18px 22px;border:1px solid rgba(245,200,66,.5);border-radius:16px;color:#f4efff;
+  background:linear-gradient(104deg,#1a0d3c 0%,#3d1d86 16%,#7a4be0 29%,#4d25a3 40%,#2a1262 56%,#5a2cc0 72%,#9d78f5 83%,#5b2bbd 92%,#2c1468 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.35),0 14px 34px -18px rgba(124,58,237,.75)}
+.wrc:hover{transform:translateY(-2px);border-color:rgba(245,200,66,.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 40px -16px rgba(124,58,237,.95)}
+.wrc::before,.wrc::after{content:'';position:absolute;z-index:-1;pointer-events:none}
+.wrc::before{left:0;right:0;bottom:5px;height:16px;opacity:.28;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16' viewBox='0 0 28 16'%3E%3Cpath d='M0 14H24V2H8V10H16V6' fill='none' stroke='%23f5c842' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x center/28px 16px;-webkit-mask-image:linear-gradient(90deg,transparent 35%,#000);mask-image:linear-gradient(90deg,transparent 35%,#000)}
+.wrc::after{top:-40%;bottom:-40%;left:0;width:26%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);transform:translateX(-160%) skewX(-20deg);animation:wrcshine 6.5s ease-in-out infinite}
+@keyframes wrcshine{0%,55%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(520%) skewX(-20deg)}}
+.wrc-fan{position:relative;flex:none;width:76px;height:66px}
+.wrc-fan i{position:absolute;left:19px;top:1px;width:38px;height:64px;border-radius:7px;border:1px solid rgba(255,255,255,.35);box-shadow:0 5px 14px rgba(0,0,0,.4);transition:transform .25s}
+.wrc-fan i:nth-child(1){background:linear-gradient(160deg,#fb7a3c,#b3340c);transform:rotate(-17deg) translateX(-14px)}
+.wrc-fan i:nth-child(2){background:linear-gradient(160deg,#2fc48d,#0a5c40);transform:rotate(17deg) translateX(14px)}
+.wrc-fan i:nth-child(3){background:linear-gradient(160deg,#35186f,#150a33);border-color:rgba(245,200,66,.7);display:grid;place-items:center;padding:5px}
+.wrc-fan svg{height:auto}
+.wrc:hover .wrc-fan i:nth-child(1){transform:rotate(-24deg) translateX(-18px)}
+.wrc:hover .wrc-fan i:nth-child(2){transform:rotate(24deg) translateX(18px)}
+.wrc-t{flex:1;min-width:0;text-shadow:0 1px 8px rgba(20,8,50,.7)}
+.wrc-t b,.wrc-t small{display:block}
+.wrc-t b{font-size:21px;font-weight:800;line-height:1.2}
+.wrc-t em{font-style:normal;color:#ffd75e}
+.wrc-t small{font-size:14px;font-weight:500;margin-top:3px;opacity:.92}
+.wrc-go{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#ffe28c,#d69e18);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 14px rgba(0,0,0,.35)}
+.wrc-go svg{width:24px;height:24px;fill:#35186f}
+@media(max-width:480px){.wrc{gap:13px;padding:15px 14px}.wrc-t b{font-size:17px}.wrc-t small{font-size:12.5px}.wrc-go{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.wrc::after{animation:none}}
+@media(min-width:701px){#root .tabbar{margin-bottom:12px}}
+/* ── DEPTH ── a hair of light on the upper edge, a soft shadow under; the browser's own boxes follow the theme. */
+:root{color-scheme:dark}
+html:has(body.light),body.light{color-scheme:light}
+.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 16px 32px -24px rgba(0,0,0,.9)}
+.card2{box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+body.light .card{box-shadow:0 1px 2px rgba(40,25,80,.05),0 14px 28px -20px rgba(40,25,80,.28)}
+body.light .card2{box-shadow:none}
+.btn-ac{background:linear-gradient(180deg,#e2b02c,#c68f0c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px -3px rgba(212,160,23,.6);text-shadow:0 1px 1px rgba(90,60,0,.35)}
+.btn-ac:hover{background:linear-gradient(180deg,#ecbc3a,#cf980f)}
+.prog{height:8px;border-radius:5px;background:var(--sur3)}
+.prog-f{border-radius:5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* A heading sharing its line sits level with what is beside it; same height as before. */
+:is(.row,.rowb)>.ctit{margin:7px 0}
+input+.btn-ac{white-space:nowrap;flex-shrink:0}
 .day-purple-msg{color:#c4b5fd}
 body.light .day-purple-msg{color:#6d28d9}
 .ms-shelf{flex-wrap:wrap;justify-content:center}
@@ -6828,7 +6870,7 @@ function addWeeklyGoalFor(r){
   const kind=['week','quarter','year'].find(k=>goalsInProgress(k)<GOAL_MAX[k]);
   if(!kind){alert(t('wkgoal-all-full'));return;}
   const key={week:'wkgoal-ask',quarter:'wkgoal-ask-quarter',year:'wkgoal-ask-year'}[kind];
-  const title=(prompt(t(key).replace('{t}',(r.title||'').slice(0,40)))||'').trim();
+  const title=(prompt(t(key).replace('{t}',clip((r.title||''),40)))||'').trim();
   if(!title)return;
   if(!addGoal(kind,title)){alert(t('wkgoal-all-full'));return;}
   setGoalLink(r.id,goals()[0].id,true);
@@ -7167,7 +7209,7 @@ function gaTitleFor(a){
   return gaTitleRaw(a).replace(/(^|\s)(1) días\b/,'$1$2 día').replace(/(^|\s)(1) days\b/,'$1$2 day');
 }
 function gaTitleRaw(a){
-  const tt=()=>gaTasks(a).map(id=>{const x=reminders().find(y=>y.id===id);return String(x?x.title:'…').slice(0,30);}).join(' + ').slice(0,70)||'…';
+  const tt=()=>clip(gaTasks(a).map(id=>{const x=reminders().find(y=>y.id===id);return clip(x?x.title:'…',30);}).join(' + '),70)||'…';
   if(a.t==='hours')return t('ga-title-hours').replace('{n}',a.n).replace('{t}',tt());
   if(a.t==='times')return t('ga-title-times').replace('{n}',a.n).replace('{t}',tt());
   if(a.t==='work')return t('ga-title-work').replace('{n}',a.n);
@@ -7209,7 +7251,7 @@ function showGoalClosed(g){
     '<div class="ms-w">'+t('gc-ttl')+'</div>'+
     (bank?'<div class="ms-sub">'+t('gc-sub').replace('{b}',bank.toLocaleString())+'</div>':'')+
     '<div class="ms-sub" style="color:rgba(255,255,255,.85);font-size:14px;margin:6px auto 0;max-width:300px"></div>';
-  const ttl=String(g.title||'');card.lastChild.textContent=ttl.length>70?ttl.slice(0,69)+'…':ttl;
+  const ttl=String(g.title||'');card.lastChild.textContent=ttl.length>70?clip(ttl,69)+'…':ttl;
   const close=()=>{if(!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>ov.remove(),620);};
   const row=dv('s6');row.style.cssText='margin-top:18px;display:flex;flex-direction:column;gap:8px;align-items:center';
   const plan=gaRetryPlan(g);
@@ -7295,7 +7337,7 @@ function gaEditForm(g,redraw){
   box.appendChild(dv('xs dimmer',t('ga-edit-note')));
   let picked=isTask?gaTasks(a).map(id=>reminders().find(x=>x.id===id)).filter(Boolean):[];
   const was=gaTasks(a).join(',');
-  const names=()=>picked.map(x=>String(x.title).slice(0,30)).join(' + ').slice(0,70);
+  const names=()=>clip(picked.map(x=>clip(x.title,30)).join(' + '),70);
   const tq=ip('text','','',t('ga-task-search'));tq.style.width='100%';tq.style.marginTop='6px';
   const tres=dv('row gap6 mt4');tres.style.flexWrap='wrap';tres.style.display='none';
   const tsel=dv('xs ac mt4');tsel.style.cursor='pointer';
@@ -7307,7 +7349,7 @@ function gaEditForm(g,redraw){
     if(!hits.length){tres.appendChild(sp('xs dimmer',t('ga-task-none')));return;}
     hits.slice(0,8).forEach(x=>{
       const on=picked.some(p=>p.id===x.id);
-      const b=bt('btn-ghost btn-xs',(on?'✔ ':'')+(x.flagged?'🏁 ':x.done?'✓ ':'')+String(x.title).slice(0,34),()=>{
+      const b=bt('btn-ghost btn-xs',(on?'✔ ':'')+(x.flagged?'🏁 ':x.done?'✓ ':'')+clip(String(x.title),34),()=>{
         picked=on?picked.filter(p=>p.id!==x.id):picked.concat([x]);showSel();tres.style.display='none';
       });
       if(on)b.style.borderColor='var(--ac)';
@@ -7360,7 +7402,7 @@ function gaForm(kind,redraw){
      ones are offered too, after the open ones: time logged afterwards still counts. */
   const allTasks=reminders().slice();
   let picked=[];
-  const pickedNames=()=>picked.map(x=>String(x.title).slice(0,30)).join(' + ').slice(0,70);
+  const pickedNames=()=>clip(picked.map(x=>clip(x.title,30)).join(' + '),70);
   const taskBox=dv('mt6');
   const tq=ip('text','','',t('ga-task-search'));tq.style.width='100%';
   const tres=dv('row gap6 mt4');tres.style.flexWrap='wrap';
@@ -7373,7 +7415,7 @@ function gaForm(kind,redraw){
     if(!hits.length){tres.appendChild(sp('xs dimmer',t('ga-task-none')));return;}
     hits.slice(0,8).forEach(x=>{
       const on=picked.some(p=>p.id===x.id);
-      const b=bt('btn-ghost btn-xs',(on?'✔ ':'')+(x.flagged?'🏁 ':x.done?'✓ ':'')+String(x.title).slice(0,34),()=>{
+      const b=bt('btn-ghost btn-xs',(on?'✔ ':'')+(x.flagged?'🏁 ':x.done?'✓ ':'')+clip(String(x.title),34),()=>{
         picked=on?picked.filter(p=>p.id!==x.id):picked.concat([x]);
         tsel.textContent=picked.length?'✔ '+pickedNames()+'  ·  '+t('ga-task-change'):'';tsel.style.cursor='pointer';
         tres.style.display='none';upd();
@@ -8975,11 +9017,10 @@ function renderWrappedCard(){
     });
     s.id='wr-open';row.appendChild(s);return row;
   }
-  const b=el('button','card');b.id='wr-card';
-  b.style.cssText='display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;margin:12px 0;border:0;color:#efe9ff;background:linear-gradient(110deg,#24124f,#6d28d9)';
-  b.appendChild(sp('xxl','🎁'));
-  const m=dv('f1');m.appendChild(dv('md w7',t('wr-card').replace('{p}',p.label)));m.appendChild(dv('xs',t('wr-card-sub')));
-  b.appendChild(m);b.appendChild(sp('lg w7','›'));
+  const b=el('button','wrc');b.id='wr-card';
+  b.innerHTML=`<span class="wrc-fan" aria-hidden="true"><i></i><i></i><i>${stoaSvg(0,STOA_PARTS.length)}</i></span>`+
+    `<span class="wrc-t"><b>${escapeHtml(t('wr-card')).replace('{p}',`<em>${escapeHtml(p.label)}</em>`)}</b><small>${escapeHtml(t('wr-card-sub'))}</small></span>`+
+    '<span class="wrc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span>';
   b.onclick=()=>{STATE.showWrapped=true;STATE.wrKind='year';STATE.wrIdx=0;render();};
   return b;
 }
@@ -9422,7 +9463,7 @@ function buildGoals(redraw){
       served.slice(0,8).forEach(x=>{
         const done=x.completedOn===tk||x.done;
         const fixed=!!(g.auto&&gaTasks(g.auto).includes(x.id));   // the one it measures: it follows it by itself
-        const c=bt('tagchip',(done?'✓ ':'🏁 ')+x.title.slice(0,26)+(fixed?'':' ✕'),()=>{
+        const c=bt('tagchip',(done?'✓ ':'🏁 ')+clip(x.title,26)+(fixed?'':' ✕'),()=>{
           if(fixed)return;
           // A full render, not the panel's own: the task this unlinks also
           // carries the weekly-goal marker wherever ITS row is drawn, and the
@@ -9463,7 +9504,7 @@ function buildGoals(redraw){
               .sort((a,b)=>(!!b.flagged-!!a.flagged)||(a.due||'').localeCompare(b.due||''));   // flags first, finished today or not
         if(!hits.length){pres.appendChild(sp('xs dimmer',t('rem-parent-none')));return;}
         hits.slice(0,8).forEach(x=>{
-          const pb=bt('btn-ghost btn-xs',((x.done||x.completedOn===tk)?'✓ ':'')+x.title.slice(0,34),()=>{
+          const pb=bt('btn-ghost btn-xs',((x.done||x.completedOn===tk)?'✓ ':'')+clip(x.title,34),()=>{
             // Same reason as the unlink chip above: the newly-linked task's
             // own row needs to pick this up too, not only the panel here.
             setGoalLink(x.id,g.id,true);render();
@@ -9974,7 +10015,7 @@ function swLoggedToast(msg,r,eid){
         if(hourly)cur.completedOn=null;   // the ticks left today are a tally, not a day done
         savePlanner();
         render();
-        flashToast(t('tl-undone').replace('{t}',String(cur.title||'').slice(0,40)));
+        flashToast(t('tl-undone').replace('{t}',clip(String(cur.title||''),40)));
       }
     },see);
   }else if(open){
@@ -9983,7 +10024,7 @@ function swLoggedToast(msg,r,eid){
       if(cur&&!cur.done&&cur.completedOn!==todayKey()){
         toggleReminder(cur.id,true);
         render();
-        flashToast(t('tl-completed').replace('{t}',String(cur.title||'').slice(0,40)));
+        flashToast(t('tl-completed').replace('{t}',clip(String(cur.title||''),40)));
       }
     },see);
   }else{
@@ -10897,7 +10938,7 @@ function attachCalDrag(el,r,kind,day,getScroll,getGrid,tray){
         calRemember([r]);
         updateReminder(r.id,{time:''});
         render();
-        flashToast(t('cal-unset').replace('{t}',String(r.title||'').slice(0,40)),t('cal-undo'),calUndoLast);
+        flashToast(t('cal-unset').replace('{t}',clip(String(r.title||''),40)),t('cal-undo'),calUndoLast);
       }else if(_calRedraw)render();
     };
     const cancel=ev=>{
@@ -11075,7 +11116,7 @@ function renderReminderEditor(r){
   if(cur){
     const line=dv('row gap6');
     line.appendChild(sp('xs dimmer',t('rem-parent-is')));
-    const chip=sp('tagchip',cur.title.slice(0,34));
+    const chip=sp('tagchip',clip(cur.title,34));
     line.appendChild(chip);
     line.appendChild(bt('btn-ghost btn-xs','⤴ '+t('rem-outdent'),()=>{
       outdentReminder(r.id);STATE.editingRem=null;render();
@@ -11094,7 +11135,7 @@ function renderReminderEditor(r){
         taskMatches(x,q));
       if(!hits.length){res.appendChild(sp('xs dimmer',t('rem-parent-none')));return;}
       hits.slice(0,10).forEach(x=>{
-        res.appendChild(bt('btn-ghost btn-xs','↳ '+x.title.slice(0,34),()=>{
+        res.appendChild(bt('btn-ghost btn-xs','↳ '+clip(x.title,34),()=>{
           const out=updateReminder(r.id,{parent:x.id});
           if(!out.ok){alert(out.warn==='sub-has-kids'?t('rem-has-kids'):t('rem-bad-parent'));return;}
           STATE.editingRem=null;render();
@@ -11134,7 +11175,7 @@ function renderReminderEditor(r){
     gchips.innerHTML='';
     openG.forEach(({g,k})=>{
       const on=picked.has(g.id);
-      const c=bt('tagchip',`${GOAL_ICON[k]} ${g.title.slice(0,30)}`,e=>{
+      const c=bt('tagchip',`${GOAL_ICON[k]} ${clip(g.title,30)}`,e=>{
         e.preventDefault();
         if(on)picked.delete(g.id);else picked.add(g.id);
         drawChips();
@@ -11278,7 +11319,7 @@ function remChip(r,tk,redraw,peeking){
     const wkNote=weeklyGoalNote(r);
     if(wkNote!==null){
       if(meta.length)m.appendChild(document.createTextNode(' · '));
-      const wk=sp('',(wkNote.icon||(wkNote.stale?'⚠️':'🏁'))+' '+wkNote.text.slice(0,28));
+      const wk=sp('',(wkNote.icon||(wkNote.stale?'⚠️':'🏁'))+' '+clip(wkNote.text,28));
       if(wkNote.done)wk.style.textDecoration='line-through';
       if(wkNote.stale)staleGoalClick(wk,r);
       m.appendChild(wk);
@@ -11516,7 +11557,7 @@ function renderBulkBar(visibleIds,redraw){
        window; doing it here as well would be one more thing to get wrong. */
     const openGoals=GOAL_KINDS.flatMap(k=>goalsOf(k).filter(g=>!g.doneOn&&goalTakesTasks(g)).map(g=>({g,k})));
     if(openGoals.length){
-      const gi=sk('',[['',t('sel-goal-add')],...openGoals.map(({g,k})=>[g.id,`${GOAL_ICON[k]} ${g.title.slice(0,22)}`])],'');
+      const gi=sk('',[['',t('sel-goal-add')],...openGoals.map(({g,k})=>[g.id,`${GOAL_ICON[k]} ${clip(g.title,22)}`])],'');
       gi.style.cssText='flex:0 0 160px';
       gi.onchange=()=>{
         if(!gi.value)return;
@@ -11570,7 +11611,7 @@ function renderBulkBar(visibleIds,redraw){
       const hits=reminders().filter(x=>!x.parent&&!sel.has(x.id)&&(q?taskMatches(x,q):!x.done&&(x.due||'')<=tk))
         .sort((x,y)=>(!!x.done-!!y.done)||(!!y.flagged-!!x.flagged)||String(x.title).localeCompare(String(y.title)));
       if(!hits.length){nres.appendChild(sp('xs dimmer',t('rem-parent-none')));return;}
-      hits.slice(0,10).forEach(x=>nres.appendChild(bt('btn-ghost btn-xs','↳ '+(x.flagged?'🏁 ':x.done?'✓ ':'')+String(x.title).slice(0,34),()=>nestIn(x))));
+      hits.slice(0,10).forEach(x=>nres.appendChild(bt('btn-ghost btn-xs','↳ '+(x.flagged?'🏁 ':x.done?'✓ ':'')+clip(String(x.title),34),()=>nestIn(x))));
       if(hits.length>10)nres.appendChild(sp('xs dimmer','+'+(hits.length-10)));
     };
     nq.oninput=runNest;nq.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
@@ -11825,7 +11866,7 @@ function renderReminderRow(r,tk,opts){
      it away under Terminadas while the task kept announcing it. The link itself
      stays, quietly, so the goal still counts the task among its steps. */
   goalsServedBy(r).filter(g=>g.kind!=='week'&&(!g.doneOn||g.doneOn===tk)).forEach(g=>{
-    const chip=bt('tagchip',`${GOAL_ICON[g.kind]} ${g.title.slice(0,28)}`,
+    const chip=bt('tagchip',`${GOAL_ICON[g.kind]} ${clip(g.title,28)}`,
       e=>{e.stopPropagation();STATE.showGoals=true;render();});
     chip.style.cssText+=';cursor:pointer;border-color:var(--acb);color:var(--ac)';
     chip.title=g.title;
@@ -11871,7 +11912,7 @@ function renderReminderRow(r,tk,opts){
      where it came from — and the arrow that lifts it out named no one. */
   if(r.parent){
     const par=reminders().find(x=>x.id===r.parent);
-    if(par)meta.push(`<span class="cp" data-par="1" style="cursor:pointer">↳ ${escapeHtml(par.title.slice(0,40))}</span>`);
+    if(par)meta.push(`<span class="cp" data-par="1" style="cursor:pointer">↳ ${escapeHtml(clip(par.title,40))}</span>`);
   }
   const metaLine=dv('xs dimmer mt2',meta.join(' · '));
   // Pressing the parent's name goes to the parent's own window, the same one its title opens.
@@ -12370,6 +12411,44 @@ function isPurpleDay(){
   const d=STATE.today||{},pct=d.target>0?Math.round((d.completed||0)/d.target*100):0;
   return !!STATE.authed&&CALC.status(pct,d.flagCompleted||false,d.vac)==='purple';
 }
+/* A name cut to size, never through the middle of an emoji: half of one shows as a black diamond. */
+const _seg=typeof Intl!=='undefined'&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+function clip(v,n){
+  const x=String(v);if(x.length<=n)return x.replace(/[\uD800-\uDBFF]$/,'');
+  let o='';for(const g of _seg?Array.from(_seg.segment(x),q=>q.segment):Array.from(x)){if(o.length+g.length>n)break;o+=g;}
+  return o;
+}
+/* ── OUT OF SIGHT, EVERYTHING WAITS ──
+   A covered window gets no frames but its clock goes on: coming back you saw the last frame for an instant
+   and then the end of it. So what was moving is stopped on leaving and goes on from that same frame.
+   awake() is a timer that also waits; with `wall` it keeps real time, but never ends before you have been
+   back a moment, so the end is something you see. */
+const _awake=new Set();let _held=null;
+function awake(fn,ms,wall){
+  const k={left:ms,at:Date.now(),end:Date.now()+ms,wall:!!wall,id:0};
+  k.go=()=>{k.at=Date.now();k.id=setTimeout(()=>{_awake.delete(k);fn();},k.left);};
+  _awake.add(k);if(!_held)k.go();return k;
+}
+function unawake(k){if(k){clearTimeout(k.id);_awake.delete(k);}}
+function holdStill(){
+  if(_held)return;
+  const all=document.getAnimations?document.getAnimations():[];
+  _held=all.filter(a=>a.playState==='running'&&a.effect).map(a=>{
+    // An endless one is only wound back: once a script pauses it, its own pause on hover would stop working.
+    const at=a.currentTime,loop=a.effect.getTiming().iterations===Infinity;
+    if(!loop){a.pause();a.currentTime=at;}
+    return{a,at,loop};
+  });
+  _awake.forEach(k=>{clearTimeout(k.id);k.left=Math.max(0,k.left-(Date.now()-k.at));});
+}
+function goOn(){
+  if(!_held)return;
+  _held.forEach(({a,at,loop})=>{if(loop){if(a.playState==='running')a.currentTime=at;}else if(a.playState==='paused')a.play();});
+  _held=null;
+  _awake.forEach(k=>{if(k.wall)k.left=Math.max(1500,k.end-Date.now());k.go();});
+  dayMood();   // what came in meanwhile (tasks ticked on another device) happens now, in front of you
+}
+document.addEventListener('visibilitychange',()=>document.hidden?holdStill():goOn());
 let _tickAt=0,_moodFrom=0,_moodT=0,_purpleT=0,_wasPurple=false;
 /* ── THE DAY'S STOA ──
    In the order it goes up: a whole layer at a time and from the middle out, so that half-built it looks
@@ -12385,7 +12464,7 @@ const STOA_GEO=(()=>{
   return p;
 })();
 const STOA_PARTS=STOA_GEO.map(([c,q])=>`<polygon class="${c}" points="${q.join(' ')}"/>`);
-const stoaSvg=(from,to,again)=>`<svg class="stoa-svg${again?' again':''}" viewBox="0 0 100 90">${STOA_PARTS.slice(from,to).map((x,i)=>`<g${again?` style="animation-delay:${i*38}ms"`:''}>${x}</g>`).join('')}</svg>`;
+const stoaSvg=(from,to,again)=>`<svg class="stoa-svg${again?' again':''}" viewBox="0 0 100 90">${STOA_PARTS.slice(from,to).map((x,i)=>`<g${again?` style="animation-delay:${Math.round(i*38-again+1)}ms"`:''}>${x}</g>`).join('')}</svg>`;
 let _stoa={day:'',shown:0,aim:0},_ptr={x:0,y:0,at:0},_stoaFloatT=0;
 document.addEventListener('pointerdown',e=>{_ptr={x:e.clientX,y:e.clientY,at:Date.now()};},{capture:true,passive:true});
 function stoaLit(){
@@ -12394,11 +12473,18 @@ function stoaLit(){
   // The last piece waits for the purple: whole means purple, and nothing else does.
   return goal>0&&done>0?Math.max(1,Math.min(STOA_PARTS.length-1,Math.floor(done/goal*STOA_PARTS.length))):0;
 }
+/* Shown again it goes up once and is left to finish: pressing meanwhile only adds rain. A redraw in the
+   middle picks it up where it was. */
+let _build=null;
+const STOA_BUILD_MS=STOA_PARTS.length*38+500;
 function stoaPaint(again){
   const el=document.getElementById('day-stoa');if(!el)return;
+  if(again){if(_build||balStill())return;_build=awake(()=>{_build=null;stoaPaint();},STOA_BUILD_MS);}
+  if(_build&&_stoa.shown<STOA_PARTS.length){unawake(_build);_build=null;}
+  const gone=_build?STOA_BUILD_MS-_build.left+(_held?0:Date.now()-_build.at)+1:0;
   el.classList.toggle('open',_stoa.aim>0);
   el.title=isPurpleDay()?t('day-purple-again'):'';
-  el.innerHTML=stoaSvg(0,_stoa.shown,again&&!balStill());
+  el.innerHTML=stoaSvg(0,_stoa.shown,gone);
 }
 /* The new piece leaves from where the finger was and lands in its place. With the name scrolled away or
    behind a window it lands in a small copy at the top instead: tasks are ticked far down the page. */
@@ -12408,7 +12494,7 @@ function stoaFly(from,to){
   if(box.top<0||box.bottom>innerHeight||document.querySelector('.ovl')){
     fl=document.querySelector('.stoa-float');
     if(!fl){fl=document.createElement('div');fl.className='stoa-float';fl.setAttribute('aria-hidden','true');document.body.appendChild(fl);fl.innerHTML=stoaSvg(0,from);void fl.offsetHeight;}
-    fl.classList.add('on');clearTimeout(_stoaFloatT);
+    fl.classList.add('on');unawake(_stoaFloatT);
     const W=88,x=innerWidth/2-44,y=parseFloat(getComputedStyle(fl).top)||12;box={left:x+15,top:y+12,width:W-30,height:56};
   }
   const recent=Date.now()-_ptr.at<4000,x0=recent?_ptr.x:innerWidth/2,y0=recent?_ptr.y:innerHeight*.75;
@@ -12420,15 +12506,14 @@ function stoaFly(from,to){
     {transform:`translate(${dx}px,${dy}px) scale(.6) rotate(-25deg)`,opacity:0},
     {transform:`translate(${dx}px,${dy-34}px) scale(2.8) rotate(-12deg)`,opacity:1,offset:.25,easing:'cubic-bezier(.5,0,.3,1)'},
     {transform:'none',opacity:1}],{duration:STOA_FLY_MS,fill:'both'});
-  // A timer, not the animation's own end: a tab nobody is looking at gets no frames.
-  setTimeout(()=>{
+  awake(()=>{
     e.remove();
     if(_stoa.day===todayKey())_stoa.shown=Math.max(_stoa.shown,Math.min(to,_stoa.aim));
     stoaPaint();
     const hit=fl||document.getElementById('day-stoa');
     if(fl)fl.innerHTML=stoaSvg(0,_stoa.shown);
     if(hit){hit.classList.remove('hit');void hit.offsetHeight;hit.classList.add('hit');}
-    if(fl){clearTimeout(_stoaFloatT);_stoaFloatT=setTimeout(()=>{fl.classList.remove('on');setTimeout(()=>{if(!fl.classList.contains('on'))fl.remove();},400);},1300);}
+    if(fl){unawake(_stoaFloatT);_stoaFloatT=awake(()=>{fl.classList.remove('on');setTimeout(()=>{if(!fl.classList.contains('on'))fl.remove();},400);},1300);}
   },STOA_FLY_MS);
 }
 const STOA_FLY_MS=950,PURPLE_MS=60000;
@@ -12438,7 +12523,7 @@ function lavRain(){
   if(document.querySelectorAll('.lav-rain').length>=8)return;
   const n=110,box=document.createElement('div');box.className='lav-rain';box.setAttribute('aria-hidden','true');
   box.innerHTML=Array.from({length:n},(_,i)=>`<img src="${LAVENDER}" alt="" style="left:${Math.round(i*98/n+Math.random()*3)}%;height:${Math.round(20+Math.random()*40)}px;animation-delay:${(Math.random()*2.4).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2).toFixed(2)}s">`).join('');
-  document.body.appendChild(box);setTimeout(()=>box.remove(),7200);
+  document.body.appendChild(box);awake(()=>box.remove(),7200);
 }
 function barStuck(){
   const b=document.querySelector('.tabbar');
@@ -12448,7 +12533,7 @@ window.addEventListener('scroll',barStuck,{passive:true});
 function purpleTint(on,soft){
   const cl=document.body.classList;if(cl.contains('purple-day')===on)return;
   if(!document.querySelector('.glow')){const m=document.createElement('div');m.className='glow';m.setAttribute('aria-hidden','true');document.body.prepend(m);void m.offsetHeight;}
-  if(soft){cl.add('mood-shift');clearTimeout(_moodT);_moodT=setTimeout(()=>cl.remove('mood-shift'),2200);}
+  if(soft){cl.add('mood-shift');unawake(_moodT);_moodT=awake(()=>cl.remove('mood-shift'),2200);}
   cl.toggle('purple-day',on);
 }
 /* The prize: a minute of purple and a shower of lavender, and then everything fades back. Not the whole
@@ -12456,7 +12541,7 @@ function purpleTint(on,soft){
 function purpleMoment(){
   if(!isPurpleDay())return;
   purpleTint(true,true);lavRain();
-  clearTimeout(_purpleT);_purpleT=setTimeout(()=>purpleTint(false,true),PURPLE_MS);
+  unawake(_purpleT);_purpleT=awake(()=>purpleTint(false,true),PURPLE_MS,true);
 }
 function purpleAgain(){purpleMoment();stoaPaint(true);}
 /* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
@@ -12464,7 +12549,8 @@ function purpleAgain(){purpleMoment();stoaPaint(true);}
    seconds with the data from the cloud. */
 function dayMood(){
   barStuck();
-  if(!STATE.authed){_moodFrom=0;_wasPurple=false;_stoa={day:'',shown:0,aim:0};clearTimeout(_purpleT);purpleTint(false);return;}
+  if(!STATE.authed){_moodFrom=0;_wasPurple=false;_stoa={day:'',shown:0,aim:0};unawake(_purpleT);purpleTint(false);return;}
+  if(document.hidden){stoaPaint();return;}
   if(!_moodFrom)_moodFrom=Date.now();
   const live=Date.now()-_tickAt<3000||Date.now()-_moodFrom>8000,on=isPurpleDay(),was=_wasPurple,lit=stoaLit();
   let flying=false;
@@ -12472,8 +12558,8 @@ function dayMood(){
   else if(lit>_stoa.aim){const from=_stoa.aim;_stoa.aim=lit;flying=true;stoaPaint();stoaFly(from,lit);}
   if(!flying)stoaPaint();
   _wasPurple=on;
-  if(on&&!was&&live)setTimeout(purpleMoment,flying?STOA_FLY_MS:0);
-  if(!on&&was){clearTimeout(_purpleT);purpleTint(false,live);}
+  if(on&&!was&&live)awake(purpleMoment,flying?STOA_FLY_MS:0);
+  if(!on&&was){unawake(_purpleT);purpleTint(false,live);}
 }
 function render(){drawPage();dayMood();}
 function drawPage(){
@@ -12994,7 +13080,7 @@ function showGoalDone(g,tries){
     `<div class="ms-w">${t('goal-done-ttl')}</div>`+
     `<div class="ms-sub">${t('goal-k-'+g.kind)}</div>`+
     `<div class="ms-sub" style="color:rgba(255,255,255,.85);font-size:14px;margin:6px auto 0;max-width:300px"></div>`;
-  card.lastChild.textContent=title.length>70?title.slice(0,69)+'…':title;
+  card.lastChild.textContent=title.length>70?clip(title,69)+'…':title;
   const icons=['🏁','✨','🎉'];
   for(let i=0;i<fx.sparks;i++){
     const s=dv('ms-spark',icons[i%icons.length]);
@@ -13597,7 +13683,7 @@ function renderApp(){
      because the day it matters is the day the history gets cleared. */
   if(guestChosen()&&!hasSession()){
     const gbn=dv('card2 sm');
-    gbn.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--cy);padding:8px 12px;margin:6px 0 4px';
+    gbn.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--cy);padding:8px 12px;margin:6px 0 14px';
     gbn.appendChild(sp('f1 dim','⚠️ '+t('guest-bar')));
     gbn.appendChild(bt('btn-ac btn-sm',t('guest-bar-btn'),()=>{STATE.loginMode='signup';STATE.authed=false;render();}));
     wrap.appendChild(gbn);
@@ -13609,7 +13695,7 @@ function renderApp(){
      read as "fine" for hours. */
   if(cloudOn&&STATE._unsent){
     const ub=dv('card2 sm');
-    ub.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--cr);padding:8px 12px;margin:6px 0 4px';
+    ub.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--cr);padding:8px 12px;margin:6px 0 14px';
     const um=dv('f1');um.appendChild(dv('w6 cr','⚠️ '+t('unsent-bar')));
     const why=syncWhy();if(why)um.appendChild(dv('xs dimmer',why));
     ub.appendChild(um);
@@ -13620,7 +13706,7 @@ function renderApp(){
   const usedPct=lsUsedPct();
   if(S.full||usedPct>=80){
     const qb=dv('card2 sm');
-    qb.style.cssText='border:1px solid var(--cr);padding:8px 12px;margin:6px 0 4px';
+    qb.style.cssText='border:1px solid var(--cr);padding:8px 12px;margin:6px 0 14px';
     qb.appendChild(dv('w6 cr','⚠️ '+t(S.full?'quota-full':'quota-near').replace('{n}',usedPct)));
     wrap.appendChild(qb);
   }
@@ -13982,7 +14068,7 @@ function ptsLine(pts,streakDays,status){
 }
 // The names of what is still waiting: up to three, by title (a title is what you know a task by), then a count.
 function missingNames(list){
-  const nm=r=>((r.title||'').trim()||(r.notes||'').trim()||'—').slice(0,40);
+  const nm=r=>clip(((r.title||'').trim()||(r.notes||'').trim()||'—'),40);
   const shown=list.slice(0,3).map(nm).join(' · ');
   return shown+(list.length>3?' +'+(list.length-3):'');
 }
@@ -14320,7 +14406,7 @@ function renderWorkCard(sk_,todayStatus){
       const list=dv('s4 mb6');
       timed.forEach(e=>{
         const it=dv('rowb');it.style.alignItems='center';
-        const lbl=sp('xs dim','⏱ '+(e.title||'').slice(0,28)+' · '+fmtSecs(e.sec));lbl.title=t('work-auto').replace('{n}','');
+        const lbl=sp('xs dim','⏱ '+clip((e.title||''),28)+' · '+fmtSecs(e.sec));lbl.title=t('work-auto').replace('{n}','');
         it.appendChild(lbl);list.appendChild(it);
       });
       (w.ents||[]).forEach(en=>{
