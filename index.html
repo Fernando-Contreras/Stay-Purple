@@ -148,22 +148,24 @@ body.light .glow{background:linear-gradient(165deg,#f1ebff,#ece5ff 55%,#e6dcff)}
 .lav-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9998}
 .lav-rain img{position:absolute;top:-70px;width:auto;animation:lavfall 3.6s ease-in both}
 @keyframes lavfall{0%{transform:translateY(0) rotate(-20deg);opacity:1}80%{opacity:1}100%{transform:translateY(112vh) rotate(60deg);opacity:0}}
-.stoa-mark{display:inline-grid;place-items:center;vertical-align:-.1em;line-height:1}
-.stoa-mark>*{grid-area:1/1;transition:opacity 1.8s ease}
-.stoa-mark img{height:.98em;width:auto;opacity:0}
-body.purple-day .stoa-mark img{opacity:1}
-body.purple-day .stoa-mark span{opacity:0}
-/* The day's stoa: a piece goes up with every few tasks. Stone while it is being built, purple once it is earned. */
-.day-stoa{margin-top:auto;padding-top:18px;text-align:center}
-.day-stoa svg{display:block;width:100%;max-width:330px;margin:0 auto 8px;overflow:visible}
-.day-stoa .a{fill:#dddae3}.day-stoa .b{fill:#bbb8c4}.day-stoa .c{fill:#918e9c}.day-stoa .d{fill:#6d6a78}
-body.light .day-stoa .a{fill:#cfccd6}body.light .day-stoa .b{fill:#aca9b6}
-.day-stoa.full .a{fill:#ddd6fe}.day-stoa.full .b{fill:#a78bfa}.day-stoa.full .c{fill:#8b5cf6}.day-stoa.full .d{fill:#5b21b6}
-.day-stoa.full svg{filter:drop-shadow(0 0 16px rgba(139,92,246,.5))}
-.day-stoa .up1{animation:stoaup .7s cubic-bezier(.2,1.2,.4,1)}
-@keyframes stoaup{from{opacity:.1;transform:translateY(-14px)}}
-@media(max-width:700px){.day-stoa svg{max-width:230px}}
-@media(prefers-reduced-motion:reduce){.day-stoa .up1{animation:none}.stoa-mark>*{transition:none}}
+/* The day's stoa, beside the name: only the pieces already earned. Stone, and purple once it is whole. */
+#day-stoa{display:none;width:1.16em;height:1.02em;margin-right:.22em;vertical-align:-.13em}
+#day-stoa.open{display:inline-block}
+.stoa-svg{display:block;width:100%;height:100%;overflow:visible}
+.stoa-svg .a{fill:#dddae3}.stoa-svg .b{fill:#c3c0cc}.stoa-svg .c{fill:#9c99a7}.stoa-svg .d{fill:#7c7988}
+body.light .stoa-svg .a{fill:#b9b6c3}body.light .stoa-svg .b{fill:#a09dab}body.light .stoa-svg .c{fill:#85828f}body.light .stoa-svg .d{fill:#6a6775}
+.stoa-svg.full .a{fill:#ddd6fe}.stoa-svg.full .b{fill:#b9a5fb}.stoa-svg.full .c{fill:#8b5cf6}.stoa-svg.full .d{fill:#6d3fe0}
+body.light .stoa-svg.full .a{fill:#b9a5fb}body.light .stoa-svg.full .b{fill:#a78bfa}
+.stoa-svg.again g{animation:stoaup .5s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes stoaup{from{opacity:0;transform:translateY(-34px)}}
+#day-stoa.hit,.stoa-float.hit .stoa-svg{animation:stoahit .35s ease-out}
+@keyframes stoahit{35%{transform:scale(1.14)}}
+.stoa-fly{position:fixed;z-index:9999;pointer-events:none;filter:drop-shadow(0 0 10px rgba(212,160,23,.55))}
+/* Where the pieces go when the name is out of sight: a small copy that shows up at the top and leaves. */
+.stoa-float{position:fixed;z-index:9997;pointer-events:none;top:calc(12px + env(safe-area-inset-top,0px));left:50%;margin-left:-44px;width:88px;height:80px;
+  padding:11px 14px;border-radius:16px;background:var(--sur2);border:1px solid var(--b3);box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(-14px);transition:opacity .25s,transform .25s}
+.stoa-float.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.stoa-svg.again g,#day-stoa.hit,.stoa-float.hit .stoa-svg{animation:none}}
 .day-purple-msg{color:#c4b5fd}
 body.light .day-purple-msg{color:#6d28d9}
 .ms-shelf{flex-wrap:wrap;justify-content:center}
@@ -2709,7 +2711,7 @@ en:{
   'tut1-vhide':'Your 🏁 has a time far off, so it is hidden. Timed tasks show up a few hours before (you choose how many here).',
   'tut1-prefs':'Tap "Stay Purple" for the rules, light mode, language, and to see this 🎓 tutorial again.',
   'tut1-flagged':'Your big goals show here (week, quarter, year).\nYour 🏁 has none yet, hence the ⚠️. You will make one later.',
-  'day-purple':'Today is a purple day','stoa-0':'Every task builds your stoa','stoa-left':'{n} tasks left to finish your stoa','stoa-left-1':'1 task left to finish your stoa','stoa-full':'Your stoa is complete','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the background turns purple 💜',
+  'day-purple':'Today is a purple day ✨','day-purple-again':'See it again','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the background turns purple 💜',
   'tut1-tick':'Tick this task as done.',
   'tut1-half':'Half done: yellow 🟡, and the blue fire lights up.\nEvery day without red adds to your streak.',
   'tut1-tick2':'Now tick your 🏁.',
@@ -3091,7 +3093,7 @@ es:{
   'tut1-vhide':'Tu 🏁 tiene hora y falta mucho, así que no se ve. Las tareas con hora aparecen unas horas antes (aquí eliges cuántas).',
   'tut1-prefs':'Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial.',
   'tut1-flagged':'Aquí salen tus metas grandes (semana, trimestre, año).\nTu 🏁 aún no tiene, por eso el ⚠️. La creas después.',
-  'day-purple':'Hoy es un día morado','stoa-0':'Cada tarea levanta tu stoa','stoa-left':'Faltan {n} tareas para terminar tu stoa','stoa-left-1':'Falta 1 tarea para terminar tu stoa','stoa-full':'Tu stoa está completa','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? El fondo se pone morado 💜',
+  'day-purple':'Hoy es un día morado ✨','day-purple-again':'Verlo otra vez','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? El fondo se pone morado 💜',
   'tut1-tick':'Marca esta tarea como hecha.',
   'tut1-half':'Mitad hecha: amarillo 🟡 y se prende el fuego azul.\nCada día sin rojo suma a tu racha.',
   'tut1-tick2':'Ahora marca tu 🏁.',
@@ -4411,8 +4413,7 @@ const APP_NAME='<span class="ac">Stay</span> <span class="nm-purple">Purple</spa
 // The scale's 🎁 and 🏛️ as they are on a purple day.
 const GIFT="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M12 46h76v46H12z' fill='%238b5cf6'/%3E%3Cpath d='M6 30h88v18H6z' fill='%23a78bfa'/%3E%3Cpath d='M42 30h16v62H42z' fill='%23ede9fe'/%3E%3Cpath d='M50 30C34 32 20 24 25 13c5-10 21-3 25 17zM50 30c16 2 30-6 25-17-5-10-21-3-25 17z' fill='none' stroke='%23ddd6fe' stroke-width='7'/%3E%3C/svg%3E";
 const TEMPLE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 8L96 33H4z' fill='%238b5cf6'/%3E%3Cpath d='M50 17L78 31H22z' fill='%235b21b6'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23c4b5fd'/%3E%3Cpath d='M14 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M12 41h12v4h-12zM12 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M30 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M28 41h12v4h-12zM28 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M46 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M44 41h12v4h-12zM44 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M62 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M60 41h12v4h-12zM60 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M78 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M76 41h12v4h-12zM76 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23a78bfa'/%3E%3Cpath d='M3 87h94v7H3z' fill='%237c3aed'/%3E%3C/svg%3E";
-// Beside the name: the plain 🏛️, and the purple one over it while the day is purple.
-const LOGO_IMG=`<span class="stoa-mark" aria-hidden="true"><span>🏛️</span><img src="${TEMPLE}" alt=""></span>`;
+const LOGO_IMG='🏛️';
 function applyTheme(){
   document.body.classList.toggle('light',STATE.theme==='light');
 }
@@ -7582,22 +7583,6 @@ function monthdayPicker(initial){
   return{el:wrap,get:()=>[...sel].sort((a,b)=>a-b)};
 }
 
-let _stoaWas=null;   // {day,p}: how much of it stood the last time it was drawn, so only what is new goes up
-function renderDayStoa(purple){
-  const done=STATE.today.completed||0,goal=STATE.today.target||0,left=Math.max(0,goal-done);
-  const p=purple?1:goal>0?Math.min(1,done/goal):0,R=(c,x,y,w,h)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-  const parts=[R('d',18,119,284,9),R('c',30,110,260,9),
-    ...[0,1,2,3,4,5].map(i=>{const x=56+i*41.6;return R(i%2?'b':'a',x-8,53,16,54)+R('a',x-12,48,24,6)+R('a',x-12,104,24,6);}),
-    R('a',34,39,252,9),R('b',28,32,264,7),'<path class="c" d="M160 2L300 32H20z"/><path class="d" d="M160 11L254 29H66z"/>'];
-  const n=parts.length,same=_stoaWas&&_stoaWas.day===todayKey(),was=same?_stoaWas.p:p;
-  _stoaWas={day:todayKey(),p};
-  const box=dv('day-stoa'+(purple?' full':''));
-  box.innerHTML=`<svg viewBox="0 0 320 130" aria-hidden="true">${parts.map((x,i)=>{
-    const k=Math.max(0,Math.min(1,p*n-i)),k0=Math.max(0,Math.min(1,was*n-i));
-    return `<g${k>k0?' class="up1"':''} opacity="${(.12+.88*k).toFixed(2)}">${x}</g>`;}).join('')}</svg>`;
-  box.appendChild(dv('xs dim',p>=1?t('stoa-full'):!done?t('stoa-0'):t(left===1?'stoa-left-1':'stoa-left').replace('{n}',left)));
-  return box;
-}
 function renderPlanner(){
   const wrap=dv('');
   const tk=todayKey();
@@ -7624,7 +7609,7 @@ function renderPlanner(){
 
   const top=dv('g2 mb12');
   const sum=dv('card');sum.dataset.tut='day-card';
-  if(dayStatus==='purple'){const m=dv('sm w7 ctr mb6 day-purple-msg',t('day-purple'));m.style.cursor='pointer';m.onclick=lavRain;sum.appendChild(m);}
+  if(dayStatus==='purple'){const m=dv('sm w7 ctr mb6 day-purple-msg',t('day-purple'));m.style.cursor='pointer';m.title=t('day-purple-again');m.onclick=()=>{purpleMoment();stoaPaint(true);};sum.appendChild(m);}
   const sr=dv('rowb');
   // On a narrow phone the title, 📊, badge and count do not fit in one line: the
   // right-hand group drops to its own line, whole, instead of squeezing the count.
@@ -7683,8 +7668,6 @@ function renderPlanner(){
   /* A goal already listed under the day's flags is not repeated here. Those are only known
      further down, so the place is kept and filled once they are. */
   const stripSpot=dv('');sum.appendChild(stripSpot);
-  sum.style.display='flex';sum.style.flexDirection='column';
-  sum.appendChild(renderDayStoa(dayStatus==='purple'));
   const inFlags=new Set();
   const fillStrip=()=>{
   const allOpen=GOAL_KINDS.flatMap(kind=>
@@ -8720,13 +8703,13 @@ function wrSlides(D){
   const S_=[];
   const add=(id,bg,ink,draw,o)=>S_.push({id,bg,ink,draw,dur:5500,step:120,...o});
   add('intro',['#150c2c','#4c2596'],'#efe9ff',g=>{
-    g.logo(540,560,400);
+    g.stoa(540,560,440,200);
     g.text(L('Mi ','My ')+nm,540,950,{size:170,weight:800,color:'#f5c842'});
     g.text(L('en Stay Purple','in Stay Purple'),540,1080,{size:100,weight:600});
     g.text(D.n+' '+L('días registrados','days logged'),540,1270,{size:58,weight:400,alpha:.85});
   });
   const good=D.cols.purple+D.cols.green;
-  add('days',['#101223','#33205c'],'#ffffff',g=>{
+  add('days',['#1b1c22','#08080b'],'#ffffff',g=>{
     g.text(L('Mis días, por color','My days, by colour'),540,350,{size:66,weight:600});
     const by=new Map(D.days.map(d=>[d.date,d.f.status]));
     const s=new Date(D.p.start+'T12:00:00');
@@ -8787,6 +8770,15 @@ function wrSlides(D){
     });
     if(D.medals)g.text('🏅 '+D.medals+(D.medals===1?L(' medalla ganada',' medal won'):L(' medallas ganadas',' medals won')),540,1440,{size:56,weight:700});
   });
+  // A purple day is a finished stoa: the one beside the name, whole.
+  if(D.cols.purple)add('stoas',['#6d28d9','#1a0838'],'#f6efff',g=>{
+    const n=D.cols.purple;
+    g.text(L('Construí','I built'),540,390,{size:78,weight:600});
+    g.text(num(n),540,700,{size:340,weight:800,color:'#f5c842',count:n,fmt:num});
+    g.text(n===1?L('stoa completa','whole stoa'):L('stoas completas','whole stoas'),540,815,{size:80,weight:600});
+    g.stoa(540,1110,470,500);
+    g.text(L('Una por cada día morado','One for every purple day'),540,1440,{size:54,weight:500,alpha:.9});
+  },{dur:6000});
   if(D.best&&D.best.pts>0)add('best',['#ffd45e','#e08a00'],'#2a1a00',g=>{
     g.text(L('Mi mejor día','My best day'),540,440,{size:78,weight:600});
     g.text(day(D.best.date,{weekday:'long'}),540,690,{size:170,weight:800});
@@ -8818,11 +8810,11 @@ function wrSlides(D){
     if(D.cleanN||hid)g.line(['✨ ',fig(num(D.cleanN)),D.cleanN===1&&!hid?L(' día sin ninguna',' day without any'):L(' días sin ninguna',' days without any')],540,1475,{size:56,weight:700});
   });
   const W=WR_WHO[D.who],e=isEs?0:1;
-  add('who',['#6d28d9','#1a0838'],'#f6efff',g=>{
+  add('who',['#f6f2ea','#c8bfb0'],'#2b2436',g=>{
     g.text(L('El estoico que llevo dentro','The Stoic inside me'),540,400,{size:62,weight:500});
     g.text(W.i,540,730,{size:260,weight:400,pop:true});
     g.text(W.n[e],540,960,{size:140,weight:800});
-    g.text(W.v[e],540,1060,{size:66,weight:600,color:'#d9c2ff'});
+    g.text(W.v[e],540,1060,{size:66,weight:600,color:'#6d28d9'});
     g.wrap(W.d[e],540,1220,{size:54,weight:400,lh:74,max:820});
   });
   add('sum',['#120a26','#3a1d78'],'#efe9ff',g=>{
@@ -8937,6 +8929,15 @@ function wrPaint(cv,s,T=Infinity,w=WR_W){
       c.restore();
     },
     stars(){let r=7;for(let i=0;i<90;i++){r=(r*16807)%2147483647;const x=r%WR_W;r=(r*16807)%2147483647;const y=230+r%1400;g.dot(x,y,2+i%4,`rgba(255,255,255,${(.12+(i%5)*.07)*(moving?1+.9*Math.sin(T/420+i*1.7):1)})`);}},
+    // The stoa going up piece by piece; the still picture has it whole.
+    stoa(x,y,d,at){
+      const col={a:'#efeafd',b:'#cbbcf7',c:'#a78bfa',d:'#8b5cf6'};
+      STOA_GEO.forEach(([k,q],i)=>{
+        const z=clamp((T-at-i*45)/420);if(z<=0)return;
+        c.save();c.globalAlpha=Math.min(1,z*2);c.fillStyle=col[k];c.translate(x-d/2,y-d*.45-(1-out(z))*140);c.scale(d/100,d/100);
+        c.beginPath();for(let j=0;j<q.length;j+=2)c[j?'lineTo':'moveTo'](q[j],q[j+1]);c.closePath();c.fill();c.restore();
+      });
+    },
     logo(x,y,d){const z=back(clamp((T-when())/600));if(z<=0)return;d*=z;if(_wrLogo&&_wrLogo.naturalWidth)c.drawImage(_wrLogo,x-d/2,y-d/2,d,d);}
   };
   s.draw(g);
@@ -12361,10 +12362,66 @@ function isPurpleDay(){
   const d=STATE.today||{},pct=d.target>0?Math.round((d.completed||0)/d.target*100):0;
   return !!STATE.authed&&CALC.status(pct,d.flagCompleted||false,d.vac)==='purple';
 }
-/* It goes on last: drawing the Plan tab is what brings today's count up to date. The lavender falls every
-   time the day turns purple with the app in front of you, whatever did it; not for a day that already was
-   when the app opened, nor for one that arrives in the first seconds, with the data from the cloud. */
-let _tickAt=0,_wasPurple=false,_moodFrom=0,_moodT=0;
+let _tickAt=0,_moodFrom=0,_moodT=0,_purpleT=0,_wasPurple=false;
+/* ── THE DAY'S STOA ──
+   In the order it goes up: a whole layer at a time and from the middle out, so that half-built it looks
+   like a temple rising and not like a ruin. Many small pieces, so that in an ordinary day every task
+   brings at least one. Each is [shade, corners]; the wrapped draws the same ones. */
+const STOA_GEO=(()=>{
+  const p=[],R=(c,x,y,w,h)=>p.push([c,[x,y,x+w,y,x+w,y+h,x,y+h]]),X=[50,34,66,18,82],col=(c,y,w,h)=>X.forEach((x,i)=>R(c==='ab'?(i%2?'b':'a'):c,x-w/2,y,w,h));
+  [1,0,2].forEach(i=>R('d',2+i*32,81,32.3,8));
+  [1,0,2].forEach(i=>R('c',9+i*27.3,74,27.7,7.3));
+  col('a',70,12,4.3);[59,48,37].forEach(y=>col('ab',y,8,11.4));col('a',33.5,12,4);
+  [1,0,2].forEach(i=>R('b',6+i*29.3,26.5,29.7,7.3));
+  p.push(['c',[3,27,50.3,27,50.3,2]],['c',[97,27,49.7,27,49.7,2]],['d',[50,9,80,24,20,24]]);
+  return p;
+})();
+const STOA_PARTS=STOA_GEO.map(([c,q])=>`<polygon class="${c}" points="${q.join(' ')}"/>`);
+const stoaSvg=(from,to,full,again)=>`<svg class="stoa-svg${full?' full':''}${again?' again':''}" viewBox="0 0 100 90">${STOA_PARTS.slice(from,to).map((x,i)=>`<g${again?` style="animation-delay:${i*38}ms"`:''}>${x}</g>`).join('')}</svg>`;
+let _stoa={day:'',shown:0,aim:0},_ptr={x:0,y:0,at:0},_stoaFloatT=0;
+document.addEventListener('pointerdown',e=>{_ptr={x:e.clientX,y:e.clientY,at:Date.now()};},{capture:true,passive:true});
+function stoaLit(){
+  const d=STATE.today||{},done=d.completed||0,goal=d.target||0;
+  if(isPurpleDay())return STOA_PARTS.length;
+  return goal>0&&done>0?Math.max(1,Math.min(STOA_PARTS.length,Math.floor(done/goal*STOA_PARTS.length))):0;
+}
+function stoaPaint(again){
+  const el=document.getElementById('day-stoa');if(!el)return;
+  el.classList.toggle('open',_stoa.aim>0);
+  el.innerHTML=stoaSvg(0,_stoa.shown,isPurpleDay()&&_stoa.shown===STOA_PARTS.length,again&&!balStill());
+}
+/* The new piece leaves from where the finger was and lands in its place. With the name scrolled away or
+   behind a window it lands in a small copy at the top instead: tasks are ticked far down the page. */
+function stoaFly(from,to){
+  const mark=document.getElementById('day-stoa');if(!mark)return;
+  let box=mark.getBoundingClientRect(),fl=null;
+  if(box.top<0||box.bottom>innerHeight||document.querySelector('.ovl')){
+    fl=document.querySelector('.stoa-float');
+    if(!fl){fl=document.createElement('div');fl.className='stoa-float';fl.setAttribute('aria-hidden','true');document.body.appendChild(fl);fl.innerHTML=stoaSvg(0,from);void fl.offsetHeight;}
+    fl.classList.add('on');clearTimeout(_stoaFloatT);
+    const W=88,x=innerWidth/2-44,y=parseFloat(getComputedStyle(fl).top)||12;box={left:x+15,top:y+12,width:W-30,height:56};
+  }
+  const recent=Date.now()-_ptr.at<4000,x0=recent?_ptr.x:innerWidth/2,y0=recent?_ptr.y:innerHeight*.75;
+  const dx=x0-(box.left+box.width/2),dy=y0-(box.top+box.height/2);
+  const e=document.createElement('div');e.className='stoa-fly';e.setAttribute('aria-hidden','true');
+  e.style.cssText=`left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`;
+  e.innerHTML=stoaSvg(from,to);document.body.appendChild(e);
+  if(e.animate)e.animate([
+    {transform:`translate(${dx}px,${dy}px) scale(.6) rotate(-25deg)`,opacity:0},
+    {transform:`translate(${dx}px,${dy-34}px) scale(2.8) rotate(-12deg)`,opacity:1,offset:.25,easing:'cubic-bezier(.5,0,.3,1)'},
+    {transform:'none',opacity:1}],{duration:STOA_FLY_MS,fill:'both'});
+  // A timer, not the animation's own end: a tab nobody is looking at gets no frames.
+  setTimeout(()=>{
+    e.remove();
+    if(_stoa.day===todayKey())_stoa.shown=Math.max(_stoa.shown,Math.min(to,_stoa.aim));
+    stoaPaint();
+    const hit=fl||document.getElementById('day-stoa');
+    if(fl)fl.innerHTML=stoaSvg(0,_stoa.shown,_stoa.shown===STOA_PARTS.length&&isPurpleDay());
+    if(hit){hit.classList.remove('hit');void hit.offsetHeight;hit.classList.add('hit');}
+    if(fl){clearTimeout(_stoaFloatT);_stoaFloatT=setTimeout(()=>{fl.classList.remove('on');setTimeout(()=>{if(!fl.classList.contains('on'))fl.remove();},400);},1300);}
+  },STOA_FLY_MS);
+}
+const STOA_FLY_MS=950,PURPLE_MS=60000;
 function lavRain(){
   if(balStill())return;
   // Each call adds its own shower to the ones still falling; the limit is for an old phone.
@@ -12378,18 +12435,34 @@ function barStuck(){
   document.body.classList.toggle('scrolled',!!b&&window.scrollY>4&&b.getBoundingClientRect().top<=15);
 }
 window.addEventListener('scroll',barStuck,{passive:true});
+function purpleTint(on,soft){
+  const cl=document.body.classList;if(cl.contains('purple-day')===on)return;
+  if(!document.querySelector('.glow')){const m=document.createElement('div');m.className='glow';m.setAttribute('aria-hidden','true');document.body.prepend(m);void m.offsetHeight;}
+  if(soft){cl.add('mood-shift');clearTimeout(_moodT);_moodT=setTimeout(()=>cl.remove('mood-shift'),2200);}
+  cl.toggle('purple-day',on);
+}
+/* The prize: a minute of purple and a shower of lavender. Not the whole day: worn all day it stopped being
+   a prize. What stays until midnight is small: the stoa and the scale. */
+function purpleMoment(){
+  if(!isPurpleDay())return;
+  purpleTint(true,true);lavRain();
+  clearTimeout(_purpleT);_purpleT=setTimeout(()=>purpleTint(false,true),PURPLE_MS);
+}
+/* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
+   app in front of you: not for what was already so when it opened, nor for what arrives in the first
+   seconds with the data from the cloud. */
 function dayMood(){
   barStuck();
-  const on=isPurpleDay(),was=_wasPurple,cl=document.body.classList;
-  if(STATE.authed&&!_moodFrom)_moodFrom=Date.now();
-  if(!STATE.authed)_moodFrom=0;
+  if(!STATE.authed){_moodFrom=0;_wasPurple=false;_stoa={day:'',shown:0,aim:0};clearTimeout(_purpleT);purpleTint(false);return;}
+  if(!_moodFrom)_moodFrom=Date.now();
+  const live=Date.now()-_tickAt<3000||Date.now()-_moodFrom>8000,on=isPurpleDay(),was=_wasPurple,lit=stoaLit();
+  let flying=false;
+  if(_stoa.day!==todayKey()||lit<_stoa.aim||!live||balStill())_stoa={day:todayKey(),shown:lit,aim:lit};
+  else if(lit>_stoa.aim){const from=_stoa.aim;_stoa.aim=lit;flying=true;stoaPaint();stoaFly(from,lit);}
+  if(!flying)stoaPaint();
   _wasPurple=on;
-  if(on===was){cl.toggle('purple-day',on);return;}
-  if(!document.querySelector('.glow')){const m=document.createElement('div');m.className='glow';m.setAttribute('aria-hidden','true');document.body.prepend(m);void m.offsetHeight;}
-  const live=!!_moodFrom&&(Date.now()-_tickAt<3000||Date.now()-_moodFrom>8000);
-  if(live){cl.add('mood-shift');clearTimeout(_moodT);_moodT=setTimeout(()=>cl.remove('mood-shift'),2200);}
-  cl.toggle('purple-day',on);
-  if(on&&live)lavRain();
+  if(on&&!was&&live)setTimeout(purpleMoment,flying?STOA_FLY_MS:0);
+  if(!on&&was){clearTimeout(_purpleT);purpleTint(false,live);}
 }
 function render(){drawPage();dayMood();}
 function drawPage(){
@@ -13458,7 +13531,7 @@ function renderApp(){
   /* The title opens the rules. It is left looking exactly like a title —
      no border, no padding, no button about it — because that is how it
      should look; only the cursor gives it away. */
-  hdr.innerHTML=`<div class="xxxl w8" id="stoic-title" style="letter-spacing:-.02em;cursor:pointer;user-select:none" title="${t('rules-title')}">${LOGO_IMG} ${APP_NAME}</div>
+  hdr.innerHTML=`<div class="xxxl w8" id="stoic-title" style="letter-spacing:-.02em;cursor:pointer;user-select:none" title="${t('rules-title')}"><span id="day-stoa" aria-hidden="true"></span>${APP_NAME}</div>
     <div class="sm dim mt4">${capFirst(now.toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,weekday:'long',year:'numeric',month:'long',day:'numeric'}))}</div>
     <div class="xs dimmer mt2 mo" id="clk" style="cursor:pointer" title="${t('tz-title')}">${now.toLocaleTimeString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'})}${tz!==TZ_HOME?' · '+tz.split('/').pop().replace(/_/g,' '):''}</div>`;
 
@@ -16218,7 +16291,7 @@ function renderBalance(sc){
      a million) and the other holds its share of that. */
   const big=Math.max(b.pos,b.neg),most=big>0?Math.max(1,Math.min(14,Math.round(Math.log10(big)*3.4-6))):0;
   const count=v=>v>0?Math.max(1,Math.round(most*v/big)):0;
-  const ICONS=['🎁','temple'],total={'🎁':count(b.neg),'temple':count(b.pos)};
+  const ICONS=['🎁','temple'],total=b.state==='level'?{'🎁':most,'temple':most}:{'🎁':count(b.neg),'temple':count(b.pos)};
   ICONS.forEach(icon=>{
     if(BAL.n[icon]===total[icon])return;
     BAL.out.forEach(o=>{if(o.icon===icon){clearInterval(o.timer);clearTimeout(o.wait);o.el.remove();BAL.out.delete(o);}});
@@ -17243,7 +17316,7 @@ function renderRules(onClose){
   const top=es?[
     ['👋 Stay Purple en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
     ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
-    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','Cada tarea levanta tu stoa 🏛️. ¿Día morado? Todo se tiñe de morado. 💜','¿Pones tú el número en Puntaje? Se queda, si es mayor que tus tareas hechas.']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','Cada tarea pone una pieza de tu stoa, junto al nombre. 🏛️','¿Día morado? La app se pinta de morado un minuto. Toca «Hoy es un día morado» para repetirlo. 💜','¿Pones tú el número en Puntaje? Se queda, si es mayor que tus tareas hechas.']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
     ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
@@ -17251,7 +17324,7 @@ function renderRules(onClose){
   ]:[
     ['👋 Stay Purple in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
-    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task builds your stoa 🏛️. Purple day? Everything turns purple. 💜','Type the number yourself in Score? It stays, if it is more than your finished tasks.']],
+    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task adds a piece to your stoa, next to the name. 🏛️','Purple day? The app turns purple for a minute. Tap "Today is a purple day" to see it again. 💜','Type the number yourself in Score? It stays, if it is more than your finished tasks.']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
     ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
