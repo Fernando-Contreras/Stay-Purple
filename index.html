@@ -113,6 +113,8 @@ html,body{overflow-x:clip}
 /* Purple is earned: the day's card, and only it, while today's colour is purple. What is pressed stays gold. */
 .card.day-purple{border-color:#8b5cf6;background:#171026}
 body.light .card.day-purple{background:#f3edff}
+.nm-purple{color:#a78bfa}
+body.light .nm-purple{color:#7c3aed}
 .day-purple-msg{color:#c4b5fd}
 body.light .day-purple-msg{color:#6d28d9}
 .ms-shelf{flex-wrap:wrap;justify-content:center}
@@ -4354,6 +4356,8 @@ function save(){
 // The lavender: the page's own icon, so it is written once. In the text it takes the size of the letters.
 const LOGO=document.querySelector('link[rel="icon"]').href;
 const LOGO_IMG=`<img src="${LOGO}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;
+// The name in its two colours: Stay in the app's gold, Purple in purple.
+const APP_NAME='<span class="ac">Stay</span> <span class="nm-purple">Purple</span>';
 // The scale's temple: 🏛️, but purple.
 const TEMPLE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 8L96 33H4z' fill='%238b5cf6'/%3E%3Cpath d='M50 17L78 31H22z' fill='%235b21b6'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23c4b5fd'/%3E%3Cpath d='M14 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M12 41h12v4h-12zM12 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M30 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M28 41h12v4h-12zM28 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M46 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M44 41h12v4h-12zM44 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M62 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M60 41h12v4h-12zM60 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M78 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M76 41h12v4h-12zM76 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23a78bfa'/%3E%3Cpath d='M3 87h94v7H3z' fill='%237c3aed'/%3E%3C/svg%3E";
 function applyTheme(){
@@ -12931,7 +12935,7 @@ function renderLogin(){
   loadAuthSettings();
   const wrap=dv('login-wrap');
   const card=dv('card fi s12');card.style.cssText='max-width:400px;width:100%';
-  card.innerHTML=`<div class="xxxl w8 ctr" style="letter-spacing:-.02em">${LOGO_IMG} Stay Purple</div><div class="sm dim ctr mt4">${t('daily-tracker')}</div>`;
+  card.innerHTML=`<div class="xxxl w8 ctr" style="letter-spacing:-.02em">${LOGO_IMG} ${APP_NAME}</div><div class="sm dim ctr mt4">${t('daily-tracker')}</div>`;
   // The language, first thing: the first screen a new person sees has to be readable.
   const lg=bt('btn-ghost btn-sm',t('lang-btn'),()=>{
     STATE.lang=STATE.lang==='en'?'es':'en';
@@ -13226,7 +13230,7 @@ function renderDebugModal(){
 function renderRecovery(){
   const wrap=dv('login-wrap');
   const card=dv('card fi s12');card.style.cssText='max-width:400px;width:100%';
-  card.innerHTML=`<div class="xxxl w8 ctr" style="letter-spacing:-.02em">${LOGO_IMG} Stay Purple</div><div class="md w7 ctr mt8">${t('rec-title')}</div><div class="sm dim ctr mt4">${t('rec-sub')}</div>`;
+  card.innerHTML=`<div class="xxxl w8 ctr" style="letter-spacing:-.02em">${LOGO_IMG} ${APP_NAME}</div><div class="md w7 ctr mt8">${t('rec-title')}</div><div class="sm dim ctr mt4">${t('rec-sub')}</div>`;
   const mk=(lbl)=>{const w=dv('s4');w.style.marginTop='12px';w.innerHTML=`<div class="xs dimmer up ls">${lbl}</div>`;const i=ip('password','','',t('pass-min'));i.autocomplete='new-password';w.appendChild(i);card.appendChild(w);return i;};
   const p1=mk(t('rec-new'));
   const p2=mk(t('rec-again'));
@@ -13343,7 +13347,7 @@ function renderApp(){
   /* The title opens the rules. It is left looking exactly like a title —
      no border, no padding, no button about it — because that is how it
      should look; only the cursor gives it away. */
-  hdr.innerHTML=`<div class="xxxl w8" id="stoic-title" style="letter-spacing:-.02em;cursor:pointer;user-select:none" title="${t('rules-title')}">${LOGO_IMG} Stay Purple</div>
+  hdr.innerHTML=`<div class="xxxl w8" id="stoic-title" style="letter-spacing:-.02em;cursor:pointer;user-select:none" title="${t('rules-title')}">${LOGO_IMG} ${APP_NAME}</div>
     <div class="sm dim mt4">${capFirst(now.toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,weekday:'long',year:'numeric',month:'long',day:'numeric'}))}</div>
     <div class="xs dimmer mt2 mo" id="clk" style="cursor:pointer" title="${t('tz-title')}">${now.toLocaleTimeString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'})}${tz!==TZ_HOME?' · '+tz.split('/').pop().replace(/_/g,' '):''}</div>`;
 
