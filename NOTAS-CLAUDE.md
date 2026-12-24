@@ -178,3 +178,9 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Wrapped, colores (Juan, 2026-12-24): nunca dos láminas seguidas del mismo color. Portada y resumen morados; «Mis días» en negro; «Construí N stoas» (días morados) en morado; el estoico en mármol claro. La stoa se arma pieza por pieza (`g.stoa`, con `STOA_GEO`).
 - Al salir de la app todo se congela y sigue al volver (`holdStill`/`goOn`, 2026-12-24): lo que dure un rato en pantalla usa `awake()`, no `setTimeout`. Nombres recortados con `clip()`, nunca `.slice()`: partía emojis a la mitad.
 - La stoa se vuelve a armar una vez y no se interrumpe (`_build`); cada toque solo suma lluvia.
+
+## Dirección de la app (2026-12-24)
+- La app vive en https://staypurple.dogstarapps.com/ (GitHub Pages con dominio propio; archivo `CNAME`, no borrarlo). El link viejo de github.io redirige solo.
+- DNS en GoDaddy: CNAME `staypurple` → `fernando-contreras.github.io`. `acordia` y `loothound` son de otras apps: no tocar.
+- La dirección está escrita en: `index.html` (og:url y og:image), `extension/config.js` (`STOIC_URL`) y Supabase Auth (Site URL y Redirect URLs).
+- localStorage es por dirección: en la nueva hay que volver a entrar, reinstalar el ícono y prender los avisos.

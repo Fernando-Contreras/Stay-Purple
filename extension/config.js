@@ -4,7 +4,7 @@
    this folder: the session lives only in the browser's extension storage. */
 export const SUPABASE_URL='https://qupukwwpebnawbtdbibs.supabase.co';
 export const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1cHVrd3dwZWJuYXdidGRiaWJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExNDQ0MDgsImV4cCI6MjA5NjcyMDQwOH0.IuQgej-fGMIDVuXOR0jjH_YgrTJJtRZKsKRPfZScCZY';
-export const STOIC_URL='https://fernando-contreras.github.io/Stay-Purple/';
+export const STOIC_URL='https://staypurple.dogstarapps.com/';
 
 // How often it asks. Chrome and Edge allow an alarm every 30 seconds.
 export const CHECK_EVERY_MIN=0.5;

@@ -5,7 +5,7 @@ Este archivo lo lee cualquier sesión de Claude: en su PC o en la nube.
 
 ## Qué es
 - Stay Purple es un rastreador de hábitos en un solo archivo: `index.html`.
-- Se publica con GitHub Pages desde la rama `main` de este repo.
+- Se publica con GitHub Pages desde la rama `main` de este repo, en https://staypurple.dogstarapps.com/ (archivo `CNAME`: no lo borres).
 - **El repo es público.** Nunca subas datos personales, diario, tokens, contraseñas ni respaldos (ver `.gitignore`).
 
 ## Memoria compartida
