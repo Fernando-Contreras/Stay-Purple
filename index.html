@@ -302,6 +302,11 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 .tut-hd{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);margin-bottom:6px}
 .tut-pill{position:fixed;left:18px;bottom:18px;z-index:61;background:var(--sur3);color:var(--t1);border:1px solid var(--ac);border-radius:99px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.4)}
 @media(max-width:700px){.tut-pill{left:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+.tut-top{display:flex;align-items:flex-start;gap:4px}
+.tut-top .tut-hd{flex:1;min-width:0}
+.tut-top button{background:none;border:0;color:var(--t2);font-size:13px;line-height:1.2;white-space:nowrap;padding:12px 8px;margin:-13px 0 -8px;cursor:pointer}
+.tut-top button:last-child{margin-right:-8px}
+.tut-bt:empty{display:none}
 .tut-bt{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 @keyframes tutPulse{50%{box-shadow:0 0 0 8px transparent,0 0 30px var(--ac)}}
 @keyframes tutUp{50%{transform:translateY(-8px)}}
@@ -1604,7 +1609,12 @@ function tutPaint(step){
   const hd=document.createElement('div');hd.className='tut-hd';
   hd.textContent=run.tour?t('tut-tour')+' · '+t('tour-'+run.tour)
     :((run.replay||step.stage>1)?t('tut-part').replace('{n}',step.stage).replace('{of}',Object.keys(TUT_STAGES).length)+' · ':'')+t('tut-p'+step.stage);
-  b.appendChild(hd);
+  // Pause and Skip sit up here, small: down in the row they pushed Next to a second line on a
+  // phone, and the taller bubble covered what it was explaining.
+  const top=document.createElement('div');top.className='tut-top';top.appendChild(hd);b.appendChild(top);
+  const quiet=(label,fn)=>{const x=document.createElement('button');x.textContent=label;x.onclick=fn;top.appendChild(x);};
+  const pauseBtn=()=>quiet(t('tut-pause'),()=>tutPause(true));
+  const skipBtn=()=>quiet(t('tut-skip'),()=>{run.skipping=true;run.shown='';tutTick();});
   // How much is left, without numbers to read: a thin bar that fills up.
   if(run.steps.length>1){
     const i=Math.max(0,run.steps.indexOf(step)),pct=Math.round((i+1)/run.steps.length*100);
@@ -1622,8 +1632,7 @@ function tutPaint(step){
   }else if(run.peek!=null){
     // Rereading an earlier step: pausing and skipping must still be there.
     tx.textContent=tutText(step);
-    btn('btn-ghost btn-sm',t('tut-pause'),()=>tutPause(true));
-    btn('btn-ghost btn-sm',t('tut-skip'),()=>{run.skipping=true;run.shown='';tutTick();});
+    pauseBtn();skipBtn();
     if(step.lang)btn('btn-ghost btn-sm',t('lang-btn'),toggleLang);
     backBtn();
     btn('btn-ac btn-sm',t('tut-next'),tutForward);
@@ -1634,8 +1643,8 @@ function tutPaint(step){
       // A one-bubble tour has nothing to come back to: no pause. Neither has the welcome
       // (nothing started yet) nor the last bubble (nothing left: no pause, no skip either).
       const firstOrLast=step.id==='hi'||step.endsLater;
-      if(!(run.tour&&run.steps.length===1)&&!firstOrLast)btn('btn-ghost btn-sm',t('tut-pause'),()=>tutPause(true));
-      if(!step.endsLater)btn('btn-ghost btn-sm',t('tut-skip'),()=>{run.skipping=true;run.shown='';tutTick();});
+      if(!(run.tour&&run.steps.length===1)&&!firstOrLast)pauseBtn();
+      if(!step.endsLater)skipBtn();
     }
     // The first thing a new person reads has to be able to change language: the header's
     // button is behind the layer. tutTick repaints this bubble when the language changes.
@@ -1836,6 +1845,11 @@ function tutTick(){
     // Always at the bottom unless something has to stay clear down there: a bubble that jumps
     // from one end to the other as the page moves looks like a bug.
     const keepMid=keep?(rectOf(keep).top+rectOf(keep).bottom)/2:0;
+    // Would the lit thing fit above the bubble? Then the page goes up just enough to leave it uncovered.
+    const over=h.b-(vh-bh-20);
+    if(!keep&&!document.querySelector('.ovl')&&over>0&&h.t-over>=Math.max(8,safe)&&run.scrollTries<4){
+      run.scrollTries++;window.scrollBy(0,over);
+    }
     place((vw-bw)/2,keep&&keepMid>vh/2?12:vh-bh-12);
   }
   if(step.swipe){                         // on the thing itself, clear of the bubble
