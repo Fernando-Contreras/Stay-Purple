@@ -9,7 +9,7 @@
      is the favicon's job, not the title's — both at once read as a stutter. -->
 <title>Stay Purple</title>
 <!-- Browser-tab icon: inline SVG emoji, so it stays single-file and works offline -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 7L96 33H4z' fill='%23b7a6e6'/%3E%3Cpath d='M50 16L78 31H22z' fill='%237f6bbd'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23dcd2f5'/%3E%3Cpath d='M15 44h10v33H15z' fill='%23d3c7f2'/%3E%3Cpath d='M13 41h14v4H13zM13 76h14v4H13z' fill='%23e2d9f7'/%3E%3Cpath d='M35 44h10v33H35z' fill='%23bfaeea'/%3E%3Cpath d='M33 41h14v4H33zM33 76h14v4H33z' fill='%23e2d9f7'/%3E%3Cpath d='M55 44h10v33H55z' fill='%23d3c7f2'/%3E%3Cpath d='M53 41h14v4H53zM53 76h14v4H53z' fill='%23e2d9f7'/%3E%3Cpath d='M75 44h10v33H75z' fill='%23bfaeea'/%3E%3Cpath d='M73 41h14v4H73zM73 76h14v4H73z' fill='%23e2d9f7'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23a994e0'/%3E%3Cpath d='M3 87h94v7H3z' fill='%238f79cf'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 7L96 33H4z' fill='%23dcd4f2'/%3E%3Cpath d='M50 16L78 31H22z' fill='%23aa9fd2'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23f1edfb'/%3E%3Cpath d='M15 44h10v33H15z' fill='%23ede8fa'/%3E%3Cpath d='M13 41h14v4H13zM13 76h14v4H13z' fill='%23f7f4fe'/%3E%3Cpath d='M35 44h10v33H35z' fill='%23e0d8f4'/%3E%3Cpath d='M33 41h14v4H33zM33 76h14v4H33z' fill='%23f7f4fe'/%3E%3Cpath d='M55 44h10v33H55z' fill='%23ede8fa'/%3E%3Cpath d='M53 41h14v4H53zM53 76h14v4H53z' fill='%23f7f4fe'/%3E%3Cpath d='M75 44h10v33H75z' fill='%23e0d8f4'/%3E%3Cpath d='M73 41h14v4H73zM73 76h14v4H73z' fill='%23f7f4fe'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23d3c9ee'/%3E%3Cpath d='M3 87h94v7H3z' fill='%23bdb1e1'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- Installable: added to a phone's home screen it opens on its own, full
@@ -98,7 +98,7 @@ html,body{overflow-x:clip}
 /* Likewise the tab switcher: described here so a phone can move it to the
    bottom of the screen, where a thumb already is. */
 .tabbar{justify-content:center;border:1px solid var(--b2);border-radius:11px;
-  padding:3px;background:var(--sur2);max-width:420px;margin-left:auto;margin-right:auto;
+  padding:3px;background:var(--sur2);max-width:600px;margin-left:auto;margin-right:auto;
   /* It sticks to the top on a big screen for the same reason it sits at the
      bottom on a phone: the score tab is a long page, and having to scroll all
      the way back up to reach the other tab is the kind of small friction that
@@ -112,6 +112,7 @@ html,body{overflow-x:clip}
   /* Only once something slides under it. */
   opacity:0;transition:opacity .2s}
 body.scrolled .tabbar::before{opacity:1}
+.tabbar button{white-space:nowrap}
 .apphdr{padding:20px 0 16px}
 .nm-purple{color:#a78bfa}
 body.light .nm-purple{color:#7c3aed}
@@ -147,6 +148,22 @@ body.light .glow{background:linear-gradient(165deg,#f1ebff,#ece5ff 55%,#e6dcff)}
 .lav-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9998}
 .lav-rain img{position:absolute;top:-70px;width:auto;animation:lavfall 3.6s ease-in both}
 @keyframes lavfall{0%{transform:translateY(0) rotate(-20deg);opacity:1}80%{opacity:1}100%{transform:translateY(112vh) rotate(60deg);opacity:0}}
+.stoa-mark{display:inline-grid;place-items:center;vertical-align:-.1em;line-height:1}
+.stoa-mark>*{grid-area:1/1;transition:opacity 1.8s ease}
+.stoa-mark img{height:.98em;width:auto;opacity:0}
+body.purple-day .stoa-mark img{opacity:1}
+body.purple-day .stoa-mark span{opacity:0}
+/* The day's stoa: a piece goes up with every few tasks. Stone while it is being built, purple once it is earned. */
+.day-stoa{margin-top:auto;padding-top:18px;text-align:center}
+.day-stoa svg{display:block;width:100%;max-width:330px;margin:0 auto 8px;overflow:visible}
+.day-stoa .a{fill:#dddae3}.day-stoa .b{fill:#bbb8c4}.day-stoa .c{fill:#918e9c}.day-stoa .d{fill:#6d6a78}
+body.light .day-stoa .a{fill:#cfccd6}body.light .day-stoa .b{fill:#aca9b6}
+.day-stoa.full .a{fill:#ddd6fe}.day-stoa.full .b{fill:#a78bfa}.day-stoa.full .c{fill:#8b5cf6}.day-stoa.full .d{fill:#5b21b6}
+.day-stoa.full svg{filter:drop-shadow(0 0 16px rgba(139,92,246,.5))}
+.day-stoa .up1{animation:stoaup .7s cubic-bezier(.2,1.2,.4,1)}
+@keyframes stoaup{from{opacity:.1;transform:translateY(-14px)}}
+@media(max-width:700px){.day-stoa svg{max-width:230px}}
+@media(prefers-reduced-motion:reduce){.day-stoa .up1{animation:none}.stoa-mark>*{transition:none}}
 .day-purple-msg{color:#c4b5fd}
 body.light .day-purple-msg{color:#6d28d9}
 .ms-shelf{flex-wrap:wrap;justify-content:center}
@@ -2692,7 +2709,7 @@ en:{
   'tut1-vhide':'Your 🏁 has a time far off, so it is hidden. Timed tasks show up a few hours before (you choose how many here).',
   'tut1-prefs':'Tap "Stay Purple" for the rules, light mode, language, and to see this 🎓 tutorial again.',
   'tut1-flagged':'Your big goals show here (week, quarter, year).\nYour 🏁 has none yet, hence the ⚠️. You will make one later.',
-  'day-purple':'Today is a purple day','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the background turns purple 💜',
+  'day-purple':'Today is a purple day','stoa-0':'Every task builds your stoa','stoa-left':'{n} tasks left to finish your stoa','stoa-left-1':'1 task left to finish your stoa','stoa-full':'Your stoa is complete','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the background turns purple 💜',
   'tut1-tick':'Tick this task as done.',
   'tut1-half':'Half done: yellow 🟡, and the blue fire lights up.\nEvery day without red adds to your streak.',
   'tut1-tick2':'Now tick your 🏁.',
@@ -3074,7 +3091,7 @@ es:{
   'tut1-vhide':'Tu 🏁 tiene hora y falta mucho, así que no se ve. Las tareas con hora aparecen unas horas antes (aquí eliges cuántas).',
   'tut1-prefs':'Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial.',
   'tut1-flagged':'Aquí salen tus metas grandes (semana, trimestre, año).\nTu 🏁 aún no tiene, por eso el ⚠️. La creas después.',
-  'day-purple':'Hoy es un día morado','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? El fondo se pone morado 💜',
+  'day-purple':'Hoy es un día morado','stoa-0':'Cada tarea levanta tu stoa','stoa-left':'Faltan {n} tareas para terminar tu stoa','stoa-left-1':'Falta 1 tarea para terminar tu stoa','stoa-full':'Tu stoa está completa','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? El fondo se pone morado 💜',
   'tut1-tick':'Marca esta tarea como hecha.',
   'tut1-half':'Mitad hecha: amarillo 🟡 y se prende el fuego azul.\nCada día sin rojo suma a tu racha.',
   'tut1-tick2':'Ahora marca tu 🏁.',
@@ -4385,9 +4402,8 @@ function save(){
 }
 
 
-// The stoa in pale purple marble: the page's own icon, so it is written once. In the text it takes the size of the letters.
+// The stoa in pale purple marble: the page's own icon, so it is written once.
 const LOGO=document.querySelector('link[rel="icon"]').href;
-const LOGO_IMG=`<img src="${LOGO}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;
 // What falls when a day turns purple.
 const LAVENDER="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 58V95' stroke='%233f8f57' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M50 88C36 86 30 76 29 66 41 68 49 76 50 88Z' fill='%234fae6b'/%3E%3Cpath d='M50 92C63 89 69 81 70 72 59 74 51 81 50 92Z' fill='%233f8f57'/%3E%3Cellipse cx='41' cy='58' rx='4.6' ry='7' transform='rotate(-38 41 58)' fill='%238b5cf6'/%3E%3Cellipse cx='59' cy='58' rx='4.6' ry='7' transform='rotate(38 59 58)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='57' rx='5' ry='7.6' transform='rotate(0 50 57)' fill='%23c4b5fd'/%3E%3Cellipse cx='39' cy='50' rx='4.6' ry='7' transform='rotate(-38 39 50)' fill='%237c3aed'/%3E%3Cellipse cx='61' cy='50' rx='4.6' ry='7' transform='rotate(38 61 50)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='49' rx='5' ry='7.6' transform='rotate(0 50 49)' fill='%23a78bfa'/%3E%3Cellipse cx='38.5' cy='42' rx='4.6' ry='7' transform='rotate(-38 38.5 42)' fill='%238b5cf6'/%3E%3Cellipse cx='61.5' cy='42' rx='4.6' ry='7' transform='rotate(38 61.5 42)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='41' rx='5' ry='7.6' transform='rotate(0 50 41)' fill='%23c4b5fd'/%3E%3Cellipse cx='39.5' cy='34' rx='4.6' ry='7' transform='rotate(-38 39.5 34)' fill='%237c3aed'/%3E%3Cellipse cx='60.5' cy='34' rx='4.6' ry='7' transform='rotate(38 60.5 34)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='33' rx='5' ry='7.6' transform='rotate(0 50 33)' fill='%23a78bfa'/%3E%3Cellipse cx='41.5' cy='26' rx='4.6' ry='7' transform='rotate(-38 41.5 26)' fill='%238b5cf6'/%3E%3Cellipse cx='58.5' cy='26' rx='4.6' ry='7' transform='rotate(38 58.5 26)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='25' rx='5' ry='7.6' transform='rotate(0 50 25)' fill='%23c4b5fd'/%3E%3Cellipse cx='44' cy='18' rx='4.6' ry='7' transform='rotate(-38 44 18)' fill='%237c3aed'/%3E%3Cellipse cx='56' cy='18' rx='4.6' ry='7' transform='rotate(38 56 18)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='17' rx='5' ry='7.6' transform='rotate(0 50 17)' fill='%23a78bfa'/%3E%3Cellipse cx='50' cy='9' rx='5' ry='7.6' transform='rotate(0 50 9)' fill='%23c4b5fd'/%3E%3C/svg%3E";
 // The name in its two colours: Stay in the app's gold, Purple in purple.
@@ -4395,6 +4411,8 @@ const APP_NAME='<span class="ac">Stay</span> <span class="nm-purple">Purple</spa
 // The scale's 🎁 and 🏛️ as they are on a purple day.
 const GIFT="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M12 46h76v46H12z' fill='%238b5cf6'/%3E%3Cpath d='M6 30h88v18H6z' fill='%23a78bfa'/%3E%3Cpath d='M42 30h16v62H42z' fill='%23ede9fe'/%3E%3Cpath d='M50 30C34 32 20 24 25 13c5-10 21-3 25 17zM50 30c16 2 30-6 25-17-5-10-21-3-25 17z' fill='none' stroke='%23ddd6fe' stroke-width='7'/%3E%3C/svg%3E";
 const TEMPLE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 8L96 33H4z' fill='%238b5cf6'/%3E%3Cpath d='M50 17L78 31H22z' fill='%235b21b6'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23c4b5fd'/%3E%3Cpath d='M14 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M12 41h12v4h-12zM12 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M30 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M28 41h12v4h-12zM28 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M46 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M44 41h12v4h-12zM44 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M62 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M60 41h12v4h-12zM60 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M78 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M76 41h12v4h-12zM76 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23a78bfa'/%3E%3Cpath d='M3 87h94v7H3z' fill='%237c3aed'/%3E%3C/svg%3E";
+// Beside the name: the plain 🏛️, and the purple one over it while the day is purple.
+const LOGO_IMG=`<span class="stoa-mark" aria-hidden="true"><span>🏛️</span><img src="${TEMPLE}" alt=""></span>`;
 function applyTheme(){
   document.body.classList.toggle('light',STATE.theme==='light');
 }
@@ -5773,26 +5791,32 @@ function restoreDeleted(binId){
 }
 
 /* ── HOW TAB 1 FEEDS TAB 2 ──────────────────────────────────────────────
-   Your hand still wins, but only until the list itself changes. Each manual
-   edit is stamped with the time it was made; the moment the planner is edited
-   after that, the planner takes the field back. So a number typed while the
-   list was half-written is respected, and editing the list afterwards is
-   respected too, without either silently outranking the other forever.
+   Your hand wins all day, for as long as it says more than the list does. A number of tasks typed at
+   or under what the list already counts is no news: it is dropped, and the field goes back to following
+   the list (so typing 0 or 1 means "go back to automatic"). It used to be dropped by ANY change to the
+   planner, so a pomodoro or a stopwatch quietly undid it.
+   The two ticks (morning, goals of the day) have no "more": yours stands until the tasks they are about
+   change (one ticked, one added), not because something else in the planner moved.
 
    On top of that the app refuses to help you undercount. It will not report
    fewer tasks than are actually on today's list, will not report fewer done
    than you have actually ticked, and will never let completed exceed the
    target — which is where the 200% came from.
-
-   Typing 0 in the target is the explicit way to say "go back to automatic".
    ──────────────────────────────────────────────────────────────────────── */
-function manualHolds(field){
-  const at=(STATE.today._manual||{})[field]||0;
-  return at>0&&at>=(STATE.planner._ts||0);
+function manualSig(field,s){return field==='flagCompleted'?s.flagsDone+'/'+s.flagsTotal:s.mornDone+'/'+s.mornTotal;}
+function manualHolds(field,s){
+  const m=STATE.today._manual||{},at=m[field]||0;
+  if(!(at>0))return false;
+  if(field==='completed'||field==='target'){
+    if((STATE.today[field]||0)>(field==='target'?s.total:s.done))return true;
+    delete m[field];return false;
+  }
+  return m[field+'Sig']!==undefined?m[field+'Sig']===manualSig(field,s):at>=(STATE.planner._ts||0);
 }
 function markManual(field){
-  STATE.today._manual=STATE.today._manual||{};
-  STATE.today._manual[field]=CLOCK.now();
+  const m=STATE.today._manual=STATE.today._manual||{};
+  m[field]=CLOCK.now();
+  if(field==='flagCompleted'||field==='morningCompleted')m[field+'Sig']=manualSig(field,plannerTodayStats());
 }
 /* When the day's flags went down, to the minute, so the Statistics can say what
    hour that usually is. Set each time the day comes to read as annihilated and
@@ -5840,26 +5864,24 @@ function syncPlannerToToday(){
   const s=plannerTodayStats();
   const before=JSON.stringify([STATE.today.target,STATE.today.completed,STATE.today.flagCompleted,STATE.today.morningCompleted]);
 
-  // TARGET — a manual 0 means "hand it back to the planner"
-  let target=(manualHolds('target')&&STATE.today.target>0)?STATE.today.target:s.total;
-  if(target<s.total)target=s.total;
+  // TARGET
+  const target=manualHolds('target',s)?STATE.today.target:s.total;
   STATE.today.target=target;
 
   // COMPLETED — the planner can only ever raise this, never hide work you did
-  let done=manualHolds('completed')?(STATE.today.completed||0):s.done;
-  if(done<s.done)done=s.done;
+  let done=manualHolds('completed',s)?STATE.today.completed:s.done;
   if(done>target)done=target;
   STATE.today.completed=done;
 
   // FLAGS — adding a new unfinished flagged reminder un-annihilates the day
-  STATE.today.flagCompleted=manualHolds('flagCompleted')?!!STATE.today.flagCompleted:s.annihilated;
+  STATE.today.flagCompleted=manualHolds('flagCompleted',s)?!!STATE.today.flagCompleted:s.annihilated;
   stampFlagTime();
 
   /* MORNING — the same idea, driven by the tasks you marked as part of the
      routine. Only when there are some: with none marked the planner has no
      opinion, and imposing one would untick the box for everyone who has always
      ticked it by hand. */
-  if(s.mornTotal>0&&!manualHolds('morningCompleted'))STATE.today.morningCompleted=s.morningDone;
+  if(s.mornTotal>0&&!manualHolds('morningCompleted',s))STATE.today.morningCompleted=s.morningDone;
 
   /* WORK — what was typed (a list of entries, like the rewards) plus what the timers counted on
      work-tagged tasks. Work before this existed was a single number: it becomes the first entry. */
@@ -7560,6 +7582,22 @@ function monthdayPicker(initial){
   return{el:wrap,get:()=>[...sel].sort((a,b)=>a-b)};
 }
 
+let _stoaWas=null;   // {day,p}: how much of it stood the last time it was drawn, so only what is new goes up
+function renderDayStoa(purple){
+  const done=STATE.today.completed||0,goal=STATE.today.target||0,left=Math.max(0,goal-done);
+  const p=purple?1:goal>0?Math.min(1,done/goal):0,R=(c,x,y,w,h)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  const parts=[R('d',18,119,284,9),R('c',30,110,260,9),
+    ...[0,1,2,3,4,5].map(i=>{const x=56+i*41.6;return R(i%2?'b':'a',x-8,53,16,54)+R('a',x-12,48,24,6)+R('a',x-12,104,24,6);}),
+    R('a',34,39,252,9),R('b',28,32,264,7),'<path class="c" d="M160 2L300 32H20z"/><path class="d" d="M160 11L254 29H66z"/>'];
+  const n=parts.length,same=_stoaWas&&_stoaWas.day===todayKey(),was=same?_stoaWas.p:p;
+  _stoaWas={day:todayKey(),p};
+  const box=dv('day-stoa'+(purple?' full':''));
+  box.innerHTML=`<svg viewBox="0 0 320 130" aria-hidden="true">${parts.map((x,i)=>{
+    const k=Math.max(0,Math.min(1,p*n-i)),k0=Math.max(0,Math.min(1,was*n-i));
+    return `<g${k>k0?' class="up1"':''} opacity="${(.12+.88*k).toFixed(2)}">${x}</g>`;}).join('')}</svg>`;
+  box.appendChild(dv('xs dim',p>=1?t('stoa-full'):!done?t('stoa-0'):t(left===1?'stoa-left-1':'stoa-left').replace('{n}',left)));
+  return box;
+}
 function renderPlanner(){
   const wrap=dv('');
   const tk=todayKey();
@@ -7602,7 +7640,7 @@ function renderPlanner(){
   if(weekNudge())wkBtn.classList.add('wk-sun');
   right.appendChild(gate(wkBtn,'weekReview'));
   right.appendChild(sbadge(dayStatus));
-  const taskCount=sp('md mo ac w7',`${s.done}/${s.total}`);const pctSpan=el('span','xs');pctSpan.style.opacity='.7';pctSpan.textContent=` (${dayPct}%)`;taskCount.appendChild(pctSpan);right.appendChild(taskCount);
+  const taskCount=sp('md mo ac w7',`${STATE.today.completed||0}/${STATE.today.target||0}`);const pctSpan=el('span','xs');pctSpan.style.opacity='.7';pctSpan.textContent=` (${dayPct}%)`;taskCount.appendChild(pctSpan);right.appendChild(taskCount);
   sr.appendChild(right);
   sum.appendChild(sr);
   const bits=[`${s.total} ${s.total===1?t('task-1'):t('tasks-lbl')}`];
@@ -7645,6 +7683,8 @@ function renderPlanner(){
   /* A goal already listed under the day's flags is not repeated here. Those are only known
      further down, so the place is kept and filled once they are. */
   const stripSpot=dv('');sum.appendChild(stripSpot);
+  sum.style.display='flex';sum.style.flexDirection='column';
+  sum.appendChild(renderDayStoa(dayStatus==='purple'));
   const inFlags=new Set();
   const fillStrip=()=>{
   const allOpen=GOAL_KINDS.flatMap(kind=>
@@ -12327,10 +12367,11 @@ function isPurpleDay(){
 let _tickAt=0,_wasPurple=false,_moodFrom=0,_moodT=0;
 function lavRain(){
   if(balStill())return;
-  document.querySelectorAll('.lav-rain').forEach(x=>x.remove());
-  const n=30,box=document.createElement('div');box.className='lav-rain';box.setAttribute('aria-hidden','true');
-  box.innerHTML=Array.from({length:n},(_,i)=>`<img src="${LAVENDER}" alt="" style="left:${Math.round(i*98/n+Math.random()*3)}%;height:${Math.round(28+Math.random()*30)}px;animation-delay:${(Math.random()*1.8).toFixed(2)}s">`).join('');
-  document.body.appendChild(box);setTimeout(()=>box.remove(),5800);
+  // Each call adds its own shower to the ones still falling; the limit is for an old phone.
+  if(document.querySelectorAll('.lav-rain').length>=8)return;
+  const n=110,box=document.createElement('div');box.className='lav-rain';box.setAttribute('aria-hidden','true');
+  box.innerHTML=Array.from({length:n},(_,i)=>`<img src="${LAVENDER}" alt="" style="left:${Math.round(i*98/n+Math.random()*3)}%;height:${Math.round(20+Math.random()*40)}px;animation-delay:${(Math.random()*2.4).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2).toFixed(2)}s">`).join('');
+  document.body.appendChild(box);setTimeout(()=>box.remove(),7200);
 }
 function barStuck(){
   const b=document.querySelector('.tabbar');
@@ -17202,7 +17243,7 @@ function renderRules(onClose){
   const top=es?[
     ['👋 Stay Purple en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
     ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
-    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','¿Día morado? El fondo y la balanza se ponen morados. 💜']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','Cada tarea levanta tu stoa 🏛️. ¿Día morado? Todo se tiñe de morado. 💜','¿Pones tú el número en Puntaje? Se queda, si es mayor que tus tareas hechas.']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
     ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
@@ -17210,7 +17251,7 @@ function renderRules(onClose){
   ]:[
     ['👋 Stay Purple in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
-    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Purple day? The background and the scale turn purple. 💜']],
+    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task builds your stoa 🏛️. Purple day? Everything turns purple. 💜','Type the number yourself in Score? It stays, if it is more than your finished tasks.']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
     ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
