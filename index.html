@@ -1183,9 +1183,7 @@ function applyFeatureGates(root){
    and Next walks forward again to the step that was waiting. */
 // The box has something in it, and the typing has stopped: the light can go on.
 const tutFilled=tag=>{const i=document.querySelector('[data-tut="'+tag+'"]');return !!(i&&i.value.trim())&&Date.now()-(TUT.typed[tag]||0)>800;};
-const tutTitled=()=>tutFilled('add-title');
 const tutFocus=sel=>()=>{const i=document.querySelector(sel);if(i)i.focus();};
-const tutFocusTitle=tutFocus('[data-tut="add-title"]');
 // An example already in the title, so the step is pressing, not typing. Left alone if something is written.
 const tutPrefill=v=>()=>{
   const i=document.querySelector('[data-tut="add-title"]');
@@ -1254,22 +1252,23 @@ const tutDiaryOpen=()=>{if(!document.querySelector('.diary-wrap')&&STATE.calSel)
 // Gone back to, the note has to be there to be pointed at; past it, it has to be put away.
 const tutDiaryBack=()=>{tutCalDay();tutDiaryOpen();};
 const tutDiaryAway=()=>{tutCalDay();tutDiaryClose();};
-// Part 1 leaves its 🏁 open to be the step here. Someone who skipped or finished it makes one.
 // The day the history editor opens on: a day already over is what it is for, and today is still running.
 const tutYesterday=()=>{const d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()-1);return isoDate(d);};
 const tutHistDay=()=>{STATE.calSel=tutYesterday();render();};
-const tutHasStep=()=>{const tk=todayKey();return reminders().some(r=>r.flagged&&!r.done&&r.completedOn!==tk&&r.due&&r.due<=tk);};
-// In a goal's task list, the button of the open 🏁: the step just made for it.
-const tutPickBtn=()=>{
-  const tk=todayKey(),r=reminders().find(x=>x.flagged&&!x.done&&x.completedOn!==tk&&x.due&&x.due<=tk);
-  return r&&document.querySelector('[data-tut-pick="'+r.id+'"]');
+/* This week's goal form, filled in with one Stay Purple counts by itself: days out of the red, which the
+   first part has just taught. With the week's last day left that would be met on the spot, so there it is
+   hours asleep. Run on every tick too: any redraw makes the form again, empty. */
+const tutGoalSleep=()=>goalSpanDays('week',todayKey())<2;
+const tutGoalForm=()=>{
+  const span=goalSpanDays('week',todayKey()),ty=span<2?'sleep':'days',n=String(span<2?7:Math.max(2,span-1));
+  if(goalsInProgress('week')>=GOAL_MAX.week)return;
+  if(!_gaOpen.week||_gaType.week!==ty){_gaOpen.week=true;_gaType.week=ty;render();}
+  const f=document.querySelector('[data-tut="goal-form"]');if(!f)return;
+  const h=f.querySelector('[data-tut="goal-hab"]'),i=f.querySelector('input[type=number]');
+  if(ty==='days'&&h&&h.value!=='day'){h.value='day';h.dispatchEvent(new Event('change',{bubbles:true}));}
+  if(i&&i.value!==n){i.value=n;i.dispatchEvent(new Event('input',{bubbles:true}));}
 };
-// This week's goal form on "hours asleep", with a number that fits the days left (7 h a night).
-const tutGoalAuto=()=>{
-  _gaOpen.week=true;_gaType.week='sleep';render();
-  const n=document.querySelector('[data-tut="goal-form"] input[type=number]');
-  if(n){n.value=String(7*goalSpanDays('week',todayKey()));n.dispatchEvent(new Event('input',{bubbles:true}));}
-};
+const tutGoalShut=()=>{_gaOpen.week=false;_gaType.week=null;render();};
 // The button the form offers once it has understood a date in the title.
 const tutChip=()=>{const b=document.querySelector('[data-tut="add-nlp"]');return !!b&&b.style.display!=='none';};
 const TUT_STAGES={
@@ -1305,7 +1304,7 @@ const TUT_STAGES={
     {id:'tick',    target:c=>c.nextOpen(),                  text:'tut1-tick',  latch:true, done:c=>c.doneN()>=1},
     {id:'half',    tab:'plan', target:'[data-tut="day-card"]', text:'tut1-half', manual:true, look:true, latch:true, done:c=>c.doneN()>=2||!!(TUT.run&&TUT.run.seenHalf)},
     {id:'tick2',   target:c=>c.nextOpen(),                  text:'tut1-tick2', latch:true, done:c=>c.doneN()>=2},
-    // Ends on the day at its best. (The goals tour makes its own 🏁 step when none is open: see tutHasStep.)
+    // Ends on the day at its best.
     {id:'end',     tab:'plan', target:'[data-tut="day-card"]', text:'tut1-end', manual:true},
     // Pressing the title opens the rules; closing them is enough to move on (Next still works).
     {id:'prefs',   tab:'plan', target:'[data-tut="title-btn"]', text:'tut1-prefs', manual:true, free:true, enter:()=>tutHintSeen(),
@@ -1343,26 +1342,14 @@ const TUT_STAGES={
                    after:()=>{STATE.tlOpen=null;STATE.tlEdit=null;render();}},
     {id:'tlBack',  target:'[data-tut="tab-plan"]',          text:'tut2-back',   latch:true, done:()=>STATE.tab==='plan'},
     {id:'goals',   tab:'plan', target:'[data-tut="goal-tiles"]', text:'tut2-goals', temp:true, latch:true, done:()=>STATE.showGoals},
-    {id:'goalAdd', target:'[data-tut="goal-in"]', soft:true, win:'showGoals', enter:()=>{_gaOpen.week=true;_gaType.week='manual';render();tutFocus('[data-tut="goal-in"]')();}, text:'tut2-goaladd',
-                   done:c=>c.newGoals()>0||tutFilled('goal-in')},
-    {id:'goalGo',  target:'[data-tut="goal-go"]', soft:true, win:'showGoals', text:'tut2-goalgo', done:c=>c.newGoals()>0},
-    // The 🏁 from the first part is the step. With none open the + would find nothing: one
-    // is made here, for today and flagged, because only that puts the goal on the plan.
-    {id:'stepPlus',tab:'plan', target:'[data-tut="add"]', text:'tut2-stepplus', keep:()=>{STATE.addPrefill={flag:true};},
-                   done:c=>tutHasStep()||STATE.showAddForm||c.count()>=1},
-    {id:'stepType',...tutForm(3), target:'[data-tut="add-title"]', soft:true, enter:tutFocusTitle, text:'tut2-steptype', done:c=>tutHasStep()||c.count()>=1||tutTitled()},
-    {id:'stepGo',  ...tutForm(3), target:'[data-tut="add-go"]',    soft:true, text:'tut1-add',  done:c=>tutHasStep()||c.count()>=1},
-    {id:'goalBack',tab:'plan', target:'[data-tut="goal-tiles"]', text:'tut2-goalback', temp:true, latch:true, done:()=>STATE.showGoals},
-    // A replay may have no goal, so no +: it shows where one goes.
-    {id:'goalLink',target:()=>document.querySelector('[data-tut="goal-link"]')||document.querySelector('[data-tut="goal-open"]')||document.querySelector('[data-tut="goal-in"]'),
-                   win:'showGoals', press:true, temp:true, text:'tut2-link'},
-    // Light the step itself, not the whole list: by now more than one task carries a 🏁.
-    {id:'goalPick',target:()=>tutPickBtn()||document.querySelector('[data-tut="goal-pick"]'), win:'showGoals', soft:true, latch:true, text:'tut2-pick', done:c=>c.linked()>0},
-    {id:'goalDone',target:'[data-tut="goal-chips"]', win:'showGoals', text:'tut2-linked', manual:true, look:true},
-    // The other kind of goal, the one Stay Purple counts: its form is open and filled in, to be created or passed on.
-    {id:'goalAuto',target:'[data-tut="goal-form"]', win:'showGoals', text:'tut2-goalauto', manual:true, free:true, enter:tutGoalAuto, show:tutGoalAuto,
-                   auto:()=>TUT.run.ctx.newGoals(), after:()=>{_gaOpen.week=false;_gaType.week=null;tutClose('showGoals')();}},
-    {id:'goalHow', tab:'plan', target:'[data-tut="flag-box"]', text:'tut2-goalhow', manual:true, look:true},
+    // One goal, already written: one thing to press and nothing to type, so nothing to get wrong. The rest
+    // of the page takes no presses. Next goes on without making it.
+    {id:'goalAdd', target:'[data-tut="goal-go"]', win:'showGoals', manual:true, latch:true, enter:tutGoalForm, keep:tutGoalForm, show:tutGoalForm,
+                   text:'tut2-goaladd', altIf:tutGoalSleep, altText:'tut2-goalauto', done:c=>c.newGoals()>0, after:tutGoalShut},
+    // Passed over with no goal to show it on.
+    {id:'goalLink',target:'[data-tut="goal-link"]', win:'showGoals', manual:true, look:true, text:'tut2-link', done:()=>!goals().some(g=>!g.doneOn&&!g.closed)},
+    {id:'goalMore',target:'[data-tut="goal-open"]', win:'showGoals', manual:true, look:true, text:'tut2-goalmore'},
+    {id:'goalHow', tab:'plan', target:'[data-tut="goal-tiles"]', text:'tut2-goalhow', manual:true, look:true},
     {id:'next2',   manual:true, choice:true,                text:'tut2-next'}
   ],
   3:[
@@ -1452,7 +1439,7 @@ const TOURS={
   vac:{custom:[{id:'vacNote',tab:'score',target:'[data-tut="vac-card"]',manual:true,free:true,text:'tour-vac-note'}],
        when:()=>!!TUT.poked.vac},
   stats:{ids:['balance','stats','tlCard','tlRow','tlEntry','statsIn'],when:()=>STATE.tab==='stats'},
-  goals:{ids:['goalAdd','goalGo','stepPlus','stepType','stepGo','goalBack','goalLink','goalPick','goalDone','goalAuto','goalHow'],when:()=>!!STATE.showGoals},
+  goals:{ids:['goalAdd','goalLink','goalMore','goalHow'],when:()=>!!STATE.showGoals},
   diary:{ids:['month','diary','dTitle','dTpl','dSaved','dHist','dHistIn'],when:()=>STATE.tab==='diary'},
   week:{ids:['weekIn'],when:()=>!!STATE.showWeek},
   list:{custom:[{id:'listNote',tab:'plan',target:'[data-tut="view-ctrl"]',manual:true,free:true,play:true,text:'tour-list-note'}],
@@ -1473,6 +1460,12 @@ const TOURS={
 };
 // When something it watches was last typed in, so the light waits for the typing to stop.
 document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.tut)TUT.typed[e.target.dataset.tut]=Date.now();},true);
+// Esc on "what would you like to skip?" is going back to the tutorial, not closing what is behind it.
+document.addEventListener('keydown',e=>{
+  const run=TUT.run;if(e.key!=='Escape'||!run||!run.skipping||run.paused)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  run.skipping=false;run.shown='';tutTick();
+},true);
 // A 'press' step: the lit thing was pressed.
 document.addEventListener('click',e=>{
   const run=TUT.run;if(!run||run.hintOnly||run.hint||run.peek!=null)return;
@@ -1492,7 +1485,6 @@ function tutCtx(run){
   const first=()=>mineAll().reduce((a,b)=>!a||(+new Date(b.created||0))<=(+new Date(a.created||0))?b:a,null);
   return{mineAll,count:()=>mineAll().length,
     newGoals:()=>goals().filter(g=>!run.known.has(g.id)).length,
-    linked:()=>reminders().filter(r=>goalIdsServed(r).some(id=>!run.known.has(id))).length,
     doneN:()=>mineAll().filter(isDone).length,
     flagOpen:()=>{const m=mineAll().find(r=>r.flagged);return !m||!isDone(m);},
     // The first task made: its ⏱ to start, its ⏹ to end, and whether each has happened.
@@ -1755,7 +1747,10 @@ function tutPaint(step){
   const top=document.createElement('div');top.className='tut-top';top.appendChild(hd);b.appendChild(top);
   const quiet=(label,fn)=>{const x=document.createElement('button');x.textContent=label;x.onclick=fn;top.appendChild(x);};
   const pauseBtn=()=>quiet(t('tut-pause'),()=>tutPause(true));
-  const skipBtn=()=>quiet(t('tut-skip'),()=>{run.skipping=true;run.shown='';tutTick();});
+  const skipBtn=()=>quiet(t('tut-skip'),()=>{
+    // The keyboard would go on writing, or press Enter, in the box behind the question.
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    run.skipping=true;run.skipAt=step;run.shown='';tutTick();});
   // How much is left, without numbers to read: a thin bar that fills up.
   if(run.steps.length>1){
     const i=Math.max(0,run.steps.indexOf(step)),pct=Math.round((i+1)/run.steps.length*100);
@@ -1819,9 +1814,12 @@ function tutTick(){
   pill.style.display=run.paused&&!run.hint&&!away?'':'none';
   if(away||(run.paused&&!run.hint)){L.style.display='none';return;}
   const peek=run.peek!=null&&!run.hint;
-  const step=run.hint||(peek?run.steps[run.peek]:tutActive(run));
+  // While it asks what to skip, everything waits: no step moves on, no window opens, nothing behind can be pressed.
+  const ask=run.skipping&&!run.hint&&!!run.skipAt;
+  const step=run.hint||(ask?run.skipAt:peek?run.steps[run.peek]:tutActive(run));
   if(!step){tutFinish();return;}
   L.style.display='';
+  if(!ask){
   // Back to the page this step lives on, if a pause wandered off it, or left a window open.
   // Only ever one window: going back opens this step's, and the last one must not stay behind it.
   if(step.tab||step.win||peek){
@@ -1859,6 +1857,7 @@ function tutTick(){
     run.peekIn=null;
     if(step.keep)step.keep();
   }
+  }
   const key=step.id+'|'+STATE.lang+'|'+run.skipping+'|'+(step.altIf&&step.altIf()?1:0);
   if(run.shown!==key){run.shown=key;tutPaint(step);}
 
@@ -1895,6 +1894,11 @@ function tutTick(){
   };
 
   L.cover.style.display='none';
+  if(ask){
+    L.classList.remove('has-x');[L.ctx,L.ring,L.hand,dL,dR,dB].forEach(e=>{e.style.display='none';});
+    dT.style.pointerEvents='';box(dT,0,0,vw,vh);place((vw-bw)/2,(vh-bh)/2);
+    return;
+  }
   // The card or window the thing lives in: dimmed less than the rest of the page.
   let ctxEl=null,cxOv=false;
   if(el){
@@ -2811,16 +2815,11 @@ en:{
   'tut2-tlrow':'Tap a task to see each time you timed it.',
   'tut2-tlentry':'Each time lives here. ✎ fixes its day or minutes, ↪ moves it to another task, ✕ deletes it.',
   'tut2-goals':'Your 🏁 today is surely a step toward something bigger: a goal for the week, the quarter or the year. Let\'s set it. Tap here.',
-  'tut2-goaladd':'Write a goal you can measure for this week: "Run 5 km on Saturday" or "Read 50 pages".',
-  'tut2-goalgo':'Tap "+ Add goal".',
-  'tut2-stepplus':'Goals are reached in steps. Make the first one, for today: tap the ＋.',
-  'tut2-steptype':'Write a small step you will really do today. I already gave it the 🏁🏆🏁 tag.',
-  'tut2-goalback':'Tap a box to go back to your goals.',
-  'tut2-goalhow':'Your goal is now in Goals to annihilate, with its step beside it.\nTick the step in the list. This box is for the day you reach the goal.\nNo ideas? In Goals, 🪄 writes the one you are closest to.',
-  'tut2-link':'This ＋ links tasks to your goal. Tap it.',
-  'tut2-pick':'Tap your step to link it to the goal.',
-  'tut2-linked':'Done: your 🏁 is now a step toward your goal.\nIdea: move one step toward your goals every day.\nYou can also link from ✏️ on any task.',
-  'tut2-goalauto':'Stay Purple can also count goals for you 🤖\nExample: your hours asleep. Reach the number and it ticks itself.\nTap "Create", or Next if you do not want it.',
+  'tut2-goaladd':'I wrote you an easy goal: days without red this week.\nIt counts itself 🤖 and is ticked when you get there.\nTap "Create", or Next if you do not want it.',
+  'tut2-goalmore':'Make more goals here.\nIn the list, ☑️ Manual is one you write and tick yourself.\nNo ideas? 🪄 writes the one you are closest to.',
+  'tut2-goalhow':'Here you see how many you have reached. Tap a box to go back to your goals.',
+  'tut2-link':'Does a task bring you closer to a goal? Link it with this ＋.',
+  'tut2-goalauto':'I wrote you an easy goal: hours asleep.\nIt counts itself 🤖 and is ticked when you get there.\nTap "Create", or Next if you do not want it.',
   'tut2-next':'Done ✅\nStill to come: calendars, diary, stats and more. Now or tomorrow?',
   'tut3-hi':'Last part 💜\nYour day and your history: calendar, diary, stats and the full form.',
   'tut2-sleep':'Write how long you slept last night, like 7h30m. Sleep adds points; a late night takes them away.',
@@ -2970,7 +2969,7 @@ en:{
   'goal-week-none':'No weekly goal right now',
   'goal-day-done':'Goals annihilated!','goal-day-done-sub':'Every flag of the day is down.',
   'goal-worth':'worth','goal-steady':'does not go down','goal-tomorrow':'tomorrow','goal-past-due':'⚠ was due',
-  'goal-full':'Limit reached.','ga-btn':'🤖 Automatic goal','ga-err-met':'You already meet that today. Write a bigger one.','ga-follows':'The goal follows this task by itself','ga-err-hours':'Does not fit: this goal lasts {d} days, that is, {m} hours.','ga-err-avgmax':'An average cannot go past {m}.','ga-task-search':'Search tasks (name or notes). Pick one or more: they add up.','ga-task-change':'edit','ga-t-manual':'☑️ Manual (you tick it)','ga-edit':'Edit goal','ga-edit-note':'Change the number or the tasks. It keeps its start and what it has so far. To measure something else, delete it and write another.','ga-task-none':'No task says that.','ga-task-pick':'Pick a task.','ga-t-avg':'📉 Daily average','ga-n-avg':'Goal (per day)','ga-m-sleep':'😴 Hours asleep','ga-m-work':'💼 Hours of work','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Nights slept late (%)','ga-m-early':'🛏️ Nights slept early (%)','ga-dir-down':'Bring it down to','ga-dir-up':'Raise it to','ga-win':'Over the last {n} days','ga-err-data':'Not enough logged days yet to measure that.','ga-title-avg-down':'Bring {m} down to {n}{u} a day ({w} days)','ga-title-avg-up':'Raise {m} to {n}{u} a day ({w} days)','ga-prog-avg':'Last {w} days: {c}{u} · goal {n}{u}','ga-prog-avg-nodata':'Not enough logged days','ga-prog-avg-new':'Day {d} of {w}: {c}{u} · goal {n}{u}','ga-prog-avg-day0':'Measured from today, for {w} days · goal {n}{u}','gc-ttl':'Goal closed','gc-sub':'A quarter of the {b} you had banked','gc-retry':'Try again: {t}','gc-close':'Close','ga-auto-tip':'It marks itself done','ga-t-hours':'⏱ Hours of a task','ga-t-times':'✔ Times I do a task','ga-t-taskdays':'📅 Days doing a task','ga-t-days':'📅 Days doing a habit','ga-t-without':'🚫 Days without…','ga-t-streak':'🔥 Reach a streak','ga-t-work':'💼 Hours of work','ga-t-sleep':'😴 Hours asleep','ga-title-sleep':'Sleep {n} h','ga-n-hours':'Hours','ga-n-times':'Times','ga-n-days':'Days','ga-n-streak':'Streak to reach','ga-mode-total':'In total (any days)','ga-mode-row':'In a row','ga-create':'Create','ga-no-task':'No open tasks.','ga-err-n':'Write a number.','ga-err-span':'Does not fit: this goal lasts only {n} days.','ga-err-streak':'You are at {c}. The most you can reach is {m}.','ga-hint-streak':'You are at {c} now.','ga-bank-line':'🏦 {b} in the bank · if it ends early: {p}','ga-closed':'Closed: +{p} (25% of {b})','ga-nofit':'can no longer be reached','ga-title-hours':'{n} h of {t}','ga-title-times':'{n}× {t}','ga-title-taskdays':'{n} days of {t}','ga-title-days':'{n} days of {h}','ga-title-row':'{n} days in a row: {h}','ga-title-streak':'Reach {n} days: {h}','ga-title-work':'{n} h of work','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} times','ga-prog-days':'{c} / {n} days','ga-prog-streak':'Streak {c} / {n}','ga-auto-note':'Automatic goals count only what you do after you write them (what you already did today counts, but a goal you already meet cannot be written), and mark themselves done. Goals of days pay 1,000 per day, all at once on reaching the number; if the period ends first or a run in a row breaks, you get 25% of the bank. An average pays 1,000 for each day of its window (30 days = 30,000), whatever the period.','goal-carried':'⚠ carried over from last period',
+  'goal-full':'Limit reached.','ga-btn':'🤖 Automatic goal','ga-err-met':'You already meet that today. Write a bigger one.','ga-follows':'The goal follows this task by itself','ga-err-hours':'Does not fit: this goal lasts {d} days, that is, {m} hours.','ga-err-avgmax':'An average cannot go past {m}.','ga-task-search':'Search tasks (name or notes). Pick one or more: they add up.','ga-task-change':'edit','ga-t-manual':'☑️ Manual (you tick it)','ga-edit':'Edit goal','ga-edit-note':'Change the number or the tasks. It keeps its start and what it has so far. To measure something else, delete it and write another.','ga-task-none':'No task says that.','ga-task-pick':'Pick a task.','ga-t-avg':'📉 Daily average','ga-n-avg':'Goal (per day)','ga-m-sleep':'😴 Hours asleep','ga-m-work':'💼 Hours of work','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Nights slept late (%)','ga-m-early':'🛏️ Nights slept early (%)','ga-dir-down':'Bring it down to','ga-dir-up':'Raise it to','ga-win':'Over the last {n} days','ga-err-data':'Not enough logged days yet to measure that.','ga-title-avg-down':'Bring {m} down to {n}{u} a day ({w} days)','ga-title-avg-up':'Raise {m} to {n}{u} a day ({w} days)','ga-prog-avg':'Last {w} days: {c}{u} · goal {n}{u}','ga-prog-avg-nodata':'Not enough logged days','ga-prog-avg-new':'Day {d} of {w}: {c}{u} · goal {n}{u}','ga-prog-avg-day0':'Measured from today, for {w} days · goal {n}{u}','gc-ttl':'Goal closed','gc-sub':'A quarter of the {b} you had banked','gc-retry':'Try again: {t}','gc-close':'Close','ga-auto-tip':'It marks itself done','ga-t-hours':'⏱ Hours of a task','ga-t-times':'✔ Times I do a task','ga-t-taskdays':'📅 Days doing a task','ga-t-days':'📅 Days doing a habit','ga-t-without':'🚫 Days without…','ga-t-streak':'🔥 Reach a streak','ga-t-work':'💼 Hours of work','ga-t-sleep':'😴 Hours asleep','ga-title-sleep':'Sleep {n} h','ga-n-hours':'Hours','ga-n-times':'Times','ga-n-days':'Days','ga-n-streak':'Streak to reach','ga-mode-total':'In total (any days)','ga-mode-row':'In a row','ga-create':'Create','ga-no-task':'No open tasks.','ga-err-n':'Write a number.','ga-err-span':'Does not fit: this goal lasts only {n} days.','ga-err-streak':'You are at {c}. The most you can reach is {m}.','ga-hint-streak':'You are at {c} now.','ga-bank-line':'🏦 {b} in the bank · if it ends early: {p}','ga-closed':'Closed: +{p} (25% of {b})','ga-nofit':'can no longer be reached','ga-title-hours':'{n} h of {t}','ga-title-times':'{n}× {t}','ga-title-taskdays':'{n} days of {t}','ga-title-days':'{n} days of {h}','ga-title-nored':'{n} days without red','ga-title-row':'{n} days in a row: {h}','ga-title-streak':'Reach {n} days: {h}','ga-title-work':'{n} h of work','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} times','ga-prog-days':'{c} / {n} days','ga-prog-streak':'Streak {c} / {n}','ga-auto-note':'Automatic goals count only what you do after you write them (what you already did today counts, but a goal you already meet cannot be written), and mark themselves done. Goals of days pay 1,000 per day, all at once on reaching the number; if the period ends first or a run in a row breaks, you get 25% of the bank. An average pays 1,000 for each day of its window (30 days = 30,000), whatever the period.','goal-carried':'⚠ carried over from last period',
   'goal-done-toggle':'Finished ({n})',
   'goal-note':'Every goal has its own clock from the day you write it (a week, three months, a year): it pays base × the days it still has. Finish early, earn more; writing it late costs nothing. These add to your total score, not to the day.',
   'rem-subtasks':'subtasks','rem-collapse':'Hide subtasks','rem-expand':'Show subtasks',
@@ -3193,16 +3192,11 @@ es:{
   'tut2-tlrow':'Toca una tarea para ver cada vez que la cronometraste.',
   'tut2-tlentry':'Cada vez queda aquí. ✎ corrige el día o los minutos, ↪ lo pasa a otra tarea y ✕ lo borra.',
   'tut2-goals':'Tu 🏁 de hoy seguro es un paso hacia algo más grande: una meta de la semana, del trimestre o del año. Vamos a ponerla. Toca aquí.',
-  'tut2-goaladd':'Escribe una meta que puedas medir esta semana: «Correr 5 km el sábado» o «Leer 50 páginas».',
-  'tut2-goalgo':'Toca «+ Agregar meta».',
-  'tut2-stepplus':'Las metas se cumplen con pasos. Crea el primero, para hoy: toca el ＋.',
-  'tut2-steptype':'Escribe un paso chiquito que sí vayas a hacer hoy. Ya le puse el tag 🏁🏆🏁.',
-  'tut2-goalback':'Toca un cuadrito para volver a tus metas.',
-  'tut2-goalhow':'Tu meta ya salió en Metas por exterminar, con su paso al lado.\nEl paso se marca en Pendientes. Esta casilla es para el día que cumplas la meta.\n¿Sin ideas? En Metas, 🪄 te pone la que tienes más cerca.',
-  'tut2-link':'Este ＋ liga tareas a tu meta. Tócalo.',
-  'tut2-pick':'Toca tu paso para ligarlo a la meta.',
-  'tut2-linked':'Listo: tu 🏁 ya es un paso hacia tu meta.\nIdea: cada día avanza un paso hacia tus metas.\nTambién se liga con ✏️ en cualquier tarea.',
-  'tut2-goalauto':'Stay Purple también cuenta metas por ti 🤖\nEjemplo: tus horas dormidas. Al llegar al número, se marca sola.\nToca «Crear», o Siguiente si no la quieres.',
+  'tut2-goaladd':'Te escribí una meta fácil: días sin rojo esta semana.\nSe cuenta sola 🤖 y se marca al llegar.\nToca «Crear», o Siguiente si no la quieres.',
+  'tut2-goalmore':'Aquí creas más metas.\nEn la lista, ☑️ Manual es la que tú escribes y tú marcas.\n¿Sin ideas? 🪄 te pone la que tienes más cerca.',
+  'tut2-goalhow':'Aquí ves cuántas llevas. Toca un cuadrito para volver a tus metas.',
+  'tut2-link':'¿Una tarea te acerca a una meta? Lígala con este ＋.',
+  'tut2-goalauto':'Te escribí una meta fácil: horas dormidas.\nSe cuenta sola 🤖 y se marca al llegar.\nToca «Crear», o Siguiente si no la quieres.',
   'tut2-next':'Listo ✅\nFalta: calendarios, diario, estadísticas y más. ¿Ahora o mañana?',
   'tut3-hi':'Última parte 💜\nTu día y tu historia: calendario, diario, estadísticas y el formulario completo.',
   'tut2-sleep':'Apunta cuánto dormiste anoche, como 7h30m. Dormir suma puntos; desvelarte los quita.',
@@ -3352,7 +3346,7 @@ es:{
   'goal-week-none':'Sin meta semanal',
   'goal-day-done':'¡Metas exterminadas!','goal-day-done-sub':'Cayeron todas las banderas de hoy.',
   'goal-worth':'vale','goal-steady':'no baja','goal-tomorrow':'mañana','goal-past-due':'⚠ era para',
-  'goal-full':'Límite alcanzado.','ga-btn':'🤖 Meta automática','ga-err-met':'Eso ya lo cumples hoy. Escribe una más grande.','ga-follows':'La meta sigue esta tarea sola','ga-err-hours':'No cabe: esta meta dura {d} días, es decir, {m} horas.','ga-err-avgmax':'Un promedio no puede pasar de {m}.','ga-task-search':'Buscar tareas (nombre o notas). Elige una o más: se suman.','ga-task-change':'modificar','ga-t-manual':'☑️ Manual (la marcas tú)','ga-edit':'Editar meta','ga-edit-note':'Cambia el número o las tareas. Conserva su inicio y lo que lleva. Para medir otra cosa, bórrala y escribe otra.','ga-task-none':'Ninguna tarea dice eso.','ga-task-pick':'Elige una tarea.','ga-t-avg':'📉 Promedio por día','ga-n-avg':'Meta (por día)','ga-m-sleep':'😴 Horas dormidas','ga-m-work':'💼 Horas de trabajo','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Noches de trasnoche (%)','ga-m-early':'🛏️ Noches de dormir temprano (%)','ga-dir-down':'Bajar a','ga-dir-up':'Subir a','ga-win':'En los últimos {n} días','ga-err-data':'Aún faltan días registrados para medirlo.','ga-title-avg-down':'Bajar {m} a {n}{u} al día ({w} días)','ga-title-avg-up':'Subir {m} a {n}{u} al día ({w} días)','ga-prog-avg':'Últimos {w} días: {c}{u} · meta {n}{u}','ga-prog-avg-nodata':'Faltan días registrados','ga-prog-avg-new':'Día {d} de {w}: {c}{u} · meta {n}{u}','ga-prog-avg-day0':'Se mide desde hoy, por {w} días · meta {n}{u}','gc-ttl':'Meta cerrada','gc-sub':'Una cuarta parte de los {b} que llevabas','gc-retry':'Intentar otra vez: {t}','gc-close':'Cerrar','ga-auto-tip':'Se marca sola','ga-t-hours':'⏱ Horas de una tarea','ga-t-times':'✔ Veces que hago una tarea','ga-t-taskdays':'📅 Días haciendo una tarea','ga-t-days':'📅 Días con un hábito','ga-t-without':'🚫 Días sin…','ga-t-streak':'🔥 Llegar a una racha','ga-t-work':'💼 Horas de trabajo','ga-t-sleep':'😴 Horas dormidas','ga-title-sleep':'Dormir {n} h','ga-n-hours':'Horas','ga-n-times':'Veces','ga-n-days':'Días','ga-n-streak':'Racha a la que llegar','ga-mode-total':'En total (cualquier día)','ga-mode-row':'Seguidos','ga-create':'Crear','ga-no-task':'No hay tareas abiertas.','ga-err-n':'Escribe un número.','ga-err-span':'No cabe: esta meta dura solo {n} días.','ga-err-streak':'Vas en {c}. Lo más que puedes alcanzar es {m}.','ga-hint-streak':'Hoy vas en {c}.','ga-bank-line':'🏦 {b} en el banco · si se corta: {p}','ga-closed':'Cerrada: +{p} (25% de {b})','ga-nofit':'ya no alcanza','ga-title-hours':'{n} h de {t}','ga-title-times':'{n} veces {t}','ga-title-taskdays':'{n} días de {t}','ga-title-days':'{n} días de {h}','ga-title-row':'{n} días seguidos: {h}','ga-title-streak':'Llegar a {n} días: {h}','ga-title-work':'{n} h de trabajo','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} veces','ga-prog-days':'{c} / {n} días','ga-prog-streak':'Racha {c} / {n}','ga-auto-note':'Las metas automáticas cuentan solo lo que haces después de escribirlas (lo que ya hiciste hoy sí cuenta, pero no se puede escribir una meta que ya cumples), y se marcan solas. Las de días pagan 1,000 por día, todo junto al llegar al número; si se acaba el periodo antes o se rompen los días seguidos, te dan el 25% del banco. Las de promedio pagan 1,000 por cada día de su ventana (30 días = 30,000), sin importar el periodo.','goal-carried':'⚠ arrastrada del periodo anterior',
+  'goal-full':'Límite alcanzado.','ga-btn':'🤖 Meta automática','ga-err-met':'Eso ya lo cumples hoy. Escribe una más grande.','ga-follows':'La meta sigue esta tarea sola','ga-err-hours':'No cabe: esta meta dura {d} días, es decir, {m} horas.','ga-err-avgmax':'Un promedio no puede pasar de {m}.','ga-task-search':'Buscar tareas (nombre o notas). Elige una o más: se suman.','ga-task-change':'modificar','ga-t-manual':'☑️ Manual (la marcas tú)','ga-edit':'Editar meta','ga-edit-note':'Cambia el número o las tareas. Conserva su inicio y lo que lleva. Para medir otra cosa, bórrala y escribe otra.','ga-task-none':'Ninguna tarea dice eso.','ga-task-pick':'Elige una tarea.','ga-t-avg':'📉 Promedio por día','ga-n-avg':'Meta (por día)','ga-m-sleep':'😴 Horas dormidas','ga-m-work':'💼 Horas de trabajo','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Noches de trasnoche (%)','ga-m-early':'🛏️ Noches de dormir temprano (%)','ga-dir-down':'Bajar a','ga-dir-up':'Subir a','ga-win':'En los últimos {n} días','ga-err-data':'Aún faltan días registrados para medirlo.','ga-title-avg-down':'Bajar {m} a {n}{u} al día ({w} días)','ga-title-avg-up':'Subir {m} a {n}{u} al día ({w} días)','ga-prog-avg':'Últimos {w} días: {c}{u} · meta {n}{u}','ga-prog-avg-nodata':'Faltan días registrados','ga-prog-avg-new':'Día {d} de {w}: {c}{u} · meta {n}{u}','ga-prog-avg-day0':'Se mide desde hoy, por {w} días · meta {n}{u}','gc-ttl':'Meta cerrada','gc-sub':'Una cuarta parte de los {b} que llevabas','gc-retry':'Intentar otra vez: {t}','gc-close':'Cerrar','ga-auto-tip':'Se marca sola','ga-t-hours':'⏱ Horas de una tarea','ga-t-times':'✔ Veces que hago una tarea','ga-t-taskdays':'📅 Días haciendo una tarea','ga-t-days':'📅 Días con un hábito','ga-t-without':'🚫 Días sin…','ga-t-streak':'🔥 Llegar a una racha','ga-t-work':'💼 Horas de trabajo','ga-t-sleep':'😴 Horas dormidas','ga-title-sleep':'Dormir {n} h','ga-n-hours':'Horas','ga-n-times':'Veces','ga-n-days':'Días','ga-n-streak':'Racha a la que llegar','ga-mode-total':'En total (cualquier día)','ga-mode-row':'Seguidos','ga-create':'Crear','ga-no-task':'No hay tareas abiertas.','ga-err-n':'Escribe un número.','ga-err-span':'No cabe: esta meta dura solo {n} días.','ga-err-streak':'Vas en {c}. Lo más que puedes alcanzar es {m}.','ga-hint-streak':'Hoy vas en {c}.','ga-bank-line':'🏦 {b} en el banco · si se corta: {p}','ga-closed':'Cerrada: +{p} (25% de {b})','ga-nofit':'ya no alcanza','ga-title-hours':'{n} h de {t}','ga-title-times':'{n} veces {t}','ga-title-taskdays':'{n} días de {t}','ga-title-days':'{n} días de {h}','ga-title-nored':'{n} días sin rojo','ga-title-row':'{n} días seguidos: {h}','ga-title-streak':'Llegar a {n} días: {h}','ga-title-work':'{n} h de trabajo','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} veces','ga-prog-days':'{c} / {n} días','ga-prog-streak':'Racha {c} / {n}','ga-auto-note':'Las metas automáticas cuentan solo lo que haces después de escribirlas (lo que ya hiciste hoy sí cuenta, pero no se puede escribir una meta que ya cumples), y se marcan solas. Las de días pagan 1,000 por día, todo junto al llegar al número; si se acaba el periodo antes o se rompen los días seguidos, te dan el 25% del banco. Las de promedio pagan 1,000 por cada día de su ventana (30 días = 30,000), sin importar el periodo.','goal-carried':'⚠ arrastrada del periodo anterior',
   'goal-done-toggle':'Terminadas ({n})',
   'goal-note':'Cada meta lleva su propio reloj desde el día que la escribes (una semana, tres meses, un año): vale base × los días que le quedan. Termínala pronto y vale más; escribirla tarde no te cuesta nada. Suman a tu puntaje total, no al día.',
   'rem-subtasks':'subtareas','rem-collapse':'Ocultar subtareas','rem-expand':'Ver subtareas',
@@ -7233,7 +7227,7 @@ function gaTitleRaw(a){
   if(a.t==='avg')return t(a.dir==='down'?'ga-title-avg-down':'ga-title-avg-up').replace('{m}',gaMetricName(a.m)).replace('{n}',gaFmt(a.n)).replace('{u}',gaUnit(a.m)).replace('{w}',a.win);
   if(a.t==='streak')return t('ga-title-streak').replace('{n}',a.n).replace('{h}',medalName(gaHabit(a.h)));
   const what=a.t==='taskdays'?tt():medalName(gaHabit(a.h));
-  return (a.mode==='row'?t('ga-title-row'):t('ga-title-days')).replace('{n}',a.n).replace('{h}',what);
+  return (a.mode==='row'?t('ga-title-row'):t(a.h==='day'?'ga-title-nored':'ga-title-days')).replace('{n}',a.n).replace('{h}',what);
 }
 /* The same goal, a fifth easier, to try again. Only for the ones with a bank. */
 function gaRetryPlan(g){
@@ -7446,7 +7440,7 @@ function gaForm(kind,redraw){
   tsel.onclick=()=>{if(picked.length)runTask();};
   tq.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
   [tq,tres,tsel].forEach(x=>taskBox.appendChild(x));
-  const sHab=sk('',[],'');sHab.style.width='100%';
+  const sHab=sk('',[],'');sHab.style.width='100%';sHab.dataset.tut='goal-hab';
   const sMode=sk('',[['total',t('ga-mode-total')],['row',t('ga-mode-row')]],'total');sMode.style.width='100%';
   const sMetric=sk('',gaMetrics().map(x=>[x.k,x.label]),'sleep');sMetric.style.width='100%';
   const sDir=sk('',[['down',t('ga-dir-down')],['up',t('ga-dir-up')]],'down');sDir.style.width='100%';
@@ -7455,7 +7449,7 @@ function gaForm(kind,redraw){
   const nLbl=dv('xs dimmer mt6');
   const nIn=ip('number','',1);nIn.min='1';nIn.step='any';nIn.style.width='100%';
   const msg=dv('xs mt6');
-  const go=bt('btn-ghost btn-sm w100 mt6',t('ga-create'),()=>{});go.style.width='100%';
+  const go=bt('btn-ghost btn-sm w100 mt6',t('ga-create'),()=>{});go.style.width='100%';if(kind==='week')go.dataset.tut='goal-go';
   /* The one the person writes and ticks: no measuring, only words. */
   const mIn=ip('text','','',t('goal-new'));mIn.style.width='100%';mIn.style.marginTop='6px';mIn.dataset.tut='goal-in';
   mIn.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click();}};
@@ -7492,7 +7486,7 @@ function gaForm(kind,redraw){
         const what=ty==='taskdays'?tName:medalName(kindH);
         plan={t:ty,n,mode:row?'row':'total'};
         if(ty==='taskdays'){plan.task=tIds[0];plan.tasks=tIds;plan.seen={};}else plan.h=kindH.k;
-        plan.title=(row?t('ga-title-row'):t('ga-title-days')).replace('{n}',n).replace('{h}',what);
+        plan.title=(row?t('ga-title-row'):t(plan.h==='day'?'ga-title-nored':'ga-title-days')).replace('{n}',n).replace('{h}',what);
       }
     }else if(ty==='avg'){
       const a2={t:'avg',m:sMetric.value,dir:sDir.value,n,win:+sWin.value},x=gaAvg(a2,dayAdd(tk,-1));
@@ -7506,7 +7500,6 @@ function gaForm(kind,redraw){
     msg.textContent=err||info;
     go.disabled=!plan;go.style.opacity=plan?'':'.4';
     go.textContent=ty==='manual'?t('goal-add'):t('ga-create');
-    if(ty==='manual')go.dataset.tut='goal-go';else delete go.dataset.tut;
   };
   sType.onchange=()=>{
     const ty=sType.value;_gaType[kind]=ty;fillHab(ty);

@@ -20,11 +20,10 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 - Cada burbuja trae una barrita de avance debajo del título: se ve cuánto falta sin leer números.
 - «⏸ Pausar» y «Saltar» van arriba a la derecha de la burbuja, en chiquito. Abajo solo quedan ← Atrás y Siguiente, en un renglón: la burbuja es más baja y tapa menos.
 - Si la burbuja aún taparía lo iluminado y sí cabe arriba de ella, la página sube sola lo justo. Lo que es más alto que la pantalla (Rachas) sí queda tapado en parte.
-- La parte 1 ya no enseña los botones de vista ni pide desmarcar la 🏁: lo primero es el tour «Tu lista»; para metas, el tour de Metas crea su propio paso 🏁 si no hay uno abierto (`tutHasStep`).
+- La parte 1 ya no enseña los botones de vista ni pide desmarcar la 🏁: lo primero es el tour «Tu lista».
 - En celular la barra de pestañas va pegada abajo: lo que el tutorial señala nunca se queda debajo de ella (si no, el dedo cae en otra pestaña). En `doIt`/`stopIt` la burbuja se pone arriba de la tarea para que se vea su nombre (`clear: tutTaskRow`).
-- En el tour de Metas, `goalPick` ilumina **el botón de tu paso** (la 🏁 abierta) y dice «Toca tu paso para ligarlo a la meta» (antes: toda la lista y «Elige tu 🏁», con dos 🏁 a la vista).
-- En el tour de Metas, `goalAuto` enseña las metas que Stay Purple cuenta sola: «Stay Purple también cuenta metas por ti 🤖 ⏎ Ejemplo: tus horas dormidas. Al llegar al número, se marca sola. ⏎ Toca «Crear», o Siguiente si no la quieres.» El formulario sale abierto y lleno (7 h por cada día que queda). Avanza solo al crearla, o con Siguiente.
-- Los ejemplos de `goalAdd` son de metas que se marcan a mano: «Correr 5 km el sábado» o «Leer 50 páginas». (Antes decía «40 pomodoros», que parecía contarse solo y no.)
+- Tour de Metas (2026-12-24, idea de Juan): 4 pasos y nada que escribir. `goalAdd` trae la meta ya llena y automática («6 días sin rojo»; si a la semana le queda 1 día, «Dormir 7 h»): solo se puede tocar «Crear», o Siguiente para no crearla. `tutGoalForm` la vuelve a llenar si la pantalla se redibuja. Luego `goalLink` (el ＋ que liga tareas; se salta si no hay metas), `goalMore` (Manual y 🪄) y `goalHow` (los cuadritos del Plan).
+- «Saltar» congela el tutorial mientras pregunta (`run.skipAt`): ningún paso avanza, no se puede tocar nada atrás y Esc es «Volver al tutorial». Antes el paso seguía avanzando con el cartel puesto y se podía crear la meta por detrás.
 - De noche las horas sugeridas de los ejemplos quedan 23:30 y 23:59, para que «Te la puse más tarde» siga siendo cierto.
 - Las partes 2 y 3 largas siguen en el código (`TUT_STAGES[2]`, `[3]`) solo como fuente de los pasos de los tours.
 
@@ -62,7 +61,7 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 | Cronómetro `sw` | Al tocar algo dentro de la tarjeta del Cronómetro | swGo, swStop, swAdd, swPick |
 | Vacación `vac` | Al tocar el botón 🏖️ del Puntaje (abre un pop-up) | vacNote: «Vacación: pagas puntos y el día sube un color (nunca rojo). Tus rachas buenas no se pierden y las recompensas van a precio base… Una semana cuesta lo que ahorraste en 30 días.» (un solo paso) |
 | Estadísticas `stats` | Al abrir Estadísticas | balance, stats, tlCard, tlRow, tlEntry, statsIn |
-| Metas `goals` | Al abrir tus Metas (goalBack: «Toca un cuadrito para volver a tus metas.») | goalAdd, goalGo, stepPlus, stepType, stepGo, goalBack, goalLink, goalPick, goalDone, goalAuto, goalHow |
+| Metas `goals` | Al abrir tus Metas | goalAdd, goalLink, goalMore, goalHow |
 | Diario `diary` | Al abrir la pestaña Diario | month, diary, dTitle, dTpl, dSaved, dHist, dHistIn |
 | Tu semana `week` | Al abrir 📊 Tu semana | weekIn |
 | Tu lista `list` | Al tocar los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» (un solo paso, botón Entendido) |
@@ -119,5 +118,5 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Metas: «🪄 Ponme una» escribe la meta automática que tienes más cerca. Otro toque, otra meta. Se puede deshacer en el aviso. No pone dos que sean el mismo esfuerzo (pomodoros y trabajo; metas del día y días sin rojo).
 
 ## Repaso del 2026-12-24
-- `goalHow` menciona 🪄 «Ponme una»; `statsIn`, el wrapped; `half` y `end`, la stoa junto al nombre. El cuadrante 4 dice «suéltala» en todos lados (antes, a veces «postérgala»).
+- `goalMore` menciona 🪄 «Ponme una»; `statsIn`, el wrapped; `half` y `end`, la stoa junto al nombre. El cuadrante 4 dice «suéltala» en todos lados (antes, a veces «postérgala»).
 - El nombre es dorado y «Purple» se enciende morado un momento con cada tarea o pomodoro (`nameLit`).
