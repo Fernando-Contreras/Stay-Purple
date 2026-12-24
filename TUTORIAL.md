@@ -46,11 +46,11 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 | `time2` | formulario | Te la puse más tarde. Cámbiala si quieres. |
 | `addIt2` | formulario | Toca «Agregar». |
 | `flagged` | Siguiente | Aquí salen tus metas grandes (semana, trimestre, año). ⏎ Tu 🏁 aún no tiene, por eso el ⚠️. La creas después. |
-| `colour` | Siguiente | Este es tu día. Rojo = nada hecho. ⏎ La meta: salir del rojo. ⏎ ¿Haces todo? El fondo se pone morado 💜 *(alt con 1 hecha: Mitad hecha: amarillo 🟡 y se prende el fuego azul. ⏎ Cada día sin rojo suma a tu racha.)* |
+| `colour` | Siguiente | Este es tu día. Rojo = nada hecho. ⏎ La meta: salir del rojo. ⏎ ¿Haces todo? La app entera se pinta de morado 💜 *(alt con 1 hecha: Mitad hecha: amarillo 🟡 y se prende el fuego azul. ⏎ Cada día sin rojo suma a tu racha. ⏎ ¿Ves tu stoa 🏛️ junto al nombre? Cada tarea le pone una pieza.)* |
 | `tick` | hacer | Marca esta tarea como hecha. *(se salta si el ⏱ ya la marcó)* |
 | `half` | Siguiente | (mismo texto que el alt de `colour`; se salta si ya salió) |
 | `tick2` | hacer | Ahora marca tu 🏁. |
-| `end` | Siguiente | Todo hecho: 🟣 100% 🎉 ⏎ Tu color = cuánto terminas: ⏎ 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100% ⏎ Mejor color, más puntos. El rojo resta un poco. |
+| `end` | Siguiente | Todo hecho: 🟣 100% 🎉 Tu stoa está completa: tócala cuando quieras para repetir la fiesta. ⏎ Tu color = cuánto terminas: ⏎ 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100% ⏎ Mejor color, más puntos. El rojo resta un poco. |
 | `prefs` | tocar + cerrar, o Siguiente | Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial. *(si lo tocas, el tutorial se esconde mientras lees las reglas y avanza solo al cerrarlas)* |
 | `next1` | Siguiente | ¡Listo! Ya sabes lo esencial ✅ ⏎ Toda la app está abierta. Cuando toques algo nuevo, te lo explico en corto. |
 ## Tours
@@ -117,3 +117,7 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 ## Las dos varitas 🪄 (2026-12-24)
 - Calendario del día: «🪄 Acomodar» llena el día completo (también hoy, no solo lo que queda), a la hora en que sueles hacer cada tarea y con lo que sueles tardar. Sin tareas sueltas, el botón dice «🪄 De otra forma» y reparte el día otra vez. Nunca mueve las horas puestas a mano ni las tareas que se repiten cada ciertas horas.
 - Metas: «🪄 Ponme una» escribe la meta automática que tienes más cerca. Otro toque, otra meta. Se puede deshacer en el aviso. No pone dos que sean el mismo esfuerzo (pomodoros y trabajo; metas del día y días sin rojo).
+
+## Repaso del 2026-12-24
+- `goalHow` menciona 🪄 «Ponme una»; `statsIn`, el wrapped; `half` y `end`, la stoa junto al nombre. El cuadrante 4 dice «suéltala» en todos lados (antes, a veces «postérgala»).
+- El nombre es dorado y «Purple» se enciende morado un momento con cada tarea o pomodoro (`nameLit`).

@@ -8,6 +8,16 @@
 <!-- Rewritten from JS while a pomodoro runs; see syncPomoTitle. The building
      is the favicon's job, not the title's — both at once read as a stutter. -->
 <title>Stay Purple</title>
+<!-- What a chat shows when the link is shared. These need the full address: change it if the app moves. -->
+<meta name="description" content="Tu lista de hoy se vuelve puntos y un color. Haz todo y el día se pinta de morado.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stay Purple">
+<meta property="og:description" content="Tu lista de hoy se vuelve puntos y un color. Haz todo y el día se pinta de morado.">
+<meta property="og:url" content="https://fernando-contreras.github.io/Stay-Purple/">
+<meta property="og:image" content="https://fernando-contreras.github.io/Stay-Purple/icons/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Browser-tab icon: inline SVG emoji, so it stays single-file and works offline -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='100'%3E%3Cstop stop-color='%23c4b0ff'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M50 3L99 32H1z'/%3E%3Crect x='6' y='36' width='88' height='9' rx='1.5'/%3E%3Crect x='11' y='49' width='12' height='28' rx='1.5'/%3E%3Crect x='33' y='49' width='12' height='28' rx='1.5'/%3E%3Crect x='55' y='49' width='12' height='28' rx='1.5'/%3E%3Crect x='77' y='49' width='12' height='28' rx='1.5'/%3E%3Crect x='6' y='81' width='88' height='6' rx='1.5'/%3E%3Crect x='0' y='90' width='100' height='8' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,8 +124,6 @@ html,body{overflow-x:clip}
 body.scrolled .tabbar::before{opacity:1}
 .tabbar button{white-space:nowrap}
 .apphdr{padding:20px 0 16px}
-.nm-purple{color:#a78bfa}
-body.light .nm-purple{color:#7c3aed}
 /* Purple is earned: on a purple day every surface takes the same soft tint, over a glow that drifts very
    slowly. All of it or none: a black card or tab bar over a purple page looks pasted on, and one tinted
    card alone looks selected. What is pressed stays gold. Registered as colours so they can fade. */
@@ -134,22 +142,27 @@ body.light .nm-purple{color:#7c3aed}
 @property --sd{syntax:'<color>';inherits:true;initial-value:#7c7988}
 @property --bl{syntax:'<color>';inherits:true;initial-value:#34d399}
 @property --bo{syntax:'<color>';inherits:true;initial-value:#ff5566}
+@property --purp{syntax:'<color>';inherits:true;initial-value:#d4a017}
 @property --card{syntax:'<color>';inherits:true;initial-value:#111118}
 @property --mood{syntax:'<number>';inherits:true;initial-value:0}
 /* All of it hangs from <body>, so all of it fades together and back: "Stay" (--stay), the stoa's four
    shades (--sa…--sd), the scale level or owing (--bl, --bo), and --mood, from 0 to 1, for what is a
    picture and can only be crossed over with its purple twin. */
-body{--card:#111118;--stay:var(--ac);--sa:#dddae3;--sb:#c3c0cc;--sc:#9c99a7;--sd:#7c7988;--bl:var(--cg);--bo:var(--ng);--mood:0}
+/* The name is gold; "Purple" turns purple for a moment with every task done, and all of it in the purple minute. */
+body{transition:--purp .9s ease;--purp:var(--ac);--card:#111118;--stay:var(--ac);--sa:#dddae3;--sb:#c3c0cc;--sc:#9c99a7;--sd:#7c7988;--bl:var(--cg);--bo:var(--ng);--mood:0}
 body.light{--card:#fff;--sa:#b9b6c3;--sb:#a09dab;--sc:#85828f;--sd:#6a6775}
 body.purple-day{--card:rgba(29,20,58,.72);--stay:#a78bfa;--sa:#ddd6fe;--sb:#b9a5fb;--sc:#8b5cf6;--sd:#6d3fe0;--bl:var(--cp);--bo:var(--cp);--mood:1}
 body.light.purple-day{--card:rgba(255,255,255,.72);--stay:#7c3aed;--sa:#b9a5fb;--sb:#a78bfa}
+body:is(.lit,.purple-day){--purp:#a78bfa}
+body.light:is(.lit,.purple-day){--purp:#7c3aed}
 .nm-stay{color:var(--stay)}
+.nm-purple{color:var(--purp)}
 .mood-off{opacity:calc(1 - var(--mood,0))}
 .mood-on{opacity:var(--mood,0)}
 body.purple-day{--bg:#130c26;--sur:#1b1336;--sur2:#231944;--sur3:#2c2053;--b1:#30245a;--b2:#3c2e6c;--b3:#4d3c84;--t3:#a097c8;background:transparent}
 body.light.purple-day{--bg:#ece5ff;--sur:#faf8ff;--sur2:#f1ebfe;--sur3:#e6ddfb;--b1:#dfd4f7;--b2:#cdbff0;--b3:#b5a4e2;--t3:#6d6390}
 html:has(body.light){background:#f4f4f0}
-body.mood-shift{transition:--bg 1.8s ease,--sur 1.8s ease,--sur2 1.8s ease,--sur3 1.8s ease,--b1 1.8s ease,--b2 1.8s ease,--b3 1.8s ease,--t3 1.8s ease,--stay 1.8s ease,--sa 1.8s ease,--sb 1.8s ease,--sc 1.8s ease,--sd 1.8s ease,--bl 1.8s ease,--bo 1.8s ease,--mood 1.8s ease,--card 1.8s ease}
+body.mood-shift{transition:--bg 1.8s ease,--sur 1.8s ease,--sur2 1.8s ease,--sur3 1.8s ease,--b1 1.8s ease,--b2 1.8s ease,--b3 1.8s ease,--t3 1.8s ease,--stay 1.8s ease,--sa 1.8s ease,--sb 1.8s ease,--sc 1.8s ease,--sd 1.8s ease,--bl 1.8s ease,--bo 1.8s ease,--mood 1.8s ease,--card 1.8s ease,--purp 1.8s ease}
 /* The cards let the glow through, and get there little by little like the rest. */
 body:is(.purple-day,.mood-shift) #root .card:not(.ovl .card){background:var(--card)}
 .glow{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;opacity:0;visibility:hidden;background:linear-gradient(165deg,#1a1036,#130c26 55%,#1d1140)}
@@ -163,7 +176,7 @@ body.purple-day .glow{opacity:1;visibility:visible}
 body.light .glow{background:linear-gradient(165deg,#f1ebff,#ece5ff 55%,#e6dcff)}
 @keyframes glowa{to{transform:translate(48vmax,14vmax)}}
 @keyframes glowb{to{transform:translate(-40vmax,-18vmax)}}
-@media(prefers-reduced-motion:reduce){.glow::before,.glow::after{animation:none}body.mood-shift,body.mood-shift .glow{transition:none}}
+@media(prefers-reduced-motion:reduce){.glow::before,.glow::after{animation:none}body,body.mood-shift,body.mood-shift .glow{transition:none}}
 .lav-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9998}
 .lav-rain img{position:absolute;top:-70px;width:auto;animation:lavfall 3.6s ease-in both}
 @keyframes lavfall{0%{transform:translateY(0) rotate(-20deg);opacity:1}80%{opacity:1}100%{transform:translateY(112vh) rotate(60deg);opacity:0}}
@@ -2749,7 +2762,7 @@ en:{
   'rem-title':'Reminders','rem-new':'New reminder','rem-what':'What needs doing?',
   'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stay Purple: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under "Stay Purple".','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. Replay it under "Stay Purple".','tut-done-real':'Done. Replay it under "Stay Purple".','tut-paused':'Paused. Come back from "Stay Purple".','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap "Stay Purple", then 🎓.','tut-wait':'There is more in Stay Purple: tomorrow, or now.','tut-wait-all':'Show everything',
-  'tut-p1':'The essentials','tut3-balance':'Your scale: what adds against what takes away. Tap it.','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch 🏖️ Vacation','tour-vac':'Vacation','tour-vac-note':'Vacation: pay points and the day goes up one colour.\nYour good runs are safe and rewards go at base price.\nYou can only buy it with points you already have.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'It repeats every day: it comes back by itself tomorrow.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, postpone it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. To move it, change its quadrant tag with ✏️. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
+  'tut-p1':'The essentials','tut3-balance':'Your scale: what adds against what takes away. Tap it.','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch 🏖️ Vacation','tour-vac':'Vacation','tour-vac-note':'Vacation: pay points and the day goes up one colour.\nYour good runs are safe and rewards go at base price.\nYou can only buy it with points you already have.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'It repeats every day: it comes back by itself tomorrow.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, drop it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. To move it, change its quadrant tag with ✏️. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
   'tut1-hi':'Welcome to Stay Purple 💜\nYour day = a list of tasks and a colour.\nThe essentials take 2 minutes.',
   'tut1-howto':'In a hurry?\n⏸ Pause: use the app, continue later.\nSkip: jump this.\n← Back: read again.',
   'tut1-plus':'Let\'s make your list. Tap ＋.',
@@ -2769,13 +2782,13 @@ en:{
   'tut1-vhide':'Your 🏁 has a time far off, so it is hidden. Timed tasks show up a few hours before (you choose how many here).',
   'tut1-prefs':'Tap "Stay Purple" for the rules, light mode, language, and to see this 🎓 tutorial again.',
   'tut1-flagged':'Your big goals show here (week, quarter, year).\nYour 🏁 has none yet, hence the ⚠️. You will make one later.',
-  'day-purple':'Today is a purple day ✨','day-purple-again':'See it again','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the background turns purple 💜',
+  'day-purple':'Today is a purple day ✨','day-purple-again':'See it again','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the whole app turns purple 💜',
   'tut1-tick':'Tick this task as done.',
-  'tut1-half':'Half done: yellow 🟡, and the blue fire lights up.\nEvery day without red adds to your streak.',
+  'tut1-half':'Half done: yellow 🟡, and the blue fire lights up.\nEvery day without red adds to your streak.\nSee your stoa 🏛️ next to the name? Each task adds a piece.',
   'tut1-tick2':'Now tick your 🏁.',
   'tut1-untick':'Ticked one by mistake? Untick it the same way. Untick your 🏁 to link it to a goal later.',
   'tut1-vplay':'Play with these buttons for a while: they only change how you see your list. Press Next when you are done.',
-  'tut1-end':'All done: 🟣 100% 🎉\nYour colour = how much you finish:\n🔴 under 50% · 🟡 50% · 🟢 85% · 🟣 100%\nBetter colour, more points. Red takes a few away.',
+  'tut1-end':'All done: 🟣 100% 🎉 Your stoa is whole: tap it any time to celebrate again.\nYour colour = how much you finish:\n🔴 under 50% · 🟡 50% · 🟢 85% · 🟣 100%\nBetter colour, more points. Red takes a few away.',
   'tut1-next':'Done: you know the essentials ✅\nThe whole app is open. When you touch something new, I explain it in short.',
   'tut-p1-end-toast':'Everything is open. Touch something new and I will explain it.',
   'tut-tours-skip':'No more tours','tut-tour':'Tour','tour-score':'Score','tour-pomo':'Pomodoro','tour-sw':'Stopwatch','tour-stats':'Statistics','tour-goals':'Goals','tour-diary':'Diary','tour-week':'Your week','tour-quad':'Quadrants','tour-form':'The full form','tour-cal':'Day calendar','tour-tags':'Tags','tour-select':'Select several','tour-list':'Your list',
@@ -2800,7 +2813,7 @@ en:{
   'tut2-stepplus':'Goals are reached in steps. Make the first one, for today: tap the ＋.',
   'tut2-steptype':'Write a small step you will really do today. I already gave it the 🏁🏆🏁 tag.',
   'tut2-goalback':'Tap a box to go back to your goals.',
-  'tut2-goalhow':'Your goal is now in Goals to annihilate, with its step beside it.\nTick the step in the list. This box is for the day you reach the goal.',
+  'tut2-goalhow':'Your goal is now in Goals to annihilate, with its step beside it.\nTick the step in the list. This box is for the day you reach the goal.\nNo ideas? In Goals, 🪄 writes the one you are closest to.',
   'tut2-link':'This ＋ links tasks to your goal. Tap it.',
   'tut2-pick':'Tap your step to link it to the goal.',
   'tut2-linked':'Done: your 🏁 is now a step toward your goal.\nIdea: move one step toward your goals every day.\nYou can also link from ✏️ on any task.',
@@ -2821,7 +2834,7 @@ en:{
   'tut3-dtpl':'This template is optional: answer what you like, or delete it.',
   'tut3-dsaved':'It saves when you tap outside. Tap it to edit.',
   'tut3-stats':'All you have earned, in one number.','tut3-todiary':'Your calendar and your notes have their own tab. Tap 📓 Diary.','tut3-tostats':'Looking back has its own tab. Tap 📊 Stats.',
-  'tut3-statsin':'Records, charts and runs. They fill up over the days.',
+  'tut3-statsin':'Records, charts and runs. They fill up over the days.\nYour wrapped is here too: your month or year as a video to share.',
   'tut3-wk':'📊 compares your weeks. Tap it.',
   'tut3-wkin':'Your last 7 days against the 7 before. The arrows show what went up or down.',
   'tut3-day':'🕒 is the day calendar: your day hour by hour. Tap it.',
@@ -2840,7 +2853,7 @@ en:{
   'tut3-swipe2':'Slide it to the right to come back.',
   'tut3-daymove':'To change its time, hold the task a moment and drag it. With a mouse, just drag it.\nOne tap opens it to edit.',
   'tut3-vquad':'✜ arranges your list in quadrants. Tap it.',
-  'tut3-vquadin':'Four boxes: do it now, schedule it, delegate it, postpone it. 1️⃣ sorts the list this way. Press Next and I put it back to ☰.',
+  'tut3-vquadin':'Four boxes: do it now, schedule it, delegate it, drop it. 1️⃣ sorts the list this way. Press Next and I put it back to ☰.',
   'tut3-vtags':'Tap a tag to see only those tasks. Tap it again to remove it. The day calendar filters the same way.',
   'tut3-bell':'🔔 Alerts at the time of each task, on this device. They need an account. Tap it if you want them, or press Next.',
   'tut3-sel':'☑ changes several tasks at once. Tap it.',
@@ -3131,7 +3144,7 @@ es:{
   'rem-title':'Recordatorios','rem-new':'Nuevo recordatorio','rem-what':'¿Qué hay que hacer?',
   'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stay Purple: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en «Stay Purple».','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. Puedes repetirlo en «Stay Purple».','tut-done-real':'Listo. Puedes repetirlo en «Stay Purple».','tut-paused':'En pausa. Vuelve desde «Stay Purple».','tut-prev':'← Atrás','tut-got-it':'Entendido',
   'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca «Stay Purple» y 🎓.','tut-wait':'Hay más en Stay Purple: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
-  'tut-p1':'Lo esencial','tut3-balance':'Tu balanza: lo que suma contra lo que resta. Tócala.','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-vac':'Al tocar 🏖️ Vacación','tour-vac':'Vacación','tour-vac-note':'Vacación: pagas puntos y el día sube un color.\nTus rachas buenas no se pierden y las recompensas van a precio base.\nSolo la compras con puntos que ya tienes.','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la pestaña Diario','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-list':'Al tocar los botones de la lista','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar un vaso de agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Se repite cada día: mañana vuelve sola.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o postérgala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. Para moverla, cámbiale el tag de cuadrante con ✏️. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
+  'tut-p1':'Lo esencial','tut3-balance':'Tu balanza: lo que suma contra lo que resta. Tócala.','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-vac':'Al tocar 🏖️ Vacación','tour-vac':'Vacación','tour-vac-note':'Vacación: pagas puntos y el día sube un color.\nTus rachas buenas no se pierden y las recompensas van a precio base.\nSolo la compras con puntos que ya tienes.','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la pestaña Diario','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-list':'Al tocar los botones de la lista','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar un vaso de agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Se repite cada día: mañana vuelve sola.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o suéltala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. Para moverla, cámbiale el tag de cuadrante con ✏️. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
   'tut1-hi':'Te damos la bienvenida a Stay Purple 💜\nTu día = una lista de tareas y un color.\nLo esencial toma 2 minutos.',
   'tut1-howto':'¿Con prisa?\n⏸ Pausar: usa la app y sigue después.\nSaltar: brinca esto.\n← Atrás: vuelve a leer.',
   'tut1-plus':'Hagamos tu lista. Toca ＋.',
@@ -3151,13 +3164,13 @@ es:{
   'tut1-vhide':'Tu 🏁 tiene hora y falta mucho, así que no se ve. Las tareas con hora aparecen unas horas antes (aquí eliges cuántas).',
   'tut1-prefs':'Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial.',
   'tut1-flagged':'Aquí salen tus metas grandes (semana, trimestre, año).\nTu 🏁 aún no tiene, por eso el ⚠️. La creas después.',
-  'day-purple':'Hoy es un día morado ✨','day-purple-again':'Verlo otra vez','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? El fondo se pone morado 💜',
+  'day-purple':'Hoy es un día morado ✨','day-purple-again':'Verlo otra vez','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? La app entera se pinta de morado 💜',
   'tut1-tick':'Marca esta tarea como hecha.',
-  'tut1-half':'Mitad hecha: amarillo 🟡 y se prende el fuego azul.\nCada día sin rojo suma a tu racha.',
+  'tut1-half':'Mitad hecha: amarillo 🟡 y se prende el fuego azul.\nCada día sin rojo suma a tu racha.\n¿Ves tu stoa 🏛️ junto al nombre? Cada tarea le pone una pieza.',
   'tut1-tick2':'Ahora marca tu 🏁.',
   'tut1-untick':'¿Marcaste una por error? Se desmarca igual. Desmarca tu 🏁 para ligarla después a una meta.',
   'tut1-vplay':'Juega un rato con estos botones: solo cambian cómo ves tu lista. Cuando acabes, dale Siguiente.',
-  'tut1-end':'Todo hecho: 🟣 100% 🎉\nTu color = cuánto terminas:\n🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100%\nMejor color, más puntos. El rojo resta un poco.',
+  'tut1-end':'Todo hecho: 🟣 100% 🎉 Tu stoa está completa: tócala cuando quieras para repetir la fiesta.\nTu color = cuánto terminas:\n🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100%\nMejor color, más puntos. El rojo resta un poco.',
   'tut1-next':'¡Listo! Ya sabes lo esencial ✅\nToda la app está abierta. Cuando toques algo nuevo, te lo explico en corto.',
   'tut-p1-end-toast':'Todo abierto. Toca algo nuevo y te lo explico.',
   'tut-tours-skip':'Sin más tours','tut-tour':'Tour','tour-score':'Puntaje','tour-pomo':'Pomodoro','tour-sw':'Cronómetro','tour-stats':'Estadísticas','tour-goals':'Metas','tour-diary':'Diario','tour-week':'Tu semana','tour-quad':'Cuadrantes','tour-form':'El formulario completo','tour-cal':'Calendario del día','tour-tags':'Etiquetas','tour-select':'Elegir varias','tour-list':'Tu lista',
@@ -3182,7 +3195,7 @@ es:{
   'tut2-stepplus':'Las metas se cumplen con pasos. Crea el primero, para hoy: toca el ＋.',
   'tut2-steptype':'Escribe un paso chiquito que sí vayas a hacer hoy. Ya le puse el tag 🏁🏆🏁.',
   'tut2-goalback':'Toca un cuadrito para volver a tus metas.',
-  'tut2-goalhow':'Tu meta ya salió en Metas por exterminar, con su paso al lado.\nEl paso se marca en Pendientes. Esta casilla es para el día que cumplas la meta.',
+  'tut2-goalhow':'Tu meta ya salió en Metas por exterminar, con su paso al lado.\nEl paso se marca en Pendientes. Esta casilla es para el día que cumplas la meta.\n¿Sin ideas? En Metas, 🪄 te pone la que tienes más cerca.',
   'tut2-link':'Este ＋ liga tareas a tu meta. Tócalo.',
   'tut2-pick':'Toca tu paso para ligarlo a la meta.',
   'tut2-linked':'Listo: tu 🏁 ya es un paso hacia tu meta.\nIdea: cada día avanza un paso hacia tus metas.\nTambién se liga con ✏️ en cualquier tarea.',
@@ -3203,7 +3216,7 @@ es:{
   'tut3-dtpl':'Esta plantilla es opcional: contesta lo que quieras, o bórrala.',
   'tut3-dsaved':'Se guarda al tocar afuera. Tócala para editarla.',
   'tut3-stats':'Todo lo que has ganado, en un número.','tut3-todiary':'Tu calendario y tus notas tienen su pestaña. Toca 📓 Diario.','tut3-tostats':'Ver cómo vas tiene su propia pestaña. Toca 📊 Estadísticas.',
-  'tut3-statsin':'Récords, gráficas y rachas. Se llenan con los días.',
+  'tut3-statsin':'Récords, gráficas y rachas. Se llenan con los días.\nAquí también está tu wrapped: tu mes o tu año en video, para compartir.',
   'tut3-wk':'📊 compara tus semanas. Tócalo.',
   'tut3-wkin':'Tus últimos 7 días contra los 7 anteriores. Las flechas dicen qué subió o bajó.',
   'tut3-day':'🕒 es el calendario del día: tu día hora por hora. Tócalo.',
@@ -3222,7 +3235,7 @@ es:{
   'tut3-swipe2':'Deslízala a la derecha para regresar.',
   'tut3-daymove':'Para cambiarle la hora, deja apretada la tarea un momento y arrástrala. Con mouse, arrástrala directo.\nUn toque la abre para editarla.',
   'tut3-vquad':'✜ acomoda tu lista en cuadrantes. Tócalo.',
-  'tut3-vquadin':'Cuatro cajas: hazla ya, agéndala, delégala o postérgala. 1️⃣ ordena la lista así. Dale Siguiente y la regreso a ☰.',
+  'tut3-vquadin':'Cuatro cajas: hazla ya, agéndala, delégala o suéltala. 1️⃣ ordena la lista así. Dale Siguiente y la regreso a ☰.',
   'tut3-vtags':'Toca una etiqueta para ver solo esas tareas. Tócala otra vez para quitarla. El calendario del día filtra igual.',
   'tut3-bell':'🔔 Avisos a la hora de cada tarea, en este aparato. Necesitan cuenta. Tócala si los quieres, o dale Siguiente.',
   'tut3-sel':'☑ cambia varias tareas a la vez. Tócalo.',
@@ -12543,13 +12556,17 @@ function purpleMoment(){
   purpleTint(true,true);lavRain();
   unawake(_purpleT);_purpleT=awake(()=>purpleTint(false,true),PURPLE_MS,true);
 }
+/* "Purple", lit for a moment. */
+let _litT=0,_litSig=null;
+function nameLit(){document.body.classList.add('lit');unawake(_litT);_litT=awake(()=>document.body.classList.remove('lit'),2600);}
 function purpleAgain(){purpleMoment();stoaPaint(true);}
 /* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
    app in front of you: not for what was already so when it opened, nor for what arrives in the first
    seconds with the data from the cloud. */
 function dayMood(){
   barStuck();
-  if(!STATE.authed){_moodFrom=0;_wasPurple=false;_stoa={day:'',shown:0,aim:0};unawake(_purpleT);purpleTint(false);return;}
+  // Before coming in the name is lit, and it goes gold as the app opens.
+  if(!STATE.authed){document.body.classList.add('lit');_litSig=null;_moodFrom=0;_wasPurple=false;_stoa={day:'',shown:0,aim:0};unawake(_purpleT);purpleTint(false);return;}
   if(document.hidden){stoaPaint();return;}
   if(!_moodFrom)_moodFrom=Date.now();
   const live=Date.now()-_tickAt<3000||Date.now()-_moodFrom>8000,on=isPurpleDay(),was=_wasPurple,lit=stoaLit();
@@ -12558,6 +12575,9 @@ function dayMood(){
   else if(lit>_stoa.aim){const from=_stoa.aim;_stoa.aim=lit;flying=true;stoaPaint();stoaFly(from,lit);}
   if(!flying)stoaPaint();
   _wasPurple=on;
+  const td=STATE.today||{},sig=todayKey()+'|'+((td.completed||0)+(td.pomodoros||0)),n0=_litSig&&_litSig.startsWith(todayKey())?+_litSig.split('|')[1]:null;
+  if(_litSig===null||(n0!==null&&live&&+sig.split('|')[1]>n0))flying?awake(nameLit,STOA_FLY_MS):nameLit();
+  _litSig=sig;
   if(on&&!was&&live)awake(purpleMoment,flying?STOA_FLY_MS:0);
   if(!on&&was){unawake(_purpleT);purpleTint(false,live);}
 }
@@ -17415,7 +17435,7 @@ function renderRules(onClose){
   const top=es?[
     ['👋 Stay Purple en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
     ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
-    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','Cada tarea pone una pieza de tu stoa, junto al nombre. 🏛️','¿Día morado? La app se pinta de morado un minuto. Toca tu stoa completa para repetirlo. 💜','¿Pones tú el número en Puntaje? Se queda, si es mayor que tus tareas hechas.']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','Cada tarea pone una pieza de tu stoa y enciende el nombre. 🏛️','¿Día morado? La app se pinta de morado un minuto. Toca tu stoa completa para repetirlo. 💜','¿Pones tú el número en Puntaje? Se queda, si es mayor que tus tareas hechas.']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
     ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
@@ -17423,7 +17443,7 @@ function renderRules(onClose){
   ]:[
     ['👋 Stay Purple in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
-    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task adds a piece to your stoa, next to the name. 🏛️','Purple day? The app turns purple for a minute. Tap your finished stoa to see it again. 💜','Type the number yourself in Score? It stays, if it is more than your finished tasks.']],
+    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task adds a piece to your stoa and lights up the name. 🏛️','Purple day? The app turns purple for a minute. Tap your finished stoa to see it again. 💜','Type the number yourself in Score? It stays, if it is more than your finished tasks.']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
     ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
