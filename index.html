@@ -127,12 +127,31 @@ body.light .nm-purple{color:#7c3aed}
 @property --b2{syntax:'<color>';inherits:true;initial-value:#2c2c3a}
 @property --b3{syntax:'<color>';inherits:true;initial-value:#3a3a4a}
 @property --t3{syntax:'<color>';inherits:true;initial-value:#707090}
+@property --stay{syntax:'<color>';inherits:true;initial-value:#d4a017}
+@property --sa{syntax:'<color>';inherits:true;initial-value:#dddae3}
+@property --sb{syntax:'<color>';inherits:true;initial-value:#c3c0cc}
+@property --sc{syntax:'<color>';inherits:true;initial-value:#9c99a7}
+@property --sd{syntax:'<color>';inherits:true;initial-value:#7c7988}
+@property --bl{syntax:'<color>';inherits:true;initial-value:#34d399}
+@property --bo{syntax:'<color>';inherits:true;initial-value:#ff5566}
+@property --card{syntax:'<color>';inherits:true;initial-value:#111118}
+@property --mood{syntax:'<number>';inherits:true;initial-value:0}
+/* All of it hangs from <body>, so all of it fades together and back: "Stay" (--stay), the stoa's four
+   shades (--sa…--sd), the scale level or owing (--bl, --bo), and --mood, from 0 to 1, for what is a
+   picture and can only be crossed over with its purple twin. */
+body{--card:#111118;--stay:var(--ac);--sa:#dddae3;--sb:#c3c0cc;--sc:#9c99a7;--sd:#7c7988;--bl:var(--cg);--bo:var(--ng);--mood:0}
+body.light{--card:#fff;--sa:#b9b6c3;--sb:#a09dab;--sc:#85828f;--sd:#6a6775}
+body.purple-day{--card:rgba(29,20,58,.72);--stay:#a78bfa;--sa:#ddd6fe;--sb:#b9a5fb;--sc:#8b5cf6;--sd:#6d3fe0;--bl:var(--cp);--bo:var(--cp);--mood:1}
+body.light.purple-day{--card:rgba(255,255,255,.72);--stay:#7c3aed;--sa:#b9a5fb;--sb:#a78bfa}
+.nm-stay{color:var(--stay)}
+.mood-off{opacity:calc(1 - var(--mood,0))}
+.mood-on{opacity:var(--mood,0)}
 body.purple-day{--bg:#130c26;--sur:#1b1336;--sur2:#231944;--sur3:#2c2053;--b1:#30245a;--b2:#3c2e6c;--b3:#4d3c84;--t3:#a097c8;background:transparent}
 body.light.purple-day{--bg:#ece5ff;--sur:#faf8ff;--sur2:#f1ebfe;--sur3:#e6ddfb;--b1:#dfd4f7;--b2:#cdbff0;--b3:#b5a4e2;--t3:#6d6390}
 html:has(body.light){background:#f4f4f0}
-body.mood-shift{transition:--bg 1.8s ease,--sur 1.8s ease,--sur2 1.8s ease,--sur3 1.8s ease,--b1 1.8s ease,--b2 1.8s ease,--b3 1.8s ease,--t3 1.8s ease}
-body.purple-day #root .card:not(.ovl .card){background:rgba(29,20,58,.72)}
-body.light.purple-day #root .card:not(.ovl .card){background:rgba(255,255,255,.72)}
+body.mood-shift{transition:--bg 1.8s ease,--sur 1.8s ease,--sur2 1.8s ease,--sur3 1.8s ease,--b1 1.8s ease,--b2 1.8s ease,--b3 1.8s ease,--t3 1.8s ease,--stay 1.8s ease,--sa 1.8s ease,--sb 1.8s ease,--sc 1.8s ease,--sd 1.8s ease,--bl 1.8s ease,--bo 1.8s ease,--mood 1.8s ease,--card 1.8s ease}
+/* The cards let the glow through, and get there little by little like the rest. */
+body:is(.purple-day,.mood-shift) #root .card:not(.ovl .card){background:var(--card)}
 .glow{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;opacity:0;visibility:hidden;background:linear-gradient(165deg,#1a1036,#130c26 55%,#1d1140)}
 body.mood-shift .glow{transition:opacity 1.8s ease,visibility 1.8s}
 /* Their own fade would chase the page’s and arrive late. */
@@ -148,14 +167,11 @@ body.light .glow{background:linear-gradient(165deg,#f1ebff,#ece5ff 55%,#e6dcff)}
 .lav-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9998}
 .lav-rain img{position:absolute;top:-70px;width:auto;animation:lavfall 3.6s ease-in both}
 @keyframes lavfall{0%{transform:translateY(0) rotate(-20deg);opacity:1}80%{opacity:1}100%{transform:translateY(112vh) rotate(60deg);opacity:0}}
-/* The day's stoa, beside the name: only the pieces already earned. Stone, and purple once it is whole. */
+/* The day's stoa, beside the name: only the pieces already earned. Stone, and purple during the purple minute. */
 #day-stoa{display:none;width:1.16em;height:1.02em;margin-right:.22em;vertical-align:-.13em}
 #day-stoa.open{display:inline-block}
 .stoa-svg{display:block;width:100%;height:100%;overflow:visible}
-.stoa-svg .a{fill:#dddae3}.stoa-svg .b{fill:#c3c0cc}.stoa-svg .c{fill:#9c99a7}.stoa-svg .d{fill:#7c7988}
-body.light .stoa-svg .a{fill:#b9b6c3}body.light .stoa-svg .b{fill:#a09dab}body.light .stoa-svg .c{fill:#85828f}body.light .stoa-svg .d{fill:#6a6775}
-.stoa-svg.full .a{fill:#ddd6fe}.stoa-svg.full .b{fill:#b9a5fb}.stoa-svg.full .c{fill:#8b5cf6}.stoa-svg.full .d{fill:#6d3fe0}
-body.light .stoa-svg.full .a{fill:#b9a5fb}body.light .stoa-svg.full .b{fill:#a78bfa}
+.stoa-svg .a{fill:var(--sa)}.stoa-svg .b{fill:var(--sb)}.stoa-svg .c{fill:var(--sc)}.stoa-svg .d{fill:var(--sd)}
 .stoa-svg.again g{animation:stoaup .5s cubic-bezier(.2,1.2,.4,1) both}
 @keyframes stoaup{from{opacity:0;transform:translateY(-34px)}}
 #day-stoa.hit,.stoa-float.hit .stoa-svg{animation:stoahit .35s ease-out}
@@ -4407,7 +4423,7 @@ function save(){
 // What falls when a day turns purple.
 const LAVENDER="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 58V95' stroke='%233f8f57' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M50 88C36 86 30 76 29 66 41 68 49 76 50 88Z' fill='%234fae6b'/%3E%3Cpath d='M50 92C63 89 69 81 70 72 59 74 51 81 50 92Z' fill='%233f8f57'/%3E%3Cellipse cx='41' cy='58' rx='4.6' ry='7' transform='rotate(-38 41 58)' fill='%238b5cf6'/%3E%3Cellipse cx='59' cy='58' rx='4.6' ry='7' transform='rotate(38 59 58)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='57' rx='5' ry='7.6' transform='rotate(0 50 57)' fill='%23c4b5fd'/%3E%3Cellipse cx='39' cy='50' rx='4.6' ry='7' transform='rotate(-38 39 50)' fill='%237c3aed'/%3E%3Cellipse cx='61' cy='50' rx='4.6' ry='7' transform='rotate(38 61 50)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='49' rx='5' ry='7.6' transform='rotate(0 50 49)' fill='%23a78bfa'/%3E%3Cellipse cx='38.5' cy='42' rx='4.6' ry='7' transform='rotate(-38 38.5 42)' fill='%238b5cf6'/%3E%3Cellipse cx='61.5' cy='42' rx='4.6' ry='7' transform='rotate(38 61.5 42)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='41' rx='5' ry='7.6' transform='rotate(0 50 41)' fill='%23c4b5fd'/%3E%3Cellipse cx='39.5' cy='34' rx='4.6' ry='7' transform='rotate(-38 39.5 34)' fill='%237c3aed'/%3E%3Cellipse cx='60.5' cy='34' rx='4.6' ry='7' transform='rotate(38 60.5 34)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='33' rx='5' ry='7.6' transform='rotate(0 50 33)' fill='%23a78bfa'/%3E%3Cellipse cx='41.5' cy='26' rx='4.6' ry='7' transform='rotate(-38 41.5 26)' fill='%238b5cf6'/%3E%3Cellipse cx='58.5' cy='26' rx='4.6' ry='7' transform='rotate(38 58.5 26)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='25' rx='5' ry='7.6' transform='rotate(0 50 25)' fill='%23c4b5fd'/%3E%3Cellipse cx='44' cy='18' rx='4.6' ry='7' transform='rotate(-38 44 18)' fill='%237c3aed'/%3E%3Cellipse cx='56' cy='18' rx='4.6' ry='7' transform='rotate(38 56 18)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='17' rx='5' ry='7.6' transform='rotate(0 50 17)' fill='%23a78bfa'/%3E%3Cellipse cx='50' cy='9' rx='5' ry='7.6' transform='rotate(0 50 9)' fill='%23c4b5fd'/%3E%3C/svg%3E";
 // The name in its two colours: Stay in the app's gold, Purple in purple.
-const APP_NAME='<span class="ac">Stay</span> <span class="nm-purple">Purple</span>';
+const APP_NAME='<span class="nm-stay">Stay</span> <span class="nm-purple">Purple</span>';
 // The scale's 🎁 and 🏛️ as they are on a purple day.
 const GIFT="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M12 46h76v46H12z' fill='%238b5cf6'/%3E%3Cpath d='M6 30h88v18H6z' fill='%23a78bfa'/%3E%3Cpath d='M42 30h16v62H42z' fill='%23ede9fe'/%3E%3Cpath d='M50 30C34 32 20 24 25 13c5-10 21-3 25 17zM50 30c16 2 30-6 25-17-5-10-21-3-25 17z' fill='none' stroke='%23ddd6fe' stroke-width='7'/%3E%3C/svg%3E";
 const TEMPLE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 8L96 33H4z' fill='%238b5cf6'/%3E%3Cpath d='M50 17L78 31H22z' fill='%235b21b6'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23c4b5fd'/%3E%3Cpath d='M14 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M12 41h12v4h-12zM12 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M30 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M28 41h12v4h-12zM28 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M46 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M44 41h12v4h-12zM44 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M62 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M60 41h12v4h-12zM60 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M78 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M76 41h12v4h-12zM76 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23a78bfa'/%3E%3Cpath d='M3 87h94v7H3z' fill='%237c3aed'/%3E%3C/svg%3E";
@@ -7607,7 +7623,7 @@ function renderPlanner(){
 
   const top=dv('g2 mb12');
   const sum=dv('card');sum.dataset.tut='day-card';
-  if(dayStatus==='purple'){const m=dv('sm w7 ctr mb6 day-purple-msg',t('day-purple'));m.style.cursor='pointer';m.title=t('day-purple-again');m.onclick=()=>{purpleMoment();stoaPaint(true);};sum.appendChild(m);}
+  if(dayStatus==='purple'){const m=dv('sm w7 ctr mb6 day-purple-msg',t('day-purple'));m.style.cursor='pointer';m.title=t('day-purple-again');m.onclick=purpleAgain;sum.appendChild(m);}
   const sr=dv('rowb');
   // On a narrow phone the title, 📊, badge and count do not fit in one line: the
   // right-hand group drops to its own line, whole, instead of squeezing the count.
@@ -12369,18 +12385,20 @@ const STOA_GEO=(()=>{
   return p;
 })();
 const STOA_PARTS=STOA_GEO.map(([c,q])=>`<polygon class="${c}" points="${q.join(' ')}"/>`);
-const stoaSvg=(from,to,full,again)=>`<svg class="stoa-svg${full?' full':''}${again?' again':''}" viewBox="0 0 100 90">${STOA_PARTS.slice(from,to).map((x,i)=>`<g${again?` style="animation-delay:${i*38}ms"`:''}>${x}</g>`).join('')}</svg>`;
+const stoaSvg=(from,to,again)=>`<svg class="stoa-svg${again?' again':''}" viewBox="0 0 100 90">${STOA_PARTS.slice(from,to).map((x,i)=>`<g${again?` style="animation-delay:${i*38}ms"`:''}>${x}</g>`).join('')}</svg>`;
 let _stoa={day:'',shown:0,aim:0},_ptr={x:0,y:0,at:0},_stoaFloatT=0;
 document.addEventListener('pointerdown',e=>{_ptr={x:e.clientX,y:e.clientY,at:Date.now()};},{capture:true,passive:true});
 function stoaLit(){
   const d=STATE.today||{},done=d.completed||0,goal=d.target||0;
   if(isPurpleDay())return STOA_PARTS.length;
-  return goal>0&&done>0?Math.max(1,Math.min(STOA_PARTS.length,Math.floor(done/goal*STOA_PARTS.length))):0;
+  // The last piece waits for the purple: whole means purple, and nothing else does.
+  return goal>0&&done>0?Math.max(1,Math.min(STOA_PARTS.length-1,Math.floor(done/goal*STOA_PARTS.length))):0;
 }
 function stoaPaint(again){
   const el=document.getElementById('day-stoa');if(!el)return;
   el.classList.toggle('open',_stoa.aim>0);
-  el.innerHTML=stoaSvg(0,_stoa.shown,isPurpleDay()&&_stoa.shown===STOA_PARTS.length,again&&!balStill());
+  el.title=isPurpleDay()?t('day-purple-again'):'';
+  el.innerHTML=stoaSvg(0,_stoa.shown,again&&!balStill());
 }
 /* The new piece leaves from where the finger was and lands in its place. With the name scrolled away or
    behind a window it lands in a small copy at the top instead: tasks are ticked far down the page. */
@@ -12408,7 +12426,7 @@ function stoaFly(from,to){
     if(_stoa.day===todayKey())_stoa.shown=Math.max(_stoa.shown,Math.min(to,_stoa.aim));
     stoaPaint();
     const hit=fl||document.getElementById('day-stoa');
-    if(fl)fl.innerHTML=stoaSvg(0,_stoa.shown,_stoa.shown===STOA_PARTS.length&&isPurpleDay());
+    if(fl)fl.innerHTML=stoaSvg(0,_stoa.shown);
     if(hit){hit.classList.remove('hit');void hit.offsetHeight;hit.classList.add('hit');}
     if(fl){clearTimeout(_stoaFloatT);_stoaFloatT=setTimeout(()=>{fl.classList.remove('on');setTimeout(()=>{if(!fl.classList.contains('on'))fl.remove();},400);},1300);}
   },STOA_FLY_MS);
@@ -12433,13 +12451,14 @@ function purpleTint(on,soft){
   if(soft){cl.add('mood-shift');clearTimeout(_moodT);_moodT=setTimeout(()=>cl.remove('mood-shift'),2200);}
   cl.toggle('purple-day',on);
 }
-/* The prize: a minute of purple and a shower of lavender. Not the whole day: worn all day it stopped being
-   a prize. What stays until midnight is small: the stoa and the scale. */
+/* The prize: a minute of purple and a shower of lavender, and then everything fades back. Not the whole
+   day: worn all day it stopped being a prize. */
 function purpleMoment(){
   if(!isPurpleDay())return;
   purpleTint(true,true);lavRain();
   clearTimeout(_purpleT);_purpleT=setTimeout(()=>purpleTint(false,true),PURPLE_MS);
 }
+function purpleAgain(){purpleMoment();stoaPaint(true);}
 /* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
    app in front of you: not for what was already so when it opened, nor for what arrives in the first
    seconds with the data from the cloud. */
@@ -13543,6 +13562,8 @@ function renderApp(){
       },360);
     };
   }
+  // The whole stoa plays the purple minute again; unfinished, it is part of the title like the rest.
+  hdr.querySelector('#day-stoa').onclick=e=>{if(isPurpleDay()){e.stopPropagation();purpleAgain();}};
   // The clock is where the day's boundary lives, so it is where you move it.
   hdr.querySelector('#clk').onclick=()=>{STATE.showTZ=true;render();};
 
@@ -16211,7 +16232,7 @@ function balSettle(occ){
 window.addEventListener('resize',()=>BAL.out.forEach(o=>o.settle&&o.settle()));
 // Up a little, down to the floor, a bounce or two, and there it stays.
 function balDrop(icon,id,from){
-  const el=document.createElement('div');el.className='bal-drop';if(isPurpleDay())el.innerHTML=`<img src="${icon==='temple'?TEMPLE:GIFT}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;else el.textContent=icon==='temple'?'🏛️':icon;el.setAttribute('aria-hidden','true');
+  const el=document.createElement('div');el.className='bal-drop';el.innerHTML=`<span class="mood-off">${icon==='temple'?'🏛️':icon}</span><img class="mood-on" src="${icon==='temple'?TEMPLE:GIFT}" alt="" style="position:absolute;left:0;top:0;height:1.05em;width:auto">`;el.setAttribute('aria-hidden','true');
   const size=Math.round(18+Math.random()*8);
   /* They lie on the bottom edge of the screen and stay there however the page is scrolled: tied to the
      page they were left hanging in mid air as soon as it moved. One level under the tab bar, so they go
@@ -16270,8 +16291,7 @@ function balReturn(){
 }
 function renderBalance(sc){
   const b=balanceData(sc);
-  const mauve=isPurpleDay();
-  const color=mauve?'var(--cp)':{level:'var(--cg)',owe:'var(--ng)',spare:'var(--cp)'}[b.state];
+  const color={level:'var(--bl)',owe:'var(--bo)',spare:'var(--cp)'}[b.state];
   const box=dv('card2 ctr mb10');box.dataset.tut='balance';
   box.style.cssText+=';cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent';
   box.appendChild(dv('xs dimmer up ls',t('bal-title')));
@@ -16299,9 +16319,10 @@ function renderBalance(sc){
     `<path d="M-40 46Q0 68 40 46Z" style="fill:${color}" opacity=".85"/>`+
     `<text x="0" y="80" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
     `<text x="0" y="97" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
-  const bits=icon=>Array.from({length:total[icon]},(_,i)=>mauve?
-    `<image class="bal-bit" data-id="${i}" data-icon="${icon}" href="${icon==='temple'?TEMPLE:GIFT}" x="${-look[icon][i].size*.65}" y="${-look[icon][i].size*1.05}" width="${look[icon][i].size*1.3}" height="${look[icon][i].size*1.3}"/>`:
-    `<text class="bal-bit" data-id="${i}" data-icon="${icon}" x="0" y="0" text-anchor="middle" style="font-size:${look[icon][i].size}px">${icon==='temple'?'🏛️':icon}</text>`).join('');
+  // Each piece is the emoji with its purple drawing on top; the day's mood decides which one shows.
+  const bits=icon=>Array.from({length:total[icon]},(_,i)=>{const z=look[icon][i].size;return `<g class="bal-bit" data-id="${i}" data-icon="${icon}">`+
+    `<text class="mood-off" x="0" y="0" text-anchor="middle" style="font-size:${z}px">${icon==='temple'?'🏛️':icon}</text>`+
+    `<image class="mood-on" href="${icon==='temple'?TEMPLE:GIFT}" x="${-z*.65}" y="${-z*1.05}" width="${z*1.3}" height="${z*1.3}"/></g>`;}).join('');
   const art=dv('bal-a');
   // Drawn once; the swing only moves what is already there, so a press always lands on something.
   art.innerHTML=`<svg viewBox="0 -8 340 184" style="width:100%;max-width:420px;display:block;margin:4px auto 0;overflow:visible" role="img" aria-label="${t('bal-'+b.state)}">`+
@@ -17308,7 +17329,7 @@ function renderRules(onClose){
   const top=es?[
     ['👋 Stay Purple en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
     ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
-    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','Cada tarea pone una pieza de tu stoa, junto al nombre. 🏛️','¿Día morado? La app se pinta de morado un minuto. Toca «Hoy es un día morado» para repetirlo. 💜','¿Pones tú el número en Puntaje? Se queda, si es mayor que tus tareas hechas.']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','Cada tarea pone una pieza de tu stoa, junto al nombre. 🏛️','¿Día morado? La app se pinta de morado un minuto. Toca tu stoa completa para repetirlo. 💜','¿Pones tú el número en Puntaje? Se queda, si es mayor que tus tareas hechas.']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
     ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
@@ -17316,7 +17337,7 @@ function renderRules(onClose){
   ]:[
     ['👋 Stay Purple in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
-    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task adds a piece to your stoa, next to the name. 🏛️','Purple day? The app turns purple for a minute. Tap "Today is a purple day" to see it again. 💜','Type the number yourself in Score? It stays, if it is more than your finished tasks.']],
+    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task adds a piece to your stoa, next to the name. 🏛️','Purple day? The app turns purple for a minute. Tap your finished stoa to see it again. 💜','Type the number yourself in Score? It stays, if it is more than your finished tasks.']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
     ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
