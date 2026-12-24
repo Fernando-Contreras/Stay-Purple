@@ -9,7 +9,7 @@
      is the favicon's job, not the title's — both at once read as a stutter. -->
 <title>Stay Purple</title>
 <!-- Browser-tab icon: inline SVG emoji, so it stays single-file and works offline -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 58V95' stroke='%233f8f57' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M50 88C36 86 30 76 29 66 41 68 49 76 50 88Z' fill='%234fae6b'/%3E%3Cpath d='M50 92C63 89 69 81 70 72 59 74 51 81 50 92Z' fill='%233f8f57'/%3E%3Cellipse cx='41' cy='58' rx='4.6' ry='7' transform='rotate(-38 41 58)' fill='%238b5cf6'/%3E%3Cellipse cx='59' cy='58' rx='4.6' ry='7' transform='rotate(38 59 58)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='57' rx='5' ry='7.6' transform='rotate(0 50 57)' fill='%23c4b5fd'/%3E%3Cellipse cx='39' cy='50' rx='4.6' ry='7' transform='rotate(-38 39 50)' fill='%237c3aed'/%3E%3Cellipse cx='61' cy='50' rx='4.6' ry='7' transform='rotate(38 61 50)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='49' rx='5' ry='7.6' transform='rotate(0 50 49)' fill='%23a78bfa'/%3E%3Cellipse cx='38.5' cy='42' rx='4.6' ry='7' transform='rotate(-38 38.5 42)' fill='%238b5cf6'/%3E%3Cellipse cx='61.5' cy='42' rx='4.6' ry='7' transform='rotate(38 61.5 42)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='41' rx='5' ry='7.6' transform='rotate(0 50 41)' fill='%23c4b5fd'/%3E%3Cellipse cx='39.5' cy='34' rx='4.6' ry='7' transform='rotate(-38 39.5 34)' fill='%237c3aed'/%3E%3Cellipse cx='60.5' cy='34' rx='4.6' ry='7' transform='rotate(38 60.5 34)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='33' rx='5' ry='7.6' transform='rotate(0 50 33)' fill='%23a78bfa'/%3E%3Cellipse cx='41.5' cy='26' rx='4.6' ry='7' transform='rotate(-38 41.5 26)' fill='%238b5cf6'/%3E%3Cellipse cx='58.5' cy='26' rx='4.6' ry='7' transform='rotate(38 58.5 26)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='25' rx='5' ry='7.6' transform='rotate(0 50 25)' fill='%23c4b5fd'/%3E%3Cellipse cx='44' cy='18' rx='4.6' ry='7' transform='rotate(-38 44 18)' fill='%237c3aed'/%3E%3Cellipse cx='56' cy='18' rx='4.6' ry='7' transform='rotate(38 56 18)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='17' rx='5' ry='7.6' transform='rotate(0 50 17)' fill='%23a78bfa'/%3E%3Cellipse cx='50' cy='9' rx='5' ry='7.6' transform='rotate(0 50 9)' fill='%23c4b5fd'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 7L96 33H4z' fill='%23b7a6e6'/%3E%3Cpath d='M50 16L78 31H22z' fill='%237f6bbd'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23dcd2f5'/%3E%3Cpath d='M15 44h10v33H15z' fill='%23d3c7f2'/%3E%3Cpath d='M13 41h14v4H13zM13 76h14v4H13z' fill='%23e2d9f7'/%3E%3Cpath d='M35 44h10v33H35z' fill='%23bfaeea'/%3E%3Cpath d='M33 41h14v4H33zM33 76h14v4H33z' fill='%23e2d9f7'/%3E%3Cpath d='M55 44h10v33H55z' fill='%23d3c7f2'/%3E%3Cpath d='M53 41h14v4H53zM53 76h14v4H53z' fill='%23e2d9f7'/%3E%3Cpath d='M75 44h10v33H75z' fill='%23bfaeea'/%3E%3Cpath d='M73 41h14v4H73zM73 76h14v4H73z' fill='%23e2d9f7'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23a994e0'/%3E%3Cpath d='M3 87h94v7H3z' fill='%238f79cf'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- Installable: added to a phone's home screen it opens on its own, full
@@ -108,30 +108,45 @@ html,body{overflow-x:clip}
    sliding through that gap is what makes a sticky bar look broken. This is
    the band behind it: the page background, full width, behind the pill. */
 .tabbar::before{content:'';position:absolute;left:50%;transform:translateX(-50%);
-  width:100vw;top:-14px;bottom:-10px;background:var(--bg);z-index:-1}
+  width:100vw;top:-14px;bottom:-10px;background:var(--bg);z-index:-1;
+  /* Only once something slides under it. */
+  opacity:0;transition:opacity .2s}
+body.scrolled .tabbar::before{opacity:1}
 .apphdr{padding:20px 0 16px}
 .nm-purple{color:#a78bfa}
 body.light .nm-purple{color:#7c3aed}
-/* Purple is earned: on a purple day the background is brushed purple metal with a shine that crosses it.
-   Only transforms move, so a phone does not repaint the page. Cards and buttons never change: a tinted
-   card looked selected. */
-body.purple-day{--bg:#140d26;--t3:#aaa3cc;background:transparent}
-body.light.purple-day{--bg:#e6dcff;--t3:#5f5680}
-body.purple-day:not(.light) .nm-purple{color:#cdbffe;text-shadow:0 2px 10px #140d26}
-body.light.purple-day .nm-purple{color:#5b21b6}
-.metal{display:none;position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;background:#140d26}
-body.purple-day .metal{display:block}
-.metal::before{content:'';position:absolute;top:0;bottom:0;left:-100%;width:300%;background:linear-gradient(105deg,#140d26 0%,#3b1f7a 9%,#1b1036 18%,#46288c 27%,#24144a 35%,#140d26 44%,#3d2380 54%,#1b1036 63%,#5230a0 72%,#2a1758 80%,#140d26 90%,#3b1f7a 100%);animation:metalmove 16s ease-in-out infinite alternate;will-change:transform}
-.metal::after{content:'';position:absolute;top:-10%;bottom:-10%;left:0;width:45%;background:linear-gradient(90deg,transparent,rgba(196,181,253,.1) 30%,rgba(237,233,254,.38) 50%,rgba(196,181,253,.1) 70%,transparent);animation:metalshine 6s ease-in-out infinite;will-change:transform}
-body.light .metal{background:#e6dcff}
-body.light .metal::before{background:linear-gradient(105deg,#e6dcff 0%,#c9b5fb 9%,#efe8ff 18%,#bba3f7 27%,#e2d6ff 35%,#f1ebff 44%,#c4aefa 54%,#ebe3ff 63%,#b59bf5 72%,#ddd0ff 80%,#efe8ff 90%,#c9b5fb 100%)}
-body.light .metal::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.3) 30%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.3) 70%,transparent)}
-@keyframes metalmove{from{transform:translateX(-30%)}to{transform:translateX(30%)}}
-@keyframes metalshine{0%{transform:translateX(-120%) skewX(-18deg)}65%,100%{transform:translateX(260%) skewX(-18deg)}}
-@media(prefers-reduced-motion:reduce){.metal::before{animation:none}.metal::after{display:none}}
+/* Purple is earned: on a purple day every surface takes the same soft tint, over a glow that drifts very
+   slowly. All of it or none: a black card or tab bar over a purple page looks pasted on, and one tinted
+   card alone looks selected. What is pressed stays gold. Registered as colours so they can fade. */
+@property --bg{syntax:'<color>';inherits:true;initial-value:#09090f}
+@property --sur{syntax:'<color>';inherits:true;initial-value:#111118}
+@property --sur2{syntax:'<color>';inherits:true;initial-value:#17171f}
+@property --sur3{syntax:'<color>';inherits:true;initial-value:#1d1d26}
+@property --b1{syntax:'<color>';inherits:true;initial-value:#22222e}
+@property --b2{syntax:'<color>';inherits:true;initial-value:#2c2c3a}
+@property --b3{syntax:'<color>';inherits:true;initial-value:#3a3a4a}
+@property --t3{syntax:'<color>';inherits:true;initial-value:#707090}
+body.purple-day{--bg:#130c26;--sur:#1b1336;--sur2:#231944;--sur3:#2c2053;--b1:#30245a;--b2:#3c2e6c;--b3:#4d3c84;--t3:#a097c8;background:transparent}
+body.light.purple-day{--bg:#ece5ff;--sur:#faf8ff;--sur2:#f1ebfe;--sur3:#e6ddfb;--b1:#dfd4f7;--b2:#cdbff0;--b3:#b5a4e2;--t3:#6d6390}
+html:has(body.light){background:#f4f4f0}
+body.mood-shift{transition:--bg 1.8s ease,--sur 1.8s ease,--sur2 1.8s ease,--sur3 1.8s ease,--b1 1.8s ease,--b2 1.8s ease,--b3 1.8s ease,--t3 1.8s ease}
+body.purple-day #root .card:not(.ovl .card){background:rgba(29,20,58,.72)}
+body.light.purple-day #root .card:not(.ovl .card){background:rgba(255,255,255,.72)}
+.glow{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;opacity:0;visibility:hidden;background:linear-gradient(165deg,#1a1036,#130c26 55%,#1d1140)}
+body.mood-shift .glow{transition:opacity 1.8s ease,visibility 1.8s}
+/* Their own fade would chase the page’s and arrive late. */
+body.mood-shift #root :is(button,input,select,textarea){transition:none}
+body.purple-day .glow{opacity:1;visibility:visible}
+.glow::before,.glow::after{content:'';position:absolute;width:120vmax;height:120vmax;border-radius:50%;will-change:transform}
+.glow::before{left:-45vmax;top:-60vmax;background:radial-gradient(closest-side,rgba(139,92,246,.38),rgba(139,92,246,.14) 50%,transparent);animation:glowa 26s ease-in-out infinite alternate}
+.glow::after{right:-50vmax;bottom:-65vmax;background:radial-gradient(closest-side,rgba(192,132,252,.28),rgba(124,58,237,.12) 50%,transparent);animation:glowb 32s ease-in-out infinite alternate}
+body.light .glow{background:linear-gradient(165deg,#f1ebff,#ece5ff 55%,#e6dcff)}
+@keyframes glowa{to{transform:translate(48vmax,14vmax)}}
+@keyframes glowb{to{transform:translate(-40vmax,-18vmax)}}
+@media(prefers-reduced-motion:reduce){.glow::before,.glow::after{animation:none}body.mood-shift,body.mood-shift .glow{transition:none}}
 .lav-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9998}
-.lav-rain img{position:absolute;top:-60px;width:auto;animation:lavfall 3s ease-in both}
-@keyframes lavfall{0%{transform:translateY(0) rotate(-20deg);opacity:1}80%{opacity:1}100%{transform:translateY(110vh) rotate(50deg);opacity:0}}
+.lav-rain img{position:absolute;top:-70px;width:auto;animation:lavfall 3.6s ease-in both}
+@keyframes lavfall{0%{transform:translateY(0) rotate(-20deg);opacity:1}80%{opacity:1}100%{transform:translateY(112vh) rotate(60deg);opacity:0}}
 .day-purple-msg{color:#c4b5fd}
 body.light .day-purple-msg{color:#6d28d9}
 .ms-shelf{flex-wrap:wrap;justify-content:center}
@@ -4370,16 +4385,18 @@ function save(){
 }
 
 
-// The lavender: the page's own icon, so it is written once. In the text it takes the size of the letters.
+// The stoa in pale purple marble: the page's own icon, so it is written once. In the text it takes the size of the letters.
 const LOGO=document.querySelector('link[rel="icon"]').href;
 const LOGO_IMG=`<img src="${LOGO}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;
+// What falls when a day turns purple.
+const LAVENDER="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 58V95' stroke='%233f8f57' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M50 88C36 86 30 76 29 66 41 68 49 76 50 88Z' fill='%234fae6b'/%3E%3Cpath d='M50 92C63 89 69 81 70 72 59 74 51 81 50 92Z' fill='%233f8f57'/%3E%3Cellipse cx='41' cy='58' rx='4.6' ry='7' transform='rotate(-38 41 58)' fill='%238b5cf6'/%3E%3Cellipse cx='59' cy='58' rx='4.6' ry='7' transform='rotate(38 59 58)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='57' rx='5' ry='7.6' transform='rotate(0 50 57)' fill='%23c4b5fd'/%3E%3Cellipse cx='39' cy='50' rx='4.6' ry='7' transform='rotate(-38 39 50)' fill='%237c3aed'/%3E%3Cellipse cx='61' cy='50' rx='4.6' ry='7' transform='rotate(38 61 50)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='49' rx='5' ry='7.6' transform='rotate(0 50 49)' fill='%23a78bfa'/%3E%3Cellipse cx='38.5' cy='42' rx='4.6' ry='7' transform='rotate(-38 38.5 42)' fill='%238b5cf6'/%3E%3Cellipse cx='61.5' cy='42' rx='4.6' ry='7' transform='rotate(38 61.5 42)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='41' rx='5' ry='7.6' transform='rotate(0 50 41)' fill='%23c4b5fd'/%3E%3Cellipse cx='39.5' cy='34' rx='4.6' ry='7' transform='rotate(-38 39.5 34)' fill='%237c3aed'/%3E%3Cellipse cx='60.5' cy='34' rx='4.6' ry='7' transform='rotate(38 60.5 34)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='33' rx='5' ry='7.6' transform='rotate(0 50 33)' fill='%23a78bfa'/%3E%3Cellipse cx='41.5' cy='26' rx='4.6' ry='7' transform='rotate(-38 41.5 26)' fill='%238b5cf6'/%3E%3Cellipse cx='58.5' cy='26' rx='4.6' ry='7' transform='rotate(38 58.5 26)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='25' rx='5' ry='7.6' transform='rotate(0 50 25)' fill='%23c4b5fd'/%3E%3Cellipse cx='44' cy='18' rx='4.6' ry='7' transform='rotate(-38 44 18)' fill='%237c3aed'/%3E%3Cellipse cx='56' cy='18' rx='4.6' ry='7' transform='rotate(38 56 18)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='17' rx='5' ry='7.6' transform='rotate(0 50 17)' fill='%23a78bfa'/%3E%3Cellipse cx='50' cy='9' rx='5' ry='7.6' transform='rotate(0 50 9)' fill='%23c4b5fd'/%3E%3C/svg%3E";
 // The name in its two colours: Stay in the app's gold, Purple in purple.
 const APP_NAME='<span class="ac">Stay</span> <span class="nm-purple">Purple</span>';
 // The scale's 🎁 and 🏛️ as they are on a purple day.
 const GIFT="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M12 46h76v46H12z' fill='%238b5cf6'/%3E%3Cpath d='M6 30h88v18H6z' fill='%23a78bfa'/%3E%3Cpath d='M42 30h16v62H42z' fill='%23ede9fe'/%3E%3Cpath d='M50 30C34 32 20 24 25 13c5-10 21-3 25 17zM50 30c16 2 30-6 25-17-5-10-21-3-25 17z' fill='none' stroke='%23ddd6fe' stroke-width='7'/%3E%3C/svg%3E";
 const TEMPLE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 8L96 33H4z' fill='%238b5cf6'/%3E%3Cpath d='M50 17L78 31H22z' fill='%235b21b6'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23c4b5fd'/%3E%3Cpath d='M14 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M12 41h12v4h-12zM12 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M30 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M28 41h12v4h-12zM28 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M46 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M44 41h12v4h-12zM44 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M62 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M60 41h12v4h-12zM60 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M78 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M76 41h12v4h-12zM76 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23a78bfa'/%3E%3Cpath d='M3 87h94v7H3z' fill='%237c3aed'/%3E%3C/svg%3E";
 function applyTheme(){
-  document.body.className=STATE.theme==='light'?'light':'';
+  document.body.classList.toggle('light',STATE.theme==='light');
 }
 function toggleTheme(){
   STATE.theme=STATE.theme==='light'?'dark':'light';
@@ -7569,7 +7586,7 @@ function renderPlanner(){
 
   const top=dv('g2 mb12');
   const sum=dv('card');sum.dataset.tut='day-card';
-  if(dayStatus==='purple')sum.appendChild(dv('sm w7 ctr mb6 day-purple-msg',t('day-purple')));
+  if(dayStatus==='purple'){const m=dv('sm w7 ctr mb6 day-purple-msg',t('day-purple'));m.style.cursor='pointer';m.onclick=lavRain;sum.appendChild(m);}
   const sr=dv('rowb');
   // On a narrow phone the title, 📊, badge and count do not fit in one line: the
   // right-hand group drops to its own line, whole, instead of squeezing the count.
@@ -8662,7 +8679,7 @@ function wrSlides(D){
   const nm=isEs?D.p.label.toLowerCase():D.p.label;
   const S_=[];
   const add=(id,bg,ink,draw,o)=>S_.push({id,bg,ink,draw,dur:5500,step:120,...o});
-  add('intro',['#1a1408','#5c3f06'],'#f8e7b8',g=>{
+  add('intro',['#150c2c','#4c2596'],'#efe9ff',g=>{
     g.logo(540,560,400);
     g.text(L('Mi ','My ')+nm,540,950,{size:170,weight:800,color:'#f5c842'});
     g.text(L('en Stay Purple','in Stay Purple'),540,1080,{size:100,weight:600});
@@ -8768,7 +8785,7 @@ function wrSlides(D){
     g.text(W.v[e],540,1060,{size:66,weight:600,color:'#d9c2ff'});
     g.wrap(W.d[e],540,1220,{size:54,weight:400,lh:74,max:820});
   });
-  add('sum',['#14100a','#3d2a06'],'#f8e7b8',g=>{
+  add('sum',['#120a26','#3a1d78'],'#efe9ff',g=>{
     g.logo(540,335,170);
     g.text(L('Mi ','My ')+nm+L(' en Stay Purple',' in Stay Purple'),540,510,{size:80,weight:800,color:'#f5c842'});
     g.text(num(D.n)+' '+(D.n===1?L('día registrado','day logged'):L('días registrados','days logged')),540,580,{size:46,weight:400,alpha:.85});
@@ -8795,7 +8812,7 @@ function wrSlides(D){
       g.text(ic,150,y,{size:50,weight:400});
       g.text(lb,210,y,{size:48,weight:400,align:'left',alpha:.85});
       g.text(v,960,y,{size:56,weight:800,align:'right',max:330});
-      if(i<r.length-1)g.bar(120,y+32,840,2,'rgba(248,231,184,.16)');
+      if(i<r.length-1)g.bar(120,y+32,840,2,'rgba(239,233,255,.16)');
     });
     g.confetti(['#f5c842','#a78bfa','#34d399','#ef5b5b']);
   },{step:50,dur:7500});
@@ -8889,7 +8906,7 @@ function wrPaint(cv,s,T=Infinity,w=WR_W){
 function wrReady(){
   const img=new Promise(ok=>{
     if(_wrLogo&&_wrLogo.complete)return ok();
-    _wrLogo=new Image();_wrLogo.onload=_wrLogo.onerror=()=>ok();_wrLogo.src='./icons/icon-512.png';
+    _wrLogo=new Image();_wrLogo.onload=_wrLogo.onerror=()=>ok();_wrLogo.src=LOGO.replace("width='100' height='100'","width='600' height='600'");
   });
   const fonts=document.fonts?Promise.all([400,500,600,700,800].map(w=>document.fonts.load(w+' 60px Outfit','Aá1'))).catch(()=>{}):null;
   return Promise.race([Promise.all([img,fonts]),new Promise(ok=>setTimeout(ok,2500))]);
@@ -8910,7 +8927,7 @@ function renderWrappedCard(){
     s.id='wr-open';row.appendChild(s);return row;
   }
   const b=el('button','card');b.id='wr-card';
-  b.style.cssText='display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;margin:12px 0;border:0;color:#f8e7b8;background:linear-gradient(110deg,#3d2a06,#6d28d9)';
+  b.style.cssText='display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;margin:12px 0;border:0;color:#efe9ff;background:linear-gradient(110deg,#24124f,#6d28d9)';
   b.appendChild(sp('xxl','🎁'));
   const m=dv('f1');m.appendChild(dv('md w7',t('wr-card').replace('{p}',p.label)));m.appendChild(dv('xs',t('wr-card-sub')));
   b.appendChild(m);b.appendChild(sp('lg w7','›'));
@@ -12304,20 +12321,34 @@ function isPurpleDay(){
   const d=STATE.today||{},pct=d.target>0?Math.round((d.completed||0)/d.target*100):0;
   return !!STATE.authed&&CALC.status(pct,d.flagCompleted||false,d.vac)==='purple';
 }
-/* A purple day tints the background and the scale, never what is pressed. It goes on last: drawing the
-   Plan tab is what brings today's count up to date. The lavender falls every time a tick turns the day
-   purple, not for a day that was already purple when the app opened. */
-let _tickAt=0;
-function dayMood(){
-  const on=isPurpleDay(),was=document.body.classList.contains('purple-day');
-  if(on&&!document.querySelector('.metal')){const m=document.createElement('div');m.className='metal';m.setAttribute('aria-hidden','true');document.body.prepend(m);}
-  document.body.classList.toggle('purple-day',on);
-  if(!on||was||Date.now()-_tickAt>3000||balStill())return;
-  _tickAt=0;
+/* It goes on last: drawing the Plan tab is what brings today's count up to date. The lavender falls every
+   time the day turns purple with the app in front of you, whatever did it; not for a day that already was
+   when the app opened, nor for one that arrives in the first seconds, with the data from the cloud. */
+let _tickAt=0,_wasPurple=false,_moodFrom=0,_moodT=0;
+function lavRain(){
+  if(balStill())return;
   document.querySelectorAll('.lav-rain').forEach(x=>x.remove());
-  const box=document.createElement('div');box.className='lav-rain';box.setAttribute('aria-hidden','true');
-  box.innerHTML=Array.from({length:18},(_,i)=>`<img src="${LOGO}" alt="" style="left:${Math.round(i*5.5+Math.random()*4)}%;height:${Math.round(24+Math.random()*22)}px;animation-delay:${(Math.random()*1.1).toFixed(2)}s">`).join('');
-  document.body.appendChild(box);setTimeout(()=>box.remove(),4500);
+  const n=30,box=document.createElement('div');box.className='lav-rain';box.setAttribute('aria-hidden','true');
+  box.innerHTML=Array.from({length:n},(_,i)=>`<img src="${LAVENDER}" alt="" style="left:${Math.round(i*98/n+Math.random()*3)}%;height:${Math.round(28+Math.random()*30)}px;animation-delay:${(Math.random()*1.8).toFixed(2)}s">`).join('');
+  document.body.appendChild(box);setTimeout(()=>box.remove(),5800);
+}
+function barStuck(){
+  const b=document.querySelector('.tabbar');
+  document.body.classList.toggle('scrolled',!!b&&window.scrollY>4&&b.getBoundingClientRect().top<=15);
+}
+window.addEventListener('scroll',barStuck,{passive:true});
+function dayMood(){
+  barStuck();
+  const on=isPurpleDay(),was=_wasPurple,cl=document.body.classList;
+  if(STATE.authed&&!_moodFrom)_moodFrom=Date.now();
+  if(!STATE.authed)_moodFrom=0;
+  _wasPurple=on;
+  if(on===was){cl.toggle('purple-day',on);return;}
+  if(!document.querySelector('.glow')){const m=document.createElement('div');m.className='glow';m.setAttribute('aria-hidden','true');document.body.prepend(m);void m.offsetHeight;}
+  const live=!!_moodFrom&&(Date.now()-_tickAt<3000||Date.now()-_moodFrom>8000);
+  if(live){cl.add('mood-shift');clearTimeout(_moodT);_moodT=setTimeout(()=>cl.remove('mood-shift'),2200);}
+  cl.toggle('purple-day',on);
+  if(on&&live)lavRain();
 }
 function render(){drawPage();dayMood();}
 function drawPage(){
@@ -16133,7 +16164,8 @@ function balReturn(){
 }
 function renderBalance(sc){
   const b=balanceData(sc);
-  const color={level:'var(--cg)',owe:'var(--ng)',spare:'var(--cp)'}[b.state];
+  const mauve=isPurpleDay();
+  const color=mauve?'var(--cp)':{level:'var(--cg)',owe:'var(--ng)',spare:'var(--cp)'}[b.state];
   const box=dv('card2 ctr mb10');box.dataset.tut='balance';
   box.style.cssText+=';cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent';
   box.appendChild(dv('xs dimmer up ls',t('bal-title')));
@@ -16161,7 +16193,6 @@ function renderBalance(sc){
     `<path d="M-40 46Q0 68 40 46Z" style="fill:${color}" opacity=".85"/>`+
     `<text x="0" y="80" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
     `<text x="0" y="97" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
-  const mauve=isPurpleDay();
   const bits=icon=>Array.from({length:total[icon]},(_,i)=>mauve?
     `<image class="bal-bit" data-id="${i}" data-icon="${icon}" href="${icon==='temple'?TEMPLE:GIFT}" x="${-look[icon][i].size*.65}" y="${-look[icon][i].size*1.05}" width="${look[icon][i].size*1.3}" height="${look[icon][i].size*1.3}"/>`:
     `<text class="bal-bit" data-id="${i}" data-icon="${icon}" x="0" y="0" text-anchor="middle" style="font-size:${look[icon][i].size}px">${icon==='temple'?'🏛️':icon}</text>`).join('');
