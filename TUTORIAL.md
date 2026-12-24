@@ -113,3 +113,7 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Ocupa toda la pantalla, como una historia: tocar a la izquierda regresa, lo demás avanza; deslizar hacia abajo cierra. En computadora hay flechas ‹ › a los lados.
 - Se anima y avanza sola, como una historia (⏸ la pausa). 📤 Compartir graba desde la imagen que se ve hasta el final (mp4, menos de un minuto; se puede cancelar) y abre el menú de compartir; si el celular pide otro toque, el botón dice «Enviar video». Sin mp4 o con menos movimiento, comparte la imagen; si el navegador no sabe compartir, dice «Guardar» y descarga.
 - Nunca muestra el diario. Los nombres de tareas solo salen en «Lo que más hice» y las recompensas solo en «Mis recompensas»; cada una tiene su botón: en «Mis recompensas» oculta los números, en «Lo que más hice» los nombres. La elección se recuerda y vale para el video.
+
+## Las dos varitas 🪄 (2026-12-24)
+- Calendario del día: «🪄 Acomodar» llena el día completo (también hoy, no solo lo que queda), a la hora en que sueles hacer cada tarea y con lo que sueles tardar. Sin tareas sueltas, el botón dice «🪄 De otra forma» y reparte el día otra vez. Nunca mueve las horas puestas a mano ni las tareas que se repiten cada ciertas horas.
+- Metas: «🪄 Ponme una» escribe la meta automática que tienes más cerca. Otro toque, otra meta. Se puede deshacer en el aviso.
