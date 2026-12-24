@@ -110,10 +110,11 @@ html,body{overflow-x:clip}
 .tabbar::before{content:'';position:absolute;left:50%;transform:translateX(-50%);
   width:100vw;top:-14px;bottom:-10px;background:var(--bg);z-index:-1}
 .apphdr{padding:20px 0 16px}
-/* Purple is earned: gold every day, and the whole app purple while today's colour is purple. */
-body.purple-day{--ac:#9b6cf7;--ac2:#7c3aed;--acd:rgba(139,92,246,.15);--acb:rgba(139,92,246,.36)}
-body.purple-day:not(.light){--bg:#0d0817;--sur:#160f24;--sur2:#1d1430;--sur3:#261a3d;--b1:#2c2045;--b2:#392a58;--b3:#4a3870}
-body.purple-day.light{--ac:#7c3aed;--ac2:#6d28d9;--bg:#f5f1fd;--sur2:#efe8fb;--sur3:#e4d9f7;--b1:#ddd0f3;--b2:#cbb9ea}
+/* Purple is earned: the day's card, and only it, while today's colour is purple. What is pressed stays gold. */
+.card.day-purple{border-color:#8b5cf6;background:#171026}
+body.light .card.day-purple{background:#f3edff}
+.day-purple-msg{color:#c4b5fd}
+body.light .day-purple-msg{color:#6d28d9}
 .ms-shelf{flex-wrap:wrap;justify-content:center}
 
 /* ── TYPOGRAPHY ── */
@@ -2657,7 +2658,7 @@ en:{
   'tut1-vhide':'Your 🏁 has a time far off, so it is hidden. Timed tasks show up a few hours before (you choose how many here).',
   'tut1-prefs':'Tap "Stay Purple" for the rules, light mode, language, and to see this 🎓 tutorial again.',
   'tut1-flagged':'Your big goals show here (week, quarter, year).\nYour 🏁 has none yet, hence the ⚠️. You will make one later.',
-  'tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the app turns purple 💜',
+  'day-purple':'Today is a purple day','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and this card turns purple 💜',
   'tut1-tick':'Tick this task as done.',
   'tut1-half':'Half done: yellow 🟡, and the blue fire lights up.\nEvery day without red adds to your streak.',
   'tut1-tick2':'Now tick your 🏁.',
@@ -3039,7 +3040,7 @@ es:{
   'tut1-vhide':'Tu 🏁 tiene hora y falta mucho, así que no se ve. Las tareas con hora aparecen unas horas antes (aquí eliges cuántas).',
   'tut1-prefs':'Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial.',
   'tut1-flagged':'Aquí salen tus metas grandes (semana, trimestre, año).\nTu 🏁 aún no tiene, por eso el ⚠️. La creas después.',
-  'tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? La app se pone morada 💜',
+  'day-purple':'Hoy es un día morado','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? Esta tarjeta se pone morada 💜',
   'tut1-tick':'Marca esta tarea como hecha.',
   'tut1-half':'Mitad hecha: amarillo 🟡 y se prende el fuego azul.\nCada día sin rojo suma a tu racha.',
   'tut1-tick2':'Ahora marca tu 🏁.',
@@ -4353,6 +4354,8 @@ function save(){
 // The lavender: the page's own icon, so it is written once. In the text it takes the size of the letters.
 const LOGO=document.querySelector('link[rel="icon"]').href;
 const LOGO_IMG=`<img src="${LOGO}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;
+// The scale's temple: 🏛️, but purple.
+const TEMPLE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 8L96 33H4z' fill='%238b5cf6'/%3E%3Cpath d='M50 17L78 31H22z' fill='%235b21b6'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23c4b5fd'/%3E%3Cpath d='M14 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M12 41h12v4h-12zM12 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M30 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M28 41h12v4h-12zM28 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M46 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M44 41h12v4h-12zM44 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M62 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M60 41h12v4h-12zM60 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M78 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M76 41h12v4h-12zM76 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23a78bfa'/%3E%3Cpath d='M3 87h94v7H3z' fill='%237c3aed'/%3E%3C/svg%3E";
 function applyTheme(){
   document.body.className=STATE.theme==='light'?'light':'';
 }
@@ -7543,6 +7546,7 @@ function renderPlanner(){
 
   const top=dv('g2 mb12');
   const sum=dv('card');sum.dataset.tut='day-card';
+  if(dayStatus==='purple'){sum.classList.add('day-purple');sum.appendChild(dv('sm w7 ctr mb6 day-purple-msg',t('day-purple')));}
   const sr=dv('rowb');
   // On a narrow phone the title, 📊, badge and count do not fit in one line: the
   // right-hand group drops to its own line, whole, instead of squeezing the count.
@@ -12273,14 +12277,7 @@ function holdScroll(el){
   if(!tops.some(Boolean))return;
   requestAnimationFrame(()=>{ovlScrollers(ov).forEach((e,i)=>{if(tops[i])e.scrollTop=tops[i];});});
 }
-// Today's colour, from the same call the Plan and Score tabs make.
-function isPurpleDay(){
-  const d=STATE.today||{},pct=d.target>0?Math.round((d.completed||0)/d.target*100):0;
-  return !!STATE.authed&&CALC.status(pct,d.flagCompleted||false,d.vac)==='purple';
-}
-// The colour goes on last: drawing the Plan tab is what brings today's count up to date.
-function render(){drawPage();document.body.classList.toggle('purple-day',isPurpleDay());}
-function drawPage(){
+function render(){
   document.documentElement.lang=STATE.lang==='es'?'es':'en';
   // What fell off the scale belongs to the Stats tab: it is swept up on leaving.
   if(STATE.tab!=='stats')balSweep();
@@ -12934,7 +12931,7 @@ function renderLogin(){
   loadAuthSettings();
   const wrap=dv('login-wrap');
   const card=dv('card fi s12');card.style.cssText='max-width:400px;width:100%';
-  card.innerHTML=`<div class="xxxl w8 ac ctr" style="letter-spacing:-.02em">${LOGO_IMG} Stay Purple</div><div class="sm dim ctr mt4">${t('daily-tracker')}</div>`;
+  card.innerHTML=`<div class="xxxl w8 ctr" style="letter-spacing:-.02em">${LOGO_IMG} Stay Purple</div><div class="sm dim ctr mt4">${t('daily-tracker')}</div>`;
   // The language, first thing: the first screen a new person sees has to be readable.
   const lg=bt('btn-ghost btn-sm',t('lang-btn'),()=>{
     STATE.lang=STATE.lang==='en'?'es':'en';
@@ -13229,7 +13226,7 @@ function renderDebugModal(){
 function renderRecovery(){
   const wrap=dv('login-wrap');
   const card=dv('card fi s12');card.style.cssText='max-width:400px;width:100%';
-  card.innerHTML=`<div class="xxxl w8 ac ctr" style="letter-spacing:-.02em">${LOGO_IMG} Stay Purple</div><div class="md w7 ctr mt8">${t('rec-title')}</div><div class="sm dim ctr mt4">${t('rec-sub')}</div>`;
+  card.innerHTML=`<div class="xxxl w8 ctr" style="letter-spacing:-.02em">${LOGO_IMG} Stay Purple</div><div class="md w7 ctr mt8">${t('rec-title')}</div><div class="sm dim ctr mt4">${t('rec-sub')}</div>`;
   const mk=(lbl)=>{const w=dv('s4');w.style.marginTop='12px';w.innerHTML=`<div class="xs dimmer up ls">${lbl}</div>`;const i=ip('password','','',t('pass-min'));i.autocomplete='new-password';w.appendChild(i);card.appendChild(w);return i;};
   const p1=mk(t('rec-new'));
   const p2=mk(t('rec-again'));
@@ -13346,7 +13343,7 @@ function renderApp(){
   /* The title opens the rules. It is left looking exactly like a title —
      no border, no padding, no button about it — because that is how it
      should look; only the cursor gives it away. */
-  hdr.innerHTML=`<div class="xxxl w8 ac" id="stoic-title" style="letter-spacing:-.02em;cursor:pointer;user-select:none" title="${t('rules-title')}">${LOGO_IMG} Stay Purple</div>
+  hdr.innerHTML=`<div class="xxxl w8" id="stoic-title" style="letter-spacing:-.02em;cursor:pointer;user-select:none" title="${t('rules-title')}">${LOGO_IMG} Stay Purple</div>
     <div class="sm dim mt4">${capFirst(now.toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,weekday:'long',year:'numeric',month:'long',day:'numeric'}))}</div>
     <div class="xs dimmer mt2 mo" id="clk" style="cursor:pointer" title="${t('tz-title')}">${now.toLocaleTimeString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'})}${tz!==TZ_HOME?' · '+tz.split('/').pop().replace(/_/g,' '):''}</div>`;
 
@@ -16034,7 +16031,7 @@ function balSettle(occ){
 window.addEventListener('resize',()=>BAL.out.forEach(o=>o.settle&&o.settle()));
 // Up a little, down to the floor, a bounce or two, and there it stays.
 function balDrop(icon,id,from){
-  const el=document.createElement('div');el.className='bal-drop';if(icon==='lav')el.innerHTML=LOGO_IMG;else el.textContent=icon;el.setAttribute('aria-hidden','true');
+  const el=document.createElement('div');el.className='bal-drop';if(icon==='temple')el.innerHTML=`<img src="${TEMPLE}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;else el.textContent=icon;el.setAttribute('aria-hidden','true');
   const size=Math.round(18+Math.random()*8);
   /* They lie on the bottom edge of the screen and stay there however the page is scrolled: tied to the
      page they were left hanging in mid air as soon as it moved. One level under the tab bar, so they go
@@ -16105,7 +16102,7 @@ function renderBalance(sc){
      a million) and the other holds its share of that. */
   const big=Math.max(b.pos,b.neg),most=big>0?Math.max(1,Math.min(14,Math.round(Math.log10(big)*3.4-6))):0;
   const count=v=>v>0?Math.max(1,Math.round(most*v/big)):0;
-  const ICONS=['🎁','lav'],total={'🎁':count(b.neg),'lav':count(b.pos)};
+  const ICONS=['🎁','temple'],total={'🎁':count(b.neg),'temple':count(b.pos)};
   ICONS.forEach(icon=>{
     if(BAL.n[icon]===total[icon])return;
     BAL.out.forEach(o=>{if(o.icon===icon){clearInterval(o.timer);clearTimeout(o.wait);o.el.remove();BAL.out.delete(o);}});
@@ -16115,14 +16112,14 @@ function renderBalance(sc){
   // Each piece has its own crookedness and size, from a fixed seed, wherever it ends up.
   const looks=seed=>{let z=seed;const r=()=>(z=(z*9301+49297)%233280)/233280;
     return BAL_SLOTS.map(()=>({jx:(r()-.5)*9,jy:(r()-.5)*3,rot:Math.round((r()-.5)*90),size:Math.round(11+r()*5)}));};
-  const look={'🎁':looks(7),'lav':looks(23)};
+  const look={'🎁':looks(7),'temple':looks(23)};
   const panShape=(label,value)=>
     `<path d="M0 0L-34 46M0 0L34 46" stroke="var(--t3)" stroke-width="1.5" fill="none"/>`+
     `<path d="M-40 46Q0 68 40 46Z" style="fill:${color}" opacity=".85"/>`+
     `<text x="0" y="80" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
     `<text x="0" y="97" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
-  const bits=icon=>Array.from({length:total[icon]},(_,i)=>icon==='lav'?
-    `<image class="bal-bit" data-id="${i}" data-icon="lav" href="${LOGO}" x="${-look.lav[i].size*.65}" y="${-look.lav[i].size*1.05}" width="${look.lav[i].size*1.3}" height="${look.lav[i].size*1.3}"/>`:
+  const bits=icon=>Array.from({length:total[icon]},(_,i)=>icon==='temple'?
+    `<image class="bal-bit" data-id="${i}" data-icon="temple" href="${TEMPLE}" x="${-look.temple[i].size*.65}" y="${-look.temple[i].size*1.05}" width="${look.temple[i].size*1.3}" height="${look.temple[i].size*1.3}"/>`:
     `<text class="bal-bit" data-id="${i}" data-icon="${icon}" x="0" y="0" text-anchor="middle" style="font-size:${look[icon][i].size}px">${icon}</text>`).join('');
   const art=dv('bal-a');
   // Drawn once; the swing only moves what is already there, so a press always lands on something.
@@ -16133,15 +16130,15 @@ function renderBalance(sc){
     `<circle class="bal-ring" cx="${cx}" cy="${cy}" r="7" fill="none" stroke-width="2" opacity="0" style="stroke:${color}"/>`+
     `<circle cx="${cx}" cy="${cy}" r="7" style="fill:${color}"/>`+
     `<g class="bal-pan">${panShape(t('bal-left'),n(b.neg))}${bits('🎁')}</g>`+
-    `<g class="bal-pan">${panShape(t('bal-right'),n(b.pos))}${bits('lav')}</g>`+
+    `<g class="bal-pan">${panShape(t('bal-right'),n(b.pos))}${bits('temple')}</g>`+
     `</svg>`;
   const svg=art.querySelector('svg'),beam=art.querySelector('.bal-beam'),pans=art.querySelectorAll('.bal-pan');
-  const pan={'🎁':pans[0],'lav':pans[1]};
+  const pan={'🎁':pans[0],'temple':pans[1]};
   const swingTo=deg=>{
     const rad=deg*Math.PI/180,dx=Math.cos(rad)*arm,dy=Math.sin(rad)*arm;
     beam.setAttribute('d',`M${cx-dx} ${cy-dy}L${cx+dx} ${cy+dy}`);
     pan['🎁'].setAttribute('transform',`translate(${cx-dx} ${cy-dy})`);
-    pan['lav'].setAttribute('transform',`translate(${cx+dx} ${cy+dy})`);
+    pan['temple'].setAttribute('transform',`translate(${cx+dx} ${cy+dy})`);
   };
   const spot=(icon,id,slot)=>({x:BAL_SLOTS[slot].x+look[icon][id].jx,y:BAL_SLOTS[slot].y+look[icon][id].jy});
   // Puts every piece where its slot is; the ones away are hidden. `fall` animates the change.
@@ -17130,7 +17127,7 @@ function renderRules(onClose){
   const top=es?[
     ['👋 Stay Purple en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
     ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
-    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','¿Día morado? Toda la app se pone morada. 💜']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','¿Día morado? La tarjeta de tu día se pone morada. 💜']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
     ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
@@ -17138,7 +17135,7 @@ function renderRules(onClose){
   ]:[
     ['👋 Stay Purple in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
-    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Purple day? The whole app turns purple. 💜']],
+    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Purple day? The card of your day turns purple. 💜']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
     ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
