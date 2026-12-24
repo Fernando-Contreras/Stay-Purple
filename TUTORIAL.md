@@ -23,6 +23,8 @@ Tocar 🏛️ Stoa abre las reglas; ahí están modo claro/oscuro, idioma y 🎓
 - La parte 1 ya no enseña los botones de vista ni pide desmarcar la 🏁: lo primero es el tour «Tu lista»; para metas, el tour de Metas crea su propio paso 🏁 si no hay uno abierto (`tutHasStep`).
 - En celular la barra de pestañas va pegada abajo: lo que el tutorial señala nunca se queda debajo de ella (si no, el dedo cae en otra pestaña). En `doIt`/`stopIt` la burbuja se pone arriba de la tarea para que se vea su nombre (`clear: tutTaskRow`).
 - En el tour de Metas, `goalPick` ilumina **el botón de tu paso** (la 🏁 abierta) y dice «Toca tu paso para ligarlo a la meta» (antes: toda la lista y «Elige tu 🏁», con dos 🏁 a la vista).
+- En el tour de Metas, `goalAuto` enseña las metas que Stoa cuenta sola: «Stoa también cuenta metas por ti 🤖 ⏎ Ejemplo: tus horas dormidas. Al llegar al número, se marca sola. ⏎ Toca «Crear», o Siguiente si no la quieres.» El formulario sale abierto y lleno (7 h por cada día que queda). Avanza solo al crearla, o con Siguiente.
+- Los ejemplos de `goalAdd` son de metas que se marcan a mano: «Correr 5 km el sábado» o «Leer 50 páginas». (Antes decía «40 pomodoros», que parecía contarse solo y no.)
 - De noche las horas sugeridas de los ejemplos quedan 23:30 y 23:59, para que «Te la puse más tarde» siga siendo cierto.
 - Las partes 2 y 3 largas siguen en el código (`TUT_STAGES[2]`, `[3]`) solo como fuente de los pasos de los tours.
 
@@ -60,7 +62,7 @@ Tocar 🏛️ Stoa abre las reglas; ahí están modo claro/oscuro, idioma y 🎓
 | Cronómetro `sw` | Al tocar algo dentro de la tarjeta del Cronómetro | swGo, swStop, swAdd, swPick |
 | Vacación `vac` | Al tocar el botón 🏖️ del Puntaje (abre un pop-up) | vacNote: «Vacación: pagas puntos y el día sube un color (nunca rojo). Tus rachas buenas no se pierden y las recompensas van a precio base… Una semana cuesta lo que ahorraste en 30 días.» (un solo paso) |
 | Estadísticas `stats` | Al abrir Estadísticas | balance, stats, tlCard, tlRow, tlEntry, statsIn |
-| Metas `goals` | Al abrir tus Metas (goalBack: «Toca un cuadrito para volver a tus metas.») | goalAdd, goalGo, stepPlus, stepType, stepGo, goalBack, goalLink, goalPick, goalDone, goalHow |
+| Metas `goals` | Al abrir tus Metas (goalBack: «Toca un cuadrito para volver a tus metas.») | goalAdd, goalGo, stepPlus, stepType, stepGo, goalBack, goalLink, goalPick, goalDone, goalAuto, goalHow |
 | Diario `diary` | Al abrir la pestaña Diario | month, diary, dTitle, dTpl, dSaved, dHist, dHistIn |
 | Tu semana `week` | Al abrir 📊 Tu semana | weekIn |
 | Tu lista `list` | Al tocar los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» (un solo paso, botón Entendido) |

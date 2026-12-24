@@ -1135,6 +1135,12 @@ const tutPickBtn=()=>{
   const tk=todayKey(),r=reminders().find(x=>x.flagged&&!x.done&&x.completedOn!==tk&&x.due&&x.due<=tk);
   return r&&document.querySelector('[data-tut-pick="'+r.id+'"]');
 };
+// This week's goal form on "hours asleep", with a number that fits the days left (7 h a night).
+const tutGoalAuto=()=>{
+  _gaOpen.week=true;_gaType.week='sleep';render();
+  const n=document.querySelector('[data-tut="goal-form"] input[type=number]');
+  if(n){n.value=String(7*goalSpanDays('week',todayKey()));n.dispatchEvent(new Event('input',{bubbles:true}));}
+};
 // The button the form offers once it has understood a date in the title.
 const tutChip=()=>{const b=document.querySelector('[data-tut="add-nlp"]');return !!b&&b.style.display!=='none';};
 const TUT_STAGES={
@@ -1222,7 +1228,10 @@ const TUT_STAGES={
                    win:'showGoals', press:true, temp:true, text:'tut2-link'},
     // Light the step itself, not the whole list: by now more than one task carries a 🏁.
     {id:'goalPick',target:()=>tutPickBtn()||document.querySelector('[data-tut="goal-pick"]'), win:'showGoals', soft:true, latch:true, text:'tut2-pick', done:c=>c.linked()>0},
-    {id:'goalDone',target:'[data-tut="goal-chips"]', win:'showGoals', text:'tut2-linked', manual:true, look:true, after:tutClose('showGoals')},
+    {id:'goalDone',target:'[data-tut="goal-chips"]', win:'showGoals', text:'tut2-linked', manual:true, look:true},
+    // The other kind of goal, the one Stoa counts: its form is open and filled in, to be created or passed on.
+    {id:'goalAuto',target:'[data-tut="goal-form"]', win:'showGoals', text:'tut2-goalauto', manual:true, free:true, enter:tutGoalAuto, show:tutGoalAuto,
+                   auto:()=>TUT.run.ctx.newGoals(), after:()=>{_gaOpen.week=false;_gaType.week=null;tutClose('showGoals')();}},
     {id:'goalHow', tab:'plan', target:'[data-tut="flag-box"]', text:'tut2-goalhow', manual:true, look:true},
     {id:'next2',   manual:true, choice:true,                text:'tut2-next'}
   ],
@@ -1313,7 +1322,7 @@ const TOURS={
   vac:{custom:[{id:'vacNote',tab:'score',target:'[data-tut="vac-card"]',manual:true,free:true,text:'tour-vac-note'}],
        when:()=>!!TUT.poked.vac},
   stats:{ids:['balance','stats','tlCard','tlRow','tlEntry','statsIn'],when:()=>STATE.tab==='stats'},
-  goals:{ids:['goalAdd','goalGo','stepPlus','stepType','stepGo','goalBack','goalLink','goalPick','goalDone','goalHow'],when:()=>!!STATE.showGoals},
+  goals:{ids:['goalAdd','goalGo','stepPlus','stepType','stepGo','goalBack','goalLink','goalPick','goalDone','goalAuto','goalHow'],when:()=>!!STATE.showGoals},
   diary:{ids:['month','diary','dTitle','dTpl','dSaved','dHist','dHistIn'],when:()=>STATE.tab==='diary'},
   week:{ids:['weekIn'],when:()=>!!STATE.showWeek},
   list:{custom:[{id:'listNote',tab:'plan',target:'[data-tut="view-ctrl"]',manual:true,free:true,play:true,text:'tour-list-note'}],
@@ -2670,7 +2679,7 @@ en:{
   'tut2-tlrow':'Tap a task to see each time you timed it.',
   'tut2-tlentry':'Each time lives here. ✎ fixes its day or minutes, ↪ moves it to another task, ✕ deletes it.',
   'tut2-goals':'Your 🏁 today is surely a step toward something bigger: a goal for the week, the quarter or the year. Let\'s set it. Tap here.',
-  'tut2-goaladd':'Write a measurable goal for this week: "40 pomodoros" or "Run 5 km on Saturday".',
+  'tut2-goaladd':'Write a goal you can measure for this week: "Run 5 km on Saturday" or "Read 50 pages".',
   'tut2-goalgo':'Tap "+ Add goal".',
   'tut2-stepplus':'Goals are reached in steps. Make the first one, for today: tap the ＋.',
   'tut2-steptype':'Write a small step you will really do today. I already gave it the 🏁🏆🏁 tag.',
@@ -2679,6 +2688,7 @@ en:{
   'tut2-link':'This ＋ links tasks to your goal. Tap it.',
   'tut2-pick':'Tap your step to link it to the goal.',
   'tut2-linked':'Done: your 🏁 is now a step toward your goal.\nIdea: move one step toward your goals every day.\nYou can also link from ✏️ on any task.',
+  'tut2-goalauto':'Stoa can also count goals for you 🤖\nExample: your hours asleep. Reach the number and it ticks itself.\nTap "Create", or Next if you do not want it.',
   'tut2-next':'Done ✅\nStill to come: calendars, diary, stats and more. Now or tomorrow?',
   'tut3-hi':'Last part 🏛️\nYour day and your history: calendar, diary, stats and the full form.',
   'tut2-sleep':'Write how long you slept last night, like 7h30m. Sleep adds points; a late night takes them away.',
@@ -3051,7 +3061,7 @@ es:{
   'tut2-tlrow':'Toca una tarea para ver cada vez que la cronometraste.',
   'tut2-tlentry':'Cada vez queda aquí. ✎ corrige el día o los minutos, ↪ lo pasa a otra tarea y ✕ lo borra.',
   'tut2-goals':'Tu 🏁 de hoy seguro es un paso hacia algo más grande: una meta de la semana, del trimestre o del año. Vamos a ponerla. Toca aquí.',
-  'tut2-goaladd':'Escribe una meta medible para esta semana: «40 pomodoros» o «Correr 5 km el sábado».',
+  'tut2-goaladd':'Escribe una meta que puedas medir esta semana: «Correr 5 km el sábado» o «Leer 50 páginas».',
   'tut2-goalgo':'Toca «+ Agregar meta».',
   'tut2-stepplus':'Las metas se cumplen con pasos. Crea el primero, para hoy: toca el ＋.',
   'tut2-steptype':'Escribe un paso chiquito que sí vayas a hacer hoy. Ya le puse el tag 🏁🏆🏁.',
@@ -3060,6 +3070,7 @@ es:{
   'tut2-link':'Este ＋ liga tareas a tu meta. Tócalo.',
   'tut2-pick':'Toca tu paso para ligarlo a la meta.',
   'tut2-linked':'Listo: tu 🏁 ya es un paso hacia tu meta.\nIdea: cada día avanza un paso hacia tus metas.\nTambién se liga con ✏️ en cualquier tarea.',
+  'tut2-goalauto':'Stoa también cuenta metas por ti 🤖\nEjemplo: tus horas dormidas. Al llegar al número, se marca sola.\nToca «Crear», o Siguiente si no la quieres.',
   'tut2-next':'Listo ✅\nFalta: calendarios, diario, estadísticas y más. ¿Ahora o mañana?',
   'tut3-hi':'Última parte 🏛️\nTu día y tu historia: calendario, diario, estadísticas y el formulario completo.',
   'tut2-sleep':'Apunta cuánto dormiste anoche, como 7h30m. Dormir suma puntos; desvelarte los quita.',
@@ -7190,6 +7201,7 @@ function gaEditForm(g,redraw){
 function gaForm(kind,redraw){
   const box=dv('s6 mt8');
   box.style.cssText='border:1px dashed var(--b1);border-radius:10px;padding:9px 11px';
+  if(kind==='week')box.dataset.tut='goal-form';
   const tk=todayKey(),span=goalSpanDays(kind,tk);
   const types=['hours','times','taskdays','days','without','streak','work','sleep','avg','manual'];
   const sType=sk('',types.map(x=>[x,t('ga-t-'+x)]),_gaType[kind]||'hours');sType.style.width='100%';
