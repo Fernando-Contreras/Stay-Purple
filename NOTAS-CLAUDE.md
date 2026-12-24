@@ -185,3 +185,6 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - DNS en GoDaddy: CNAME `staypurple` → `fernando-contreras.github.io`. `acordia` y `loothound` son de otras apps: no tocar.
 - La dirección está escrita en: `index.html` (og:url y og:image), `extension/config.js` (`STOIC_URL`) y Supabase Auth (Site URL y Redirect URLs).
 - localStorage es por dirección: en la nueva hay que volver a entrar, reinstalar el ícono y prender los avisos.
+- Minuto morado en modo claro (Juan, 2026-12-24): es el MISMO que en oscuro (fondo y tarjetas morado oscuro, letras claras). El lila pálido casi no se notaba.
+- Manita bajo el nombre (`title-hint`): a los nuevos (menos de 7 días en el historial) les dice que ahí están idioma, modo claro y reglas, hagan o salten el tutorial. Se va al tocar el nombre una vez.
+- En inglés, «racha» es **streak**, nunca «run».

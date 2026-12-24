@@ -124,6 +124,12 @@ html,body{overflow-x:clip}
 body.scrolled .tabbar::before{opacity:1}
 .tabbar button{white-space:nowrap}
 .apphdr{padding:20px 0 16px}
+.title-hint{display:block;margin:6px auto 8px;padding:7px 14px;border-radius:99px;border:1px solid var(--acb);background:var(--acd);color:var(--ac);font-size:14px;font-weight:600;max-width:100%}
+.title-hint span{display:inline-block;font-size:20px;animation:tutUp 1s ease-in-out infinite}
+body.light:not(.purple-day) .title-hint{color:#7a5a00}
+@media(prefers-reduced-motion:reduce){.title-hint span{animation:none}}
+/* The purple minute is one and the same over a black page and a white one: a pale lilac under white cards
+   hardly showed, and was not the same prize. So the light theme goes dark for it, text and all. */
 /* Purple is earned: on a purple day every surface takes the same soft tint, over a glow that drifts very
    slowly. All of it or none: a black card or tab bar over a purple page looks pasted on, and one tinted
    card alone looks selected. What is pressed stays gold. Registered as colours so they can fade. */
@@ -134,6 +140,8 @@ body.scrolled .tabbar::before{opacity:1}
 @property --b1{syntax:'<color>';inherits:true;initial-value:#22222e}
 @property --b2{syntax:'<color>';inherits:true;initial-value:#2c2c3a}
 @property --b3{syntax:'<color>';inherits:true;initial-value:#3a3a4a}
+@property --t1{syntax:'<color>';inherits:true;initial-value:#f2f2f8}
+@property --t2{syntax:'<color>';inherits:true;initial-value:#b0b0cc}
 @property --t3{syntax:'<color>';inherits:true;initial-value:#707090}
 @property --stay{syntax:'<color>';inherits:true;initial-value:#d4a017}
 @property --sa{syntax:'<color>';inherits:true;initial-value:#dddae3}
@@ -151,18 +159,18 @@ body.scrolled .tabbar::before{opacity:1}
 /* The name is gold; "Purple" turns purple for a moment with every task done, and all of it in the purple minute. */
 body{transition:--purp .9s ease;--purp:var(--ac);--card:#111118;--stay:var(--ac);--sa:#dddae3;--sb:#c3c0cc;--sc:#9c99a7;--sd:#7c7988;--bl:var(--cg);--bo:var(--ng);--mood:0}
 body.light{--card:#fff;--sa:#b9b6c3;--sb:#a09dab;--sc:#85828f;--sd:#6a6775}
-body.purple-day{--card:rgba(29,20,58,.72);--stay:#a78bfa;--sa:#ddd6fe;--sb:#b9a5fb;--sc:#8b5cf6;--sd:#6d3fe0;--bl:var(--cp);--bo:var(--cp);--mood:1}
-body.light.purple-day{--card:rgba(255,255,255,.72);--stay:#7c3aed;--sa:#b9a5fb;--sb:#a78bfa}
+body.purple-day,body.light.purple-day{--card:rgba(29,20,58,.72);--stay:#a78bfa;--sa:#ddd6fe;--sb:#b9a5fb;--sc:#8b5cf6;--sd:#6d3fe0;--bl:var(--cp);--bo:var(--cp);--mood:1}
 body:is(.lit,.purple-day){--purp:#a78bfa}
-body.light:is(.lit,.purple-day){--purp:#7c3aed}
+body.light.lit:not(.purple-day){--purp:#7c3aed}
 .nm-stay{color:var(--stay)}
 .nm-purple{color:var(--purp)}
 .mood-off{opacity:calc(1 - var(--mood,0))}
 .mood-on{opacity:var(--mood,0)}
-body.purple-day{--bg:#130c26;--sur:#1b1336;--sur2:#231944;--sur3:#2c2053;--b1:#30245a;--b2:#3c2e6c;--b3:#4d3c84;--t3:#a097c8;background:transparent}
-body.light.purple-day{--bg:#ece5ff;--sur:#faf8ff;--sur2:#f1ebfe;--sur3:#e6ddfb;--b1:#dfd4f7;--b2:#cdbff0;--b3:#b5a4e2;--t3:#6d6390}
+body.purple-day,body.light.purple-day{--t1:#f2f2f8;--t2:#b0b0cc;--bg:#130c26;--sur:#1b1336;--sur2:#231944;--sur3:#2c2053;--b1:#30245a;--b2:#3c2e6c;--b3:#4d3c84;--t3:#a097c8;background:transparent}
+html:has(body.light.purple-day),body.light.purple-day{color-scheme:dark}
 html:has(body.light){background:#f4f4f0}
-body.mood-shift{transition:--bg 1.8s ease,--sur 1.8s ease,--sur2 1.8s ease,--sur3 1.8s ease,--b1 1.8s ease,--b2 1.8s ease,--b3 1.8s ease,--t3 1.8s ease,--stay 1.8s ease,--sa 1.8s ease,--sb 1.8s ease,--sc 1.8s ease,--sd 1.8s ease,--bl 1.8s ease,--bo 1.8s ease,--mood 1.8s ease,--card 1.8s ease,--purp 1.8s ease}
+html:has(body.light.purple-day){background:#130c26}
+body.mood-shift{transition:--bg 1.8s ease,--sur 1.8s ease,--sur2 1.8s ease,--sur3 1.8s ease,--b1 1.8s ease,--b2 1.8s ease,--b3 1.8s ease,--t1 1.8s ease,--t2 1.8s ease,--t3 1.8s ease,--stay 1.8s ease,--sa 1.8s ease,--sb 1.8s ease,--sc 1.8s ease,--sd 1.8s ease,--bl 1.8s ease,--bo 1.8s ease,--mood 1.8s ease,--card 1.8s ease,--purp 1.8s ease}
 /* The cards let the glow through, and get there little by little like the rest. */
 body:is(.purple-day,.mood-shift) #root .card:not(.ovl .card){background:var(--card)}
 .glow{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;opacity:0;visibility:hidden;background:linear-gradient(165deg,#1a1036,#130c26 55%,#1d1140)}
@@ -173,7 +181,6 @@ body.purple-day .glow{opacity:1;visibility:visible}
 .glow::before,.glow::after{content:'';position:absolute;width:120vmax;height:120vmax;border-radius:50%;will-change:transform}
 .glow::before{left:-45vmax;top:-60vmax;background:radial-gradient(closest-side,rgba(139,92,246,.38),rgba(139,92,246,.14) 50%,transparent);animation:glowa 26s ease-in-out infinite alternate}
 .glow::after{right:-50vmax;bottom:-65vmax;background:radial-gradient(closest-side,rgba(192,132,252,.28),rgba(124,58,237,.12) 50%,transparent);animation:glowb 32s ease-in-out infinite alternate}
-body.light .glow{background:linear-gradient(165deg,#f1ebff,#ece5ff 55%,#e6dcff)}
 @keyframes glowa{to{transform:translate(48vmax,14vmax)}}
 @keyframes glowb{to{transform:translate(-40vmax,-18vmax)}}
 @media(prefers-reduced-motion:reduce){.glow::before,.glow::after{animation:none}body,body.mood-shift,body.mood-shift .glow{transition:none}}
@@ -238,7 +245,7 @@ body.light .card2{box-shadow:none}
 :is(.row,.rowb)>.ctit{margin:7px 0}
 input+.btn-ac{white-space:nowrap;flex-shrink:0}
 .day-purple-msg{color:#c4b5fd}
-body.light .day-purple-msg{color:#6d28d9}
+body.light:not(.purple-day) .day-purple-msg{color:#6d28d9}
 .ms-shelf{flex-wrap:wrap;justify-content:center}
 
 /* ── TYPOGRAPHY ── */
@@ -1001,9 +1008,11 @@ html.zoomed *{touch-action:auto!important}
 
 /* ── LIGHT MODE ── */
 body.light{--bg:#f4f4f0;--sur:#ffffff;--sur2:#efefeb;--sur3:#e5e5e0;--b1:#ddddd8;--b2:#cacac4;--b3:#b0b0aa;--t1:#1a1a1a;--t2:#555550;--t3:#888880}
+body{--k-red-b:#2e0808;--k-red-t:#fca5a5;--k-yellow-b:#2e2008;--k-yellow-t:#fde68a;--k-green-b:#082e1a;--k-green-t:#6ee7b7;--k-purple-b:#16082e;--k-purple-t:#c4b5fd;--k-none-b:#111118;--k-none-t:#2a2a3a;}
+body.light:not(.purple-day){--k-red-b:#fecaca;--k-red-t:#991b1b;--k-yellow-b:#fef08a;--k-yellow-t:#854d0e;--k-green-b:#bbf7d0;--k-green-t:#14532d;--k-purple-b:#e9d5ff;--k-purple-t:#581c87;--k-none-b:#e2e8f0;--k-none-t:#94a3b8;}
 body.light .cal-c{filter:none}
 body.light .cal-c:hover{filter:brightness(.92)}
-body.light .cal-c[data-status=none]{background:#e8e8e4!important}
+body.light:not(.purple-day) .cal-c[data-status=none]{background:#e8e8e4!important}
 body.light .cal-c:hover{filter:brightness(.95)}
 /* ── DIARY ── */
 .diary-area{width:100%;min-height:90px;resize:vertical;background:var(--sur2);border:1px solid var(--b2);border-radius:8px;color:var(--t1);font-family:var(--ff);font-size:15px;padding:10px 14px;outline:none;transition:border-color .15s;line-height:1.6}
@@ -1496,6 +1505,11 @@ function tutCloseAll(){
    since stopping should not cost a second press every time. */
 function tutHintLeft(){try{return !localStorage.getItem('st_tut_hint');}catch(e){return false;}}
 function tutHintSeen(){try{localStorage.setItem('st_tut_hint','1');}catch(e){}}
+function titlePressed(){try{localStorage.setItem('st_title_hint','1');}catch(e){}}
+function titleHintOn(){
+  if(TUT.run||!STATE.planner||(STATE.history||[]).length>=7)return false;
+  try{return !localStorage.getItem('st_title_hint');}catch(e){return false;}
+}
 function tutSay(msg){
   if(!tutHintLeft()||document.querySelector('.ovl')||!document.querySelector('[data-tut="title-btn"]')){tutToast(msg);return;}
   tutHintSeen();
@@ -2517,7 +2531,7 @@ function todayKey(){
 /* ═══ TRANSLATIONS i18n ═══ */
 const T={
 en:{
-  'lang-btn':'🇲🇽 ES','snd-on':'🔊 Sounds','snd-off':'🔇 Sound off','Auto-saved':'Saved','Synced':'☁️ Synced','Local':'💾 Local',
+  'title-hint':'Tap the name: 🇲🇽 ES, light mode and rules','lang-btn':'🇲🇽 ES','snd-on':'🔊 Sounds','snd-off':'🔇 Sound off','Auto-saved':'Saved','Synced':'☁️ Synced','Local':'💾 Local',
   'sync-broken':'⚠️ NOT SYNCING — this browser only','sync-fix':'Log out and back in to reconnect',
   'sync-held':'🛑 UPLOAD ON HOLD — this device looks out of date','sync-held-fix':'This device has fewer days than the cloud, so uploading was stopped to protect your data. Open this panel and use Pull from cloud to get the good copy.',
   'push-warn':'You are about to REPLACE the cloud with what is in this browser.\n\nThis browser: {local} days\nCloud: {cloud} days\n\nThe cloud has more. Continue anyway?',
@@ -2536,7 +2550,7 @@ en:{
   'sleep-lbl':'Sleep','color-lbl':'Color','rewards-lbl':'Rewards','late-night-lbl':'Late night',
   'daily-tasks':'Daily Tasks','comp-target':'Completed / Target','done-ph':'Done','target-ph':'Target',
   'morning-routine':'🌞 Morning Routine','goals-ann':'🏁 Goals Annihilated',
-  'run-lbl':'run','of-lbl':'of',
+  'run-lbl':'streak','of-lbl':'of',
   'all-time':'All time','all-time-sub':'every day plus every goal',
   'src-goals':'Period goals',   // 🏆 — src-flags is 🏁, the daily ones
   'eg-time':'e.g. 45m, 1h30m',
@@ -2552,10 +2566,10 @@ en:{
   'rw-title':'Your rewards','rw-edit':'Edit your rewards',
   'rw-help':'These are the things you want to keep at bay. Rename them, give them your own icon, drop the ones that mean nothing to you, add your own.',
   'rw-light':'Light','rw-serious':'Medium','rw-grave':'Large',
-  'rw-per-min':'−{r} per minute · the first {m}+ min of a day (more with pomodoros logged) are charged at base and leave the run alone',
+  'rw-per-min':'−{r} per minute · the first {m}+ min of a day (more with pomodoros logged) are charged at base and leave the streak alone',
   'rw-measure':'Measured in','rw-by-count':'Times','rw-by-mins':'Minutes',
   'rw-measure-warn':'Changing how this is measured re-scores every day you have ever logged it on. Continue?',
-  'rw-clears-flat':'A run only ends by not doing the thing. A day this good charges it at base and leaves the run alone:',
+  'rw-clears-flat':'A streak only ends by not doing the thing. A day this good charges it at base and leaves the streak alone:',
   'rw-new':'Something you want to cut back on','rw-add':'+ Add','rw-full':'Five is the limit.',
   'rw-locked':'One of each category. Fixed: your whole history was scored with these costs. The name and the icon are yours.',
   'rw-tier-warn':'Changing the weight re-scores every day you have ever logged this on. Continue?',
@@ -2674,7 +2688,7 @@ en:{
   'rem-title':'Reminders','rem-new':'New reminder','rem-what':'What needs doing?',
   'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stay Purple: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under "Stay Purple".','tut-replay':'Tutorial','tut-replay-note':'This is a replay: you only read. Nothing is created.','tut-done-replay':'Done. Replay it under "Stay Purple".','tut-done-real':'Done. Replay it under "Stay Purple".','tut-paused':'Paused. Come back from "Stay Purple".','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap "Stay Purple", then 🎓.','tut-wait':'There is more in Stay Purple: tomorrow, or now.','tut-wait-all':'Show everything',
-  'tut-p1':'The essentials','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch 🏖️ Vacation','tour-vac':'Vacation','tour-vac-note':'Vacation: pay points and the day goes up one colour.\nYour good runs are safe and rewards go at base price.\nYou can only buy it with points you already have.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tour-quad-1':'Your tasks in four boxes:\n🚨1️⃣ do it now · 👑2️⃣ schedule it\n🤖3️⃣ delegate it · 🤏🏼4️⃣ drop it\nTo move one, change its tag with ✏️.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
+  'tut-p1':'The essentials','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch 🏖️ Vacation','tour-vac':'Vacation','tour-vac-note':'Vacation: pay points and the day goes up one colour.\nYour good streaks are safe and rewards go at base price.\nYou can only buy it with points you already have.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tour-quad-1':'Your tasks in four boxes:\n🚨1️⃣ do it now · 👑2️⃣ schedule it\n🤖3️⃣ delegate it · 🤏🏼4️⃣ drop it\nTo move one, change its tag with ✏️.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
   'tut1-hi':'Welcome to Stay Purple 💜\nYour day = a list of tasks and a colour.\nThe essentials take 2 minutes.',
   'tut1-plus':'Let\'s make your list. Tap ＋.',
   'tut1-type':'I left you an example: 💧💧💧 = drink a glass of water.\nWith emojis, a task reads at a glance.','tut1-ex1':'💧💧💧',
@@ -2876,15 +2890,15 @@ en:{
   'goals-title':'Goals','goal-week':'📅 Weekly','goal-quarter':'📈 Quarterly','goal-year':'🏆 Yearly',
   'goal-new':'A measurable goal','goal-idea':'💡 No idea what to aim for? Tap 🪄 and I set a goal you are close to.','goal-add':'+ Add goal','goal-day':'day left','goal-days':'days left',
   'goal-earned':'earned from goals','goal-daily':'Goals to annihilate','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals flagged for today.',
-  'cap-note':'Your positive runs pay by square root — 100 days is ×{n} — so they never stop growing. Reward runs too: ×{p} at 7 days, and still growing.',
+  'cap-note':'Your positive streaks pay by square root — 100 days is ×{n} — so they never stop growing. Reward streaks too: ×{p} at 7 days, and still growing.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Vacation','vac-what':'Pay points and the day goes up one colour: never red. Your good runs are safe. Rewards at base price.','vac-2d':'2 days ago','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough: you have {n} points in total.','vac-rule':'Only bought with points you already have. Each day in a row costs 50% more. It adds what your runs get back and part of what you save on rewards. It never gives you points for your treats. Bought on the day itself, the runs are not charged. For older days: Edit history.','vac-ok':'🏖️ Vacation for {d}: it costs {n} points. Buy it?','vac-s-base':'Base','vac-s-rescue':'Streaks','vac-s-extra':'Rewards','vac-r-base':'Vacation price','vac-r-rescue':'Streaks it saves','vac-r-extra':'Part of what you save on rewards','vac-r-total':'Total','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks with that.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
+  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Vacation','vac-what':'Pay points and the day goes up one colour: never red. Your good streaks are safe. Rewards at base price.','vac-2d':'2 days ago','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough: you have {n} points in total.','vac-rule':'Only bought with points you already have. Each day in a row costs 50% more. It adds what your streaks get back and part of what you save on rewards. It never gives you points for your treats. Bought on the day itself, the streaks are not charged. For older days: Edit history.','vac-ok':'🏖️ Vacation for {d}: it costs {n} points. Buy it?','vac-s-base':'Base','vac-s-rescue':'Streaks','vac-s-extra':'Rewards','vac-r-base':'Vacation price','vac-r-rescue':'Streaks it saves','vac-r-extra':'Part of what you save on rewards','vac-r-total':'Total','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks with that.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day colour',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
   'goal-week-none':'No weekly goal right now',
   'goal-day-done':'Goals annihilated!','goal-day-done-sub':'Every flag of the day is down.',
   'goal-worth':'worth','goal-steady':'does not go down','goal-tomorrow':'tomorrow','goal-past-due':'⚠ was due',
-  'goal-full':'Limit reached.','ga-btn':'🤖 Automatic goal','ga-err-met':'You already meet that today. Write a bigger one.','ga-follows':'The goal follows this task by itself','ga-err-hours':'Does not fit: this goal lasts {d} days, that is, {m} hours.','ga-err-avgmax':'An average cannot go past {m}.','ga-task-search':'Search tasks (name or notes). Pick one or more: they add up.','ga-task-change':'edit','ga-t-manual':'☑️ Manual (you tick it)','ga-edit':'Edit goal','ga-edit-note':'Change the number or the tasks. It keeps its start and what it has so far. To measure something else, delete it and write another.','ga-task-none':'No task says that.','ga-task-pick':'Pick a task.','ga-t-avg':'📉 Daily average','ga-n-avg':'Goal (per day)','ga-m-sleep':'😴 Hours asleep','ga-m-work':'💼 Hours of work','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Nights slept late (%)','ga-m-early':'🛏️ Nights slept early (%)','ga-dir-down':'Bring it down to','ga-dir-up':'Raise it to','ga-win':'Over the last {n} days','ga-err-data':'Not enough logged days yet to measure that.','ga-title-avg-down':'Bring {m} down to {n}{u} a day ({w} days)','ga-title-avg-up':'Raise {m} to {n}{u} a day ({w} days)','ga-prog-avg':'Last {w} days: {c}{u} · goal {n}{u}','ga-prog-avg-nodata':'Not enough logged days','ga-prog-avg-new':'Day {d} of {w}: {c}{u} · goal {n}{u}','ga-prog-avg-day0':'Measured from today, for {w} days · goal {n}{u}','gc-ttl':'Goal closed','gc-sub':'A quarter of the {b} you had banked','gc-retry':'Try again: {t}','gc-close':'Close','ga-auto-tip':'It marks itself done','ga-t-hours':'⏱ Hours of a task','ga-t-times':'✔ Times I do a task','ga-t-taskdays':'📅 Days doing a task','ga-t-days':'📅 Days doing a habit','ga-t-without':'🚫 Days without…','ga-t-streak':'🔥 Reach a streak','ga-t-work':'💼 Hours of work','ga-t-sleep':'😴 Hours asleep','ga-title-sleep':'Sleep {n} h','ga-n-hours':'Hours','ga-n-times':'Times','ga-n-days':'Days','ga-n-streak':'Streak to reach','ga-mode-total':'In total (any days)','ga-mode-row':'In a row','ga-create':'Create','ga-no-task':'No open tasks.','ga-err-n':'Write a number.','ga-err-span':'Does not fit: this goal lasts only {n} days.','ga-err-streak':'You are at {c}. The most you can reach is {m}.','ga-hint-streak':'You are at {c} now.','ga-bank-line':'🏦 {b} in the bank · if it ends early: {p}','ga-closed':'Closed: +{p} (25% of {b})','ga-nofit':'can no longer be reached','ga-title-hours':'{n} h of {t}','ga-title-times':'{n}× {t}','ga-title-taskdays':'{n} days of {t}','ga-title-days':'{n} days of {h}','ga-title-nored':'{n} days without red','ga-title-row':'{n} days in a row: {h}','ga-title-streak':'Reach {n} days: {h}','ga-title-work':'{n} h of work','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} times','ga-prog-days':'{c} / {n} days','ga-prog-streak':'Streak {c} / {n}','ga-auto-note':'Automatic goals count only what you do after you write them (what you already did today counts, but a goal you already meet cannot be written), and mark themselves done. Goals of days pay 1,000 per day, all at once on reaching the number; if the period ends first or a run in a row breaks, you get 25% of the bank. An average pays 1,000 for each day of its window (30 days = 30,000), whatever the period.','goal-carried':'⚠ carried over from last period',
+  'goal-full':'Limit reached.','ga-btn':'🤖 Automatic goal','ga-err-met':'You already meet that today. Write a bigger one.','ga-follows':'The goal follows this task by itself','ga-err-hours':'Does not fit: this goal lasts {d} days, that is, {m} hours.','ga-err-avgmax':'An average cannot go past {m}.','ga-task-search':'Search tasks (name or notes). Pick one or more: they add up.','ga-task-change':'edit','ga-t-manual':'☑️ Manual (you tick it)','ga-edit':'Edit goal','ga-edit-note':'Change the number or the tasks. It keeps its start and what it has so far. To measure something else, delete it and write another.','ga-task-none':'No task says that.','ga-task-pick':'Pick a task.','ga-t-avg':'📉 Daily average','ga-n-avg':'Goal (per day)','ga-m-sleep':'😴 Hours asleep','ga-m-work':'💼 Hours of work','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Nights slept late (%)','ga-m-early':'🛏️ Nights slept early (%)','ga-dir-down':'Bring it down to','ga-dir-up':'Raise it to','ga-win':'Over the last {n} days','ga-err-data':'Not enough logged days yet to measure that.','ga-title-avg-down':'Bring {m} down to {n}{u} a day ({w} days)','ga-title-avg-up':'Raise {m} to {n}{u} a day ({w} days)','ga-prog-avg':'Last {w} days: {c}{u} · goal {n}{u}','ga-prog-avg-nodata':'Not enough logged days','ga-prog-avg-new':'Day {d} of {w}: {c}{u} · goal {n}{u}','ga-prog-avg-day0':'Measured from today, for {w} days · goal {n}{u}','gc-ttl':'Goal closed','gc-sub':'A quarter of the {b} you had banked','gc-retry':'Try again: {t}','gc-close':'Close','ga-auto-tip':'It marks itself done','ga-t-hours':'⏱ Hours of a task','ga-t-times':'✔ Times I do a task','ga-t-taskdays':'📅 Days doing a task','ga-t-days':'📅 Days doing a habit','ga-t-without':'🚫 Days without…','ga-t-streak':'🔥 Reach a streak','ga-t-work':'💼 Hours of work','ga-t-sleep':'😴 Hours asleep','ga-title-sleep':'Sleep {n} h','ga-n-hours':'Hours','ga-n-times':'Times','ga-n-days':'Days','ga-n-streak':'Streak to reach','ga-mode-total':'In total (any days)','ga-mode-row':'In a row','ga-create':'Create','ga-no-task':'No open tasks.','ga-err-n':'Write a number.','ga-err-span':'Does not fit: this goal lasts only {n} days.','ga-err-streak':'You are at {c}. The most you can reach is {m}.','ga-hint-streak':'You are at {c} now.','ga-bank-line':'🏦 {b} in the bank · if it ends early: {p}','ga-closed':'Closed: +{p} (25% of {b})','ga-nofit':'can no longer be reached','ga-title-hours':'{n} h of {t}','ga-title-times':'{n}× {t}','ga-title-taskdays':'{n} days of {t}','ga-title-days':'{n} days of {h}','ga-title-nored':'{n} days without red','ga-title-row':'{n} days in a row: {h}','ga-title-streak':'Reach {n} days: {h}','ga-title-work':'{n} h of work','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} times','ga-prog-days':'{c} / {n} days','ga-prog-streak':'Streak {c} / {n}','ga-auto-note':'Automatic goals count only what you do after you write them (what you already did today counts, but a goal you already meet cannot be written), and mark themselves done. Goals of days pay 1,000 per day, all at once on reaching the number; if the period ends first or the streak breaks, you get 25% of the bank. An average pays 1,000 for each day of its window (30 days = 30,000), whatever the period.','goal-carried':'⚠ carried over from last period',
   'goal-done-toggle':'Finished ({n})',
   'goal-note':'Every goal has its own clock from the day you write it (a week, three months, a year): it pays base × the days it still has. Finish early, earn more; writing it late costs nothing. These add to your total score, not to the day.',
   'rem-subtasks':'subtasks','rem-collapse':'Hide subtasks','rem-expand':'Show subtasks',
@@ -2896,7 +2910,7 @@ en:{
   'pomo-auto-cap-off':'No limit',
   'pomo-done':'Session finished. Take a break.','pomo-done-on':'Pomodoro done. Keep going.','pomo-break-over':'Break over. Back to it.',
   'pomo-from-timer':'from the timer today',
-  'pomo-note':'Every 25 focused minutes is one 🍅, worth +{n} pts × its run — a 50-minute session reads as 2. Breaks pay nothing. The minutes themselves are paid by 💼 Work; this is paid for keeping them unbroken.',
+  'pomo-note':'Every 25 focused minutes is one 🍅, worth +{n} pts × its streak — a 50-minute session reads as 2. Breaks pay nothing. The minutes themselves are paid by 💼 Work; this is paid for keeping them unbroken.',
   'pomo-jump-title':'Go to Score to add one done without the timer, or fix today\'s count',
   'use-dur':'Use: 5h, 300m, 2h30m or number (minutes)',
   'dur-max':'A day only has 24 hours — check the number.',
@@ -2904,7 +2918,7 @@ en:{
   'ej-dur':'e.g. 2h30m',
 },
 es:{
-  'lang-btn':'🇺🇸 EN','snd-on':'🔊 Sonidos','snd-off':'🔇 Sin sonido','Auto-saved':'Guardado','Synced':'☁️ Sincronizado','Local':'💾 Local',
+  'title-hint':'Toca el nombre: 🇺🇸 EN, modo claro y reglas','lang-btn':'🇺🇸 EN','snd-on':'🔊 Sonidos','snd-off':'🔇 Sin sonido','Auto-saved':'Guardado','Synced':'☁️ Sincronizado','Local':'💾 Local',
   'sync-broken':'⚠️ SIN SINCRONIZAR — solo en este navegador','sync-fix':'Cierra sesión y vuelve a entrar para reconectar',
   'sync-held':'🛑 SUBIDA DETENIDA — este dispositivo se ve desactualizado','sync-held-fix':'Este dispositivo tiene menos días que la nube, así que se detuvo la subida para proteger tus datos. Abre este panel y usa Traer de la nube para bajar la copia buena.',
   'push-warn':'Estás a punto de REEMPLAZAR la nube con lo que hay en este navegador.\n\nEste navegador: {local} días\nNube: {cloud} días\n\nLa nube tiene más. ¿Continuar de todos modos?',
@@ -5286,7 +5300,7 @@ function allTags(){
    names (es/en) are what the first accounts were given, so those still count. */
 const TAG_STARTERS=[
   {name:'🌞🌻',es:'🌞🌻 Mañana',en:'🌞🌻 Morning',
-   hint:{es:'Rutina de la mañana: lo primero que haces en el día. Lleva 🌅 y su propia racha.',en:'Morning routine: the first things you do in the day. Gets 🌅 and its own run.'}},
+   hint:{es:'Rutina de la mañana: lo primero que haces en el día. Lleva 🌅 y su propia racha.',en:'Morning routine: the first things you do in the day. Gets 🌅 and its own streak.'}},
   // Was 🩳🩳🩳 ("shorts"): said nothing about what it is. Five minutes is the whole rule — see migrateQuickTag.
   {name:'5️⃣⏱️',es:'🩳 Cortas',en:'🩳 Quick',old:['🩳🩳🩳'],
    hint:{es:'5 mins: tareas que con 5 minutos ya se pueden tachar. Ideales para huecos entre cosas.',en:'5 mins: tasks that five minutes is enough to tick off. Good for the gaps between things.'}},
@@ -5297,7 +5311,7 @@ const TAG_STARTERS=[
    hint:{es:'Trabajo: el tiempo que cronometres en estas tareas se suma solo a tu Trabajo del día.',en:'Work: the time you time on these tasks is added to your Work for the day by itself.'}},
   // The goal of the day and the four quadrants are tags too: the tag is what marks them (see syncSpecial).
   {name:'🏁🏆🏁',es:'🏁🏆🏁 Meta del día',en:'🏁🏆🏁 Goal of the day',
-   hint:{es:'Meta del día: lo más importante de hoy. Lleva 🏁 y su propia racha.',en:'Goal of the day: the most important thing today. Gets 🏁 and its own run.'}},
+   hint:{es:'Meta del día: lo más importante de hoy. Lleva 🏁 y su propia racha.',en:'Goal of the day: the most important thing today. Gets 🏁 and its own streak.'}},
   {name:'🚨1️⃣',es:'🚨1️⃣',en:'🚨1️⃣',quad:1,hint:{es:'Cuadrante 1: urgente e importante.',en:'Quadrant 1: urgent and important.'}},
   {name:'👑2️⃣',es:'👑2️⃣',en:'👑2️⃣',quad:2,hint:{es:'Cuadrante 2: importante, no urgente.',en:'Quadrant 2: important, not urgent.'}},
   {name:'🤖3️⃣',es:'🤖3️⃣',en:'🤖3️⃣',old:['🤝3️⃣'],quad:3,hint:{es:'Cuadrante 3: urgente, no importante.',en:'Quadrant 3: urgent, not important.'}},
@@ -11973,7 +11987,7 @@ function renderReminderRow(r,tk,opts){
    what stays out, so a key added tomorrow (a session token, say) can never travel by being forgotten.
    The session lives in AUTH_TOKEN / REFRESH_TOKEN and stays on the device. */
 const BACKUP_KEYS=['st_hist','st_today','st_diary','st_planner','st_streak_ovr','st_theme','st_lang','st_tz','st_view',
-  'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint','st_rescue','st_rescue_days','st_rescue_diary'];
+  'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint','st_title_hint','st_rescue','st_rescue_days','st_rescue_diary'];
 function downloadBackupJson(){
   const dump={};
   BACKUP_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)dump[k]=v;});
@@ -13579,13 +13593,13 @@ function renderApp(){
   {
     let presses=0,timer=null;
     hdr.querySelector('#stoic-title').onclick=()=>{
-      if(!debugAllowed()){STATE.showRules=true;render();return;}
+      if(!debugAllowed()){titlePressed();STATE.showRules=true;render();return;}
       presses++;
       clearTimeout(timer);
       if(presses>=3){presses=0;STATE.showDebug=true;render();return;}
       timer=setTimeout(()=>{
         const n=presses;presses=0;
-        if(n>=1){STATE.showRules=true;render();}
+        if(n>=1){titlePressed();STATE.showRules=true;render();}
       },360);
     };
   }
@@ -13616,6 +13630,12 @@ function renderApp(){
     sind.querySelector('.sdot').style.background=held?'var(--cy)':'var(--cr)';
   }
   hdr.appendChild(sind);
+  /* New people did not find the language: it lives behind the title, which does not look like a button.
+     Whether they did the tutorial or skipped it, a hand points at it until it is pressed once. */
+  if(titleHintOn()){
+    const h=bt('title-hint',' '+t('title-hint'),()=>hdr.querySelector('#stoic-title').click());h.prepend(sp('','👆'));
+    hdr.querySelector('#stoic-title').after(h);
+  }
   // Light/dark, language and the tutorial live in the title's window (see renderRules).
   hdr.querySelector('#stoic-title').dataset.tut='title-btn';
   wrap.appendChild(hdr);
@@ -14627,10 +14647,8 @@ function renderCalendar(onPick){
   wrap.addEventListener('pointerup',endSwipe);
   wrap.addEventListener('pointercancel',()=>{sx=null;drag=false;calm();});
   wrap.addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault();}},true);
-  const isLight=document.body.classList.contains('light');
-  const sBg=isLight
-    ? {red:{bg:'#fecaca',txt:'#991b1b'},yellow:{bg:'#fef08a',txt:'#854d0e'},green:{bg:'#bbf7d0',txt:'#14532d'},purple:{bg:'#e9d5ff',txt:'#581c87'},none:{bg:'#e2e8f0',txt:'#94a3b8'}}
-    : {red:{bg:'#2e0808',txt:'#fca5a5'},yellow:{bg:'#2e2008',txt:'#fde68a'},green:{bg:'#082e1a',txt:'#6ee7b7'},purple:{bg:'#16082e',txt:'#c4b5fd'},none:{bg:'#111118',txt:'#2a2a3a'}};
+  /* Colours in CSS (--k-…), not picked here: the purple minute comes and goes without a redraw. */
+  const sBg={red:{bg:'var(--k-red-b)',txt:'var(--k-red-t)'},yellow:{bg:'var(--k-yellow-b)',txt:'var(--k-yellow-t)'},green:{bg:'var(--k-green-b)',txt:'var(--k-green-t)'},purple:{bg:'var(--k-purple-b)',txt:'var(--k-purple-t)'},none:{bg:'var(--k-none-b)',txt:'var(--k-none-t)'}};
 
   function build(){
     wrap.innerHTML='';
@@ -16060,8 +16078,8 @@ function renderMoreStats(){
       statTile(L('Mejor día','Best day'),fmtSecs(bestSec),'var(--cg)',fmtD(bestDay))
     ));
     sw.appendChild(statGrid(
-      statTile(L('Racha actual','Current run'),now+'d',now?'var(--cg)':'var(--ng)',L('días seguidos','days in a row')),
-      statTile(L('Mejor racha','Best run'),best+'d','var(--cp)',L('días seguidos','days in a row')),
+      statTile(L('Racha actual','Current streak'),now+'d',now?'var(--cg)':'var(--ng)',L('días seguidos','days in a row')),
+      statTile(L('Mejor racha','Best streak'),best+'d','var(--cp)',L('días seguidos','days in a row')),
       statTile(L('Tu mejor día','Your best weekday'),bw>=0?dowNames[bw]:'—','var(--ac)',bw>=0?'⌀ '+fmtSecs(bwAvg):'',
         bw>=0?L('El día de la semana con más tiempo, en promedio','The weekday with the most time, on average'):''),
       statTile(L('Tareas cronometradas','Tasks timed'),String(tasks.size))
@@ -17008,9 +17026,9 @@ function renderStats(total,sc){
     rwGrid.appendChild(rwFirst);
     rwGrid.appendChild(statCard(`${t('sk-without')} ${nm}`,x.pct+'%',
       x.pct>=70?'var(--cg)':'var(--ng)',x.cleanDays+'d'));
-    rwGrid.appendChild(statCard(isEs?'Mejor racha limpia':'Best clean run',x.best+'d',
+    rwGrid.appendChild(statCard(isEs?'Mejor racha limpia':'Best clean streak',x.best+'d',
       'var(--cp)',nm,'xl',spanOf(x.best,x.end)));
-    rwGrid.appendChild(statCard(isEs?'Racha limpia actual':'Current clean run',x.now+'d',
+    rwGrid.appendChild(statCard(isEs?'Racha limpia actual':'Current clean streak',x.now+'d',
       x.now?'var(--cg)':'var(--ng)',nm,'xl',x.now?spanOf(x.now,lastDay):''));
   });
   const rwBlock=rwGrid;
@@ -17080,9 +17098,9 @@ function renderStats(total,sc){
     posGrid.appendChild(firstTile);
     posGrid.appendChild(statCard(`${isEs?'Días con':'Days with'} ${nm}`,pct+'%',
       pct>=50?'var(--cg)':'var(--ng)',daysDid+'d'));
-    posGrid.appendChild(statCard(isEs?'Mejor racha':'Best run',best+'d',
+    posGrid.appendChild(statCard(isEs?'Mejor racha':'Best streak',best+'d',
       'var(--cp)',nm,'xl',spanOf(best,end)));
-    posGrid.appendChild(statCard(isEs?'Racha actual':'Current run',now+'d',
+    posGrid.appendChild(statCard(isEs?'Racha actual':'Current streak',now+'d',
       now?'var(--cg)':'var(--ng)',nm,'xl',now?spanOf(now,lastDay):''));
   });
   /* Late nights never got the four-tile treatment every reward has — it is
@@ -17107,9 +17125,9 @@ function renderStats(total,sc){
     posGrid.appendChild(lateFirst);
     posGrid.appendChild(statCard(`${t('sk-without')} ${nmLate}`,pct+'%',
       pct>=70?'var(--cg)':'var(--ng)',cleanDays+'d'));
-    posGrid.appendChild(statCard(isEs?'Mejor racha limpia':'Best clean run',best+'d',
+    posGrid.appendChild(statCard(isEs?'Mejor racha limpia':'Best clean streak',best+'d',
       'var(--cp)',nmLate,'xl',spanOf(best,end)));
-    posGrid.appendChild(statCard(isEs?'Racha limpia actual':'Current clean run',now+'d',
+    posGrid.appendChild(statCard(isEs?'Racha limpia actual':'Current clean streak',now+'d',
       now?'var(--cg)':'var(--ng)',nmLate,'xl',now?spanOf(now,lastDay):''));
   }
 
@@ -17240,10 +17258,10 @@ function renderStats(total,sc){
       `You stayed up late on ${lateNights} of ${totalTracked} days. It costs × your late-night streak, so two in a row hurt more than two apart — and a purple day charges it at base.`);
     if(avgSleepMin>0&&avgSleepMin<420)add(75,'😴',
       `Duermes ${fmtDur(avgSleepMin)} en promedio. Cada minuto vale +1, así que media hora más son ~30 pts diarios — casi 1,000 al mes, sin hacer nada extra. Y la racha de dormir temprano es la forma más rentable de sacar puntos que hay.`,
-      `You sleep ${fmtDur(avgSleepMin)} on average. Every minute is +1, so half an hour more is ~30 pts a day — nearly 1,000 a month for nothing extra. And the early-bed streak is the most profitable run of points there is.`);
+      `You sleep ${fmtDur(avgSleepMin)} on average. Every minute is +1, so half an hour more is ~30 pts a day — nearly 1,000 a month for nothing extra. And the early-bed streak is the most profitable source of points there is.`);
     if(procFreePct<70)add(70,rwProc?.icon||'🌐',
       `Caíste en ${nmProc} en ${100-procFreePct}% de tus días. Los primeros ${FREE_MINS_BASE} minutos no cuentan como recaída ni suben la racha; de ahí para arriba sí, aunque los pomodoros que metas ese día abaraten lo que te cuesta: si vas a caer, que sea corto.`,
-      `You logged ${nmProc} on ${100-procFreePct}% of your days. The first ${FREE_MINS_BASE} minutes are not a slip and do not build the run; above that they do, even though pomodoros logged that day can still cut what it costs: if you are going to slip, keep it short.`);
+      `You logged ${nmProc} on ${100-procFreePct}% of your days. The first ${FREE_MINS_BASE} minutes are not a slip and do not build the streak; above that they do, even though pomodoros logged that day can still cut what it costs: if you are going to slip, keep it short.`);
     if(workPct<50)add(65,'💼',
       `Solo registraste trabajo en ${workPct}% de tus días. La racha de trabajo multiplica cada minuto, y basta con no romperla.`,
       `You logged work on only ${workPct}% of your days. The work streak multiplies every minute, and it only needs to stay alive.`);
@@ -17252,7 +17270,7 @@ function renderStats(total,sc){
       `${100-dfPct}% of your days carry ${nmDrugs}, and they cost × how many days in a row you have had them. Breaking one day breaks the multiplier.`);
     if(pomPerDay<2)add(55,'🍅',
       `Vas en ${pomPerDay} pomodoros por día. Cada uno son +${POM_PTS} pts × tu racha, y de paso mantienen viva esa racha.`,
-      `You average ${pomPerDay} pomodoros a day. Each is +${POM_PTS} pts × your run, and they keep that run alive.`);
+      `You average ${pomPerDay} pomodoros a day. Each is +${POM_PTS} pts × your streak, and they keep that streak alive.`);
     if(counts.green>0&&purplePct<20)add(50,'🟣',
       `Llegas a verde seguido pero solo ${purplePct}% de tus días son morados. Una tarea más cierra el día completo — y un día morado te cobra CUALQUIER recompensa a precio base, hasta la más pesada.`,
       `You reach green often but only ${purplePct}% of your days are purple. One more task closes the day — and a purple day charges ANY reward at base price, even the heaviest.`);
@@ -17367,8 +17385,8 @@ function renderRules(onClose){
     ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task adds a piece to your stoa and lights up the name. 🏛️','Purple day? The app turns purple for a minute. Tap your finished stoa to see it again. 💜','Type the number yourself in Score? It stays, if it is more than your finished tasks.']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
-    ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
-    ['⚠️ Remember',[`Stay Purple works best if you log every day. A day not logged costs ${no('−1,000')} and ends your runs.`]]
+    ['🔥 Streaks',['A streak is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
+    ['⚠️ Remember',[`Stay Purple works best if you log every day. A day not logged costs ${no('−1,000')} and ends your streaks.`]]
   ];
   // [title, lines]: folded, one topic each.
   const more=es?[
@@ -17386,16 +17404,16 @@ function renderRules(onClose){
     ['🎁 Wrapped',['Tu mes o tu año en un video para compartir.','Se graba desde la imagen que ves hasta el final.','Está en Estadísticas, hasta abajo. En diciembre, hasta arriba.','Puedes ocultar los números de tus recompensas. Tu diario nunca sale.']],
     ['☁️ ¿Dónde se guarda?',['Se guarda solo.','Sin cuenta: solo en este aparato.','Con cuenta: en todos tus aparatos.']]
   ]:[
-    ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your run multiplies it.']],
+    ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your streak multiplies it.']],
     ['🏆 Long goals',['For a week, three months or a year.','Not sure which? Tap 🪄 and Stay Purple sets one you are close to.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`]],
     ['📅 Day calendar',['Your day, hour by hour. Drag a task to give it a time.','🪄 Lays out your whole day: each thing at your usual hour, for as long as it usually takes you.','Did not like it? Tap 🪄 again for another way.','The times you set yourself do not move.','🧹 Clears the times, except for tasks that repeat every few hours.']],
     ['🏷️ Tags (labels)',['Put one on your task and Stay Purple knows what it is:','🏁🏆🏁 Goal of the day','🌞🌻 Morning routine','👔💼 Work. The time you track is added by itself.','🚨1️⃣ Urgent and important','👑2️⃣ Important, no rush','🤖3️⃣ Urgent, not very important','🤏🏼4️⃣ Not urgent, not important','These cannot be deleted or renamed. 🔒']],
-    ['🎨 Points for your colour',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repeating a colour for several days makes it grow.','On a good day treats do not go up with their run: 🟡 light ones, 🟢 medium ones, 🟣 big ones.']],
-    ['🔥 How much a run multiplies',[`Good things: 9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))}`,`Treats: 7 days ${no('×7')} · 100 days ${no(c100)}`,'On a red day, good things pay the normal amount.']],
+    ['🎨 Points for your colour',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repeating a colour for several days makes it grow.','On a good day treats do not go up with their streak: 🟡 light ones, 🟢 medium ones, 🟣 big ones.']],
+    ['🔥 How much a streak multiplies',[`Good things: 9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))}`,`Treats: 7 days ${no('×7')} · 100 days ${no(c100)}`,'On a red day, good things pay the normal amount.']],
     ['✨ A prize for skipping it',[`A whole day without: ${cl}`,'The points show when the day ends. They are yours to keep.']],
     ['🌐 Social media',['You have 30 minutes a day at base price.','Your pomodoros give you more, up to your best colour:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
     ['🍅 Pomodoro',['Press Start and focus. Stay Purple tells you when to rest.','With 🔁 it carries on by itself, with breaks.','With a stopwatch running it carries on by itself, with no breaks.']],
-    ['🏖️ Vacation',['Bad day, or a day off? Buy it a vacation with your points.','That day goes up one colour and your positive runs do not end.','Treats cost their base price, but their runs keep going. A "without…" run does end if you do it.','If you did nothing, your positive runs are paused.','The more days in a row and the more runs you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
+    ['🏖️ Vacation',['Bad day, or a day off? Buy it a vacation with your points.','That day goes up one colour and your positive streaks do not end.','Treats cost their base price, but their streaks keep going. A "without…" streak does end if you do it.','If you did nothing, your positive streaks are paused.','The more days in a row and the more streaks you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
     ['⚖️ Scale',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
     ['🎁 Wrapped',['Your month or year as a video to share.','It films from the picture you see to the end.','It is in Stats, at the bottom. In December, at the top.','You can hide the numbers of your rewards. Your diary never shows.']],
     ['☁️ Where is it saved?',['It saves by itself.','No account: only on this device.','With an account: on all your devices.']]
