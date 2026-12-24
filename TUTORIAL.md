@@ -15,7 +15,7 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 - Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario.
 - Parte 1 se lanza sola con una cuenta nueva o invitado. Al terminar (o al saltarla) queda todo abierto y se prenden los tours.
 - Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓 (dentro de «Stay Purple»).
-- La primera tarea (💧💧💧 / nota «Tomar un vaso de agua») se repite **cada día**: al detener su ⏱ se marca hecha y vuelve mañana, así el día pasa a 🟡 de verdad. (Antes era cada 8 h y el día seguía en rojo aunque la burbuja dijera amarillo.) Por eso `colour` usa su texto alterno y `tick`/`half` se saltan.
+- Primero se crean **las dos** tareas y después se hace la primera (idea de Juan, 2026-12-24). Así se ven los colores en orden: 🔴 0 de 2, 🟡 1 de 2, 🟣 2 de 2. Antes el vaso de agua se hacía cuando era la única tarea: el día saltaba a morado y la lluvia caía antes de tiempo. La primera (💧💧💧 / nota «Tomar un vaso de agua») se repite cada día: al detener su ⏱ se marca hecha, y `tick` se salta.
 - El tutorial cuenta una tarea como hecha con la misma regla que el color del día (`plannerTodayStats`): marcada hoy y sin otra vuelta pendiente hoy.
 - Cada burbuja trae una barrita de avance debajo del título: se ve cuánto falta sin leer números.
 - «⏸ Pausar» y «Saltar» van arriba a la derecha de la burbuja, en chiquito. Abajo solo quedan ← Atrás y Siguiente, en un renglón: la burbuja es más baja y tapa menos.
@@ -38,15 +38,15 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 | `time` | formulario | Te sugerí una hora. Cámbiala si quieres. |
 | `rep` | formulario | Se repite cada día: mañana vuelve sola. |
 | `addIt` | formulario | Toca «Agregar». |
-| `doIt` | hacer | Ahora hazla de verdad: toca ⏱, hazla y regresa. |
-| `stopIt` | hacer | Toca ⏹. Tu tiempo se guarda y la tarea queda hecha ✅. |
-| `plus2` | hacer | Ahora lo más importante de hoy. Toca ＋. |
+| `plus2` | hacer | Falta otra: lo más importante de hoy. Toca ＋. |
 | `flag` | formulario | Toca el tag 🏁🏆🏁: así esta es tu Meta del día. *(señala el chip del tag; ya no hay casilla)* |
 | `type2` | formulario | Otro ejemplo: 🏃🏃🏃 (nota: «Salir a correr»). |
 | `time2` | formulario | Te la puse más tarde. Cámbiala si quieres. |
 | `addIt2` | formulario | Toca «Agregar». |
 | `flagged` | Siguiente | Aquí salen tus metas grandes (semana, trimestre, año). ⏎ Tu 🏁 aún no tiene, por eso el ⚠️. La creas después. |
 | `colour` | Siguiente | Este es tu día. Rojo = nada hecho. ⏎ La meta: salir del rojo. ⏎ ¿Haces todo? La app entera se pinta de morado 💜 *(alt con 1 hecha: Mitad hecha: amarillo 🟡 y se prende el fuego azul. ⏎ Cada día sin rojo suma a tu racha. ⏎ ¿Ves tu stoa 🏛️ junto al nombre? Cada tarea le pone una pieza.)* |
+| `doIt` | hacer | Ahora haz esta de verdad: toca su ⏱, hazla y regresa. |
+| `stopIt` | hacer | Toca ⏹. Tu tiempo se guarda y la tarea queda hecha ✅. |
 | `tick` | hacer | Marca esta tarea como hecha. *(se salta si el ⏱ ya la marcó)* |
 | `half` | Siguiente | (mismo texto que el alt de `colour`; se salta si ya salió) |
 | `tick2` | hacer | Ahora marca tu 🏁. |

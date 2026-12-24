@@ -1284,9 +1284,6 @@ const TUT_STAGES={
     {id:'time',    ...tutForm(1), target:'[data-tut="add-time"]',  soft:true, manual:true, enter:tutSuggest(1), text:'tut1-time', done:c=>c.count()>=1},
     {id:'rep',     ...tutForm(1), target:'[data-tut="add-rep"]',   soft:true, manual:true, text:'tut1-rep', done:c=>c.count()>=1},
     {id:'addIt',   ...tutForm(1), target:'[data-tut="add-go"]',    soft:true, text:'tut1-add',  done:c=>c.count()>=1},
-    // Then it is done for real, against the clock: start the task's ⏱, go and do it, come back and stop it.
-    {id:'doIt',    tab:'plan', target:c=>c.timerBtn(), latch:true, text:'tut1-doit',   done:c=>c.timerStarted(), clear:tutTaskRow},
-    {id:'stopIt',  tab:'plan', target:c=>c.stopBtn(),  latch:true, text:'tut1-stopit', done:c=>c.timerEnded(),   clear:tutTaskRow},
     {id:'plus2',   tab:'plan', target:'[data-tut="add"]',   text:'tut1-plus2', done:c=>STATE.showAddForm||c.count()>=2},
     // The goal of the day is a tag: the 🏁🏆🏁 chip, waiting among the tags until it is picked.
     {id:'flag',    ...tutForm(2), target:'[data-tut="add-tags"] [data-tut="tag-goal"]',  soft:true, text:'tut1-flag',
@@ -1297,9 +1294,13 @@ const TUT_STAGES={
     // How the list can be shown is not essential: it is its own tour, the first time those buttons are touched.
     {id:'flagged', tab:'plan', target:'[data-tut="flag-box"]', text:'tut1-flagged', manual:true, look:true, done:c=>c.doneN()>=2},
     {id:'colour',  tab:'plan', target:'[data-tut="day-card"]', text:'tut1-colour', manual:true, look:true, done:c=>c.doneN()>=2,
-                   // The first task may already be done (its ⏱ ticks a repeating one): then the day is yellow, not red.
+                   // Someone who ticked one ahead of the tutorial: then the day is yellow, not red.
                    altIf:()=>!!(TUT.run&&TUT.run.ctx&&TUT.run.ctx.doneN()>=1), altText:'tut1-half',
                    after:()=>{if(TUT.run)TUT.run.seenHalf=TUT.run.ctx.doneN()>=1;}},
+    // Both tasks are on the list first, so doing one is half the day (yellow) and not a whole one: the purple waits for the 🏁.
+    // The first is done for real, against the clock: start its ⏱, go and do it, come back and stop it.
+    {id:'doIt',    tab:'plan', target:c=>c.timerBtn(), latch:true, text:'tut1-doit',   done:c=>c.timerStarted(), clear:tutTaskRow},
+    {id:'stopIt',  tab:'plan', target:c=>c.stopBtn(),  latch:true, text:'tut1-stopit', done:c=>c.timerEnded(),   clear:tutTaskRow},
     // Latched: the part ends by unticking one, and that must not bring these back.
     {id:'tick',    target:c=>c.nextOpen(),                  text:'tut1-tick',  latch:true, done:c=>c.doneN()>=1},
     {id:'half',    tab:'plan', target:'[data-tut="day-card"]', text:'tut1-half', manual:true, look:true, latch:true, done:c=>c.doneN()>=2||!!(TUT.run&&TUT.run.seenHalf)},
@@ -1487,16 +1488,18 @@ function tutCtx(run){
   // The same rule the day's colour uses (plannerTodayStats): ticked today and not waiting again today.
   const isDone=m=>{const tk=todayKey();const openNow=!m.done&&m.due&&m.due<=tk;
     return (doneCount(m,tk)>0||m.completedOn===tk||!!m.done)&&!openNow;};
+  // The list keeps the newest on top, so the first one made is looked for by when it was made.
+  const first=()=>mineAll().reduce((a,b)=>!a||(+new Date(b.created||0))<=(+new Date(a.created||0))?b:a,null);
   return{mineAll,count:()=>mineAll().length,
     newGoals:()=>goals().filter(g=>!run.known.has(g.id)).length,
     linked:()=>reminders().filter(r=>goalIdsServed(r).some(id=>!run.known.has(id))).length,
     doneN:()=>mineAll().filter(isDone).length,
     flagOpen:()=>{const m=mineAll().find(r=>r.flagged);return !m||!isDone(m);},
     // The first task made: its ⏱ to start, its ⏹ to end, and whether each has happened.
-    timerBtn:()=>{const m=mineAll()[0];return m&&(document.querySelector('[data-tut-tm="'+m.id+'"]')||document.querySelector('[data-tut-tmstop="'+m.id+'"]'));},
-    stopBtn:()=>{const m=mineAll()[0];return m&&(document.querySelector('[data-tut-tmstop="'+m.id+'"]')||document.querySelector('[data-tut-tm="'+m.id+'"]'));},
-    timerStarted:()=>{const m=mineAll()[0];return !!m&&(!!tmOf(m.id)||timeLog().some(e=>e.rid===m.id));},
-    timerEnded:()=>{const m=mineAll()[0];return !!m&&!tmOf(m.id);},
+    timerBtn:()=>{const m=first();return m&&(document.querySelector('[data-tut-tm="'+m.id+'"]')||document.querySelector('[data-tut-tmstop="'+m.id+'"]'));},
+    stopBtn:()=>{const m=first();return m&&(document.querySelector('[data-tut-tmstop="'+m.id+'"]')||document.querySelector('[data-tut-tm="'+m.id+'"]'));},
+    timerStarted:()=>{const m=first();return !!m&&(!!tmOf(m.id)||timeLog().some(e=>e.rid===m.id));},
+    timerEnded:()=>{const m=first();return !!m&&!tmOf(m.id);},
     flagEl:()=>{const m=mineAll().find(r=>r.flagged);return m&&document.querySelector('[data-tut-rem="'+m.id+'"]');},
     // The plain task before the day's goal, so the colour climbs in the order the bubbles say.
     nextOpen:()=>{
@@ -2767,11 +2770,11 @@ en:{
   'tut1-howto':'In a hurry?\n⏸ Pause: use the app, continue later.\nSkip: jump this.\n← Back: read again.',
   'tut1-plus':'Let\'s make your list. Tap ＋.',
   'tut1-type':'I left you an example: 💧💧💧 = drink a glass of water.\nWith emojis, a task reads at a glance.','tut1-ex1':'💧💧💧','tut1-time2':'I set it for later. Change it if you like.','tut1-vhide-no':'Timed tasks show up a few hours before (you choose how many here). None of yours is far enough off right now.',
-  'tut1-doit':'Now do it for real: tap ⏱, do it and come back.',
+  'tut1-doit':'Now do this one for real: tap its ⏱, do it and come back.',
   'tut1-stopit':'Tap ⏹. Your time is saved and the task is done ✅.',
   'tut1-time':'I suggested a time. Change it if you like.',
   'tut1-add':'Tap "Add".',
-  'tut1-plus2':'Now the most important thing today. Tap ＋.',
+  'tut1-plus2':'One more: the most important thing today. Tap ＋.',
   'tut1-flag':'Tap the 🏁🏆🏁 tag: it makes this your Goal of the day.',
   'tut1-type2':'Another example: 🏃🏃🏃 (note: "Go for a run").',
   'tut1-vscope':'"All" shows everything pending. "This day", only that day and what is late. Tap one.',
@@ -3149,11 +3152,11 @@ es:{
   'tut1-howto':'¿Con prisa?\n⏸ Pausar: usa la app y sigue después.\nSaltar: brinca esto.\n← Atrás: vuelve a leer.',
   'tut1-plus':'Hagamos tu lista. Toca ＋.',
   'tut1-type':'Te dejé un ejemplo: 💧💧💧 = tomar un vaso de agua.\nCon emojis, tus tareas se leen de un vistazo.','tut1-ex1':'💧💧💧','tut1-time2':'Te la puse más tarde. Cámbiala si quieres.','tut1-vhide-no':'Las tareas con hora aparecen unas horas antes (aquí eliges cuántas). Ahora ninguna tuya está lo bastante lejos.',
-  'tut1-doit':'Ahora hazla de verdad: toca ⏱, hazla y regresa.',
+  'tut1-doit':'Ahora haz esta de verdad: toca su ⏱, hazla y regresa.',
   'tut1-stopit':'Toca ⏹. Tu tiempo se guarda y la tarea queda hecha ✅.',
   'tut1-time':'Te sugerí una hora. Cámbiala si quieres.',
   'tut1-add':'Toca «Agregar».',
-  'tut1-plus2':'Ahora lo más importante de hoy. Toca ＋.',
+  'tut1-plus2':'Falta otra: lo más importante de hoy. Toca ＋.',
   'tut1-flag':'Toca el tag 🏁🏆🏁: así esta es tu Meta del día.',
   'tut1-type2':'Otro ejemplo: 🏃🏃🏃 (nota: «Salir a correr»).',
   'tut1-vscope':'«Todos» muestra todo lo pendiente. «Este día», solo ese día y lo atrasado. Toca uno.',
