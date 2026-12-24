@@ -68,7 +68,9 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 ### Tutorial
 - El mapa completo (pasos, textos, cuándo sale cada tour) está en `TUTORIAL.md`. Actualízalo con cada cambio.
 - **Parte 1 «Lo esencial».** Se lanza sola en una cuenta nueva o en modo invitado. Al terminarla se desbloquea todo.
-- **Mini tours.** Lo demás se explica la primera vez que se toca cada lugar.
+- **Los ?.** Nada sale solo después de la parte 1: cada lugar tiene un ? (`helpBtn`) que lo explica si se toca. Un lugar nuevo de la app lleva su ?, nunca un aviso que brinque.
+- **Plan sencillo** para cuentas nuevas (`onboard.simple`), con «Ver más». No cambia nada a las demás.
+- **Inglés:** un solo estilo (color, no colour), y frases que diría alguien nativo: «streak», «View», «Early Night / Late Night» («slept late» es levantarse tarde), «Goals Crushed».
 - Reglas de Juan:
   - Una sola cosa iluminada: siempre lo siguiente que hay que tocar.
   - Lo que el tutorial pide hacer avanza solo al hacerlo.

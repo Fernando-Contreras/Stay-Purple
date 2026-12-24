@@ -9,66 +9,54 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 
 **Reglas que conviene recordar**
 - Con las reglas abiertas («Stay Purple») el tutorial se esconde; regresa al cerrarlas.
-- Un tour de una sola burbuja no trae Pausar, y la última burbuja de cualquier tour dice «Entendido».
-- La bienvenida (`hi`) no trae Pausar (aún no empieza nada; Saltar sí se queda). La última burbuja de la parte 1 (`next1`) no trae Pausar ni Saltar: solo ← Atrás y ¡Listo!.
+- La última burbuja de cualquier tour dice «Entendido».
+- La bienvenida (`hi`), la última burbuja (`next1`) y los tours no traen Pausar. `next1` tampoco trae Saltar.
 - Durante la parte 1 solo se ve el Plan: Puntaje, Estadísticas, Diario, pomodoro y lo demás aparecen al terminarla o saltarla (`FEATURE_STAGE`). Las Metas sí se ven. Si alguien la pausa y vuelve otro día, se abre todo.
 - Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario.
-- Parte 1 se lanza sola con una cuenta nueva o invitado. Al terminar (o al saltarla) queda todo abierto y se prenden los tours.
-- Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓 (dentro de «Stay Purple»).
-- Primero se crean **las dos** tareas y después se hace la primera (idea de Juan, 2026-12-24). Así se ven los colores en orden: 🔴 0 de 2, 🟡 1 de 2, 🟣 2 de 2. Antes el vaso de agua se hacía cuando era la única tarea: el día saltaba a morado y la lluvia caía antes de tiempo. La primera (💧💧💧 / nota «Tomar un vaso de agua») se repite cada día: al detener su ⏱ se marca hecha, y `tick` se salta.
+- Solo la parte 1 se lanza sola (cuenta nueva o invitado). Al terminar o saltarla queda todo abierto.
+- **Ningún tour sale solo** (2026-12-24, un tester dijo que era mucho texto). Cada lugar tiene un **?** chiquito (`helpBtn(id)`): al tocarlo sale su explicación ahí mismo, sin cerrar ni borrar nada. Un puntito marca los que alguien nuevo no ha abierto; las cuentas viejas ven el ? sin puntito.
+- **Plan sencillo para los nuevos** (`onboard.simple`): solo el día y la lista. Metas, pomodoro, cronómetro, calendario, avisos, filtros, vistas y buscador están en «Ver más» (`onboard.more`, se recuerda). Mientras está cerrado no se esconden tareas por su hora. Las cuentas que ya existían no tienen `simple` y ven todo como siempre.
+- La parte 1 usa una sola tarea: al tacharla el día queda en 100% y llueven lavandas. Si la persona hizo más de una y faltan, `end` dice `tut1-notyet`.
 - El tutorial cuenta una tarea como hecha con la misma regla que el color del día (`plannerTodayStats`): marcada hoy y sin otra vuelta pendiente hoy.
 - Cada burbuja trae una barrita de avance debajo del título: se ve cuánto falta sin leer números.
 - «⏸ Pausar» y «Saltar» van arriba a la derecha de la burbuja, en chiquito. Abajo solo quedan ← Atrás y Siguiente, en un renglón: la burbuja es más baja y tapa menos.
 - Si la burbuja aún taparía lo iluminado y sí cabe arriba de ella, la página sube sola lo justo. Lo que es más alto que la pantalla (Rachas) sí queda tapado en parte.
-- La parte 1 ya no enseña los botones de vista ni pide desmarcar la 🏁: lo primero es el tour «Tu lista».
-- En celular la barra de pestañas va pegada abajo: lo que el tutorial señala nunca se queda debajo de ella (si no, el dedo cae en otra pestaña). En `doIt`/`stopIt` la burbuja se pone arriba de la tarea para que se vea su nombre (`clear: tutTaskRow`).
-- Tour de Metas (2026-12-24, idea de Juan): 4 pasos y nada que escribir. `goalAdd` trae la meta ya llena y automática («6 días sin rojo»; si a la semana le queda 1 día, «Dormir 7 h»): solo se puede tocar «Crear», o Siguiente para no crearla. `tutGoalForm` la vuelve a llenar si la pantalla se redibuja. Con las 5 metas de la semana llenas, ese paso se salta. Luego `goalLink` (el ＋ que liga tareas; se salta si no hay metas), `goalMore` (Manual y 🪄) y `goalHow` (los cuadritos del Plan).
-- «Saltar» congela el tutorial mientras pregunta (`run.skipAt`): ningún paso avanza, no se puede tocar nada atrás y Esc es «Volver al tutorial». Antes el paso seguía avanzando con el cartel puesto y se podía crear la meta por detrás.
-- De noche las horas sugeridas de los ejemplos quedan 23:30 y 23:59.
+- En celular la barra de pestañas va pegada abajo: lo que el tutorial señala nunca se queda debajo de ella (si no, el dedo cae en otra pestaña).
+- Tour de Metas (2026-12-24, idea de Juan): 3 pasos y nada que escribir. `goalAdd` trae la meta ya llena y automática («6 días sin rojo»; si a la semana le queda 1 día, «Dormir 7 h»): solo se puede tocar «Crear», o Siguiente para no crearla. `tutGoalForm` la vuelve a llenar si la pantalla se redibuja. Con las 5 metas de la semana llenas, ese paso se salta. Luego `goalLink` (el ＋ que liga tareas; se salta si no hay metas), `goalMore` (Manual y 🪄) y `goalHow` (los cuadritos del Plan).
+- «Saltar» no pregunta nada: un toque y ya.
 - Las partes 2 y 3 largas ya no existen (2026-12-24): los pasos de cada tour están escritos en `TOURS`.
 - **Repasar desde el 🎓 solo es leer** (`run.replay`): nada se puede tocar ni escribir, así que no crea ni cuenta nada. La primera burbuja lo dice y el título lleva «👀 Repaso». Los pasos que solo piden tocar algo (`act`) no salen. En Cuadrantes se muestran las cuatro cajas mientras se lee y luego vuelve la vista de antes.
 - Los tours de verdad tampoco crean nada, salvo la meta si se toca «Crear». Al terminar no redibujan: lo que la persona ya había escrito en el formulario se queda.
 
-## Parte 1 · Lo esencial (18 pasos; antes 21)
+## Parte 1 · Lo esencial (5 pasos; antes 18)
 
 | Paso | Cómo avanza | Texto |
 |---|---|---|
-| `hi` | Siguiente | Te damos la bienvenida a Stay Purple 💜 ⏎ Tu día = una lista de tareas y un color. ⏎ Lo esencial toma 2 minutos. *(sale sobre Plan, arriba)* |
-| `plus` | hacer | Hagamos tu lista. Toca ＋. |
-| `type` | formulario | Te dejé un ejemplo: 💧💧💧 = tomar un vaso de agua. ⏎ Con emojis, tus tareas se leen de un vistazo. |
-| `time` | formulario | Le puse una hora, y se repite cada día. Cámbialo si quieres. |
-| `addIt` | formulario | Toca «Agregar». |
-| `plus2` | hacer | Falta otra: lo más importante de hoy. Toca ＋. |
-| `flag` | formulario | Toca el tag 🏁🏆🏁: así esta es tu Meta del día. *(señala el chip del tag; ya no hay casilla)* |
-| `type2` | formulario | Otro ejemplo: 🏃🏃🏃 = salir a correr. Cámbialo por lo tuyo si quieres. |
-| `addIt2` | formulario | Toca «Agregar». |
-| `colour` | Siguiente | Este es tu día. Rojo = nada hecho. ⏎ La meta: salir del rojo. ⏎ ¿Haces todo? La app entera se pinta de morado 💜 *(alt con 1 hecha: el texto de `half`)* |
-| `doIt` | hacer | Ahora haz esta de verdad: toca su ⏱, hazla y regresa. |
-| `stopIt` | hacer | Toca ⏹. Tu tiempo se guarda y la tarea queda hecha ✅. |
-| `tick` | hacer | Marca esta tarea como hecha. *(se salta si el ⏱ ya la marcó)* |
-| `half` | Siguiente | Mitad hecha: amarillo 🟡. ¡Ya no es día rojo! ⏎ Cada día sin rojo suma a tu racha. ⏎ Tu stoa 🏛️, junto al nombre, crece con cada tarea. *(se salta si ya salió)* |
-| `tick2` | hacer | Ahora marca tu 🏁. |
-| `end` | Siguiente | ¡Todo hecho! 🟣 Tu stoa está completa: tócala para repetir la fiesta. ⏎ 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100% ⏎ Mejor color, más puntos. |
-| `prefs` | tocar + cerrar, o Siguiente | Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial. *(si lo tocas, el tutorial se esconde mientras lees las reglas y avanza solo al cerrarlas)* |
-| `next1` | Siguiente | ¡Listo! Ya sabes lo esencial ✅ ⏎ Toda la app está abierta. Cuando toques algo nuevo, te lo explico en corto. |
+| `hi` | Siguiente | Te damos la bienvenida a Stay Purple 💜 ⏎ Tienes una lista, y tu día tiene un color. ⏎ Toma un minuto. |
+| `type` | hacer | Escribe algo que vas a hacer hoy y toca «Agregar». *(ya trae «Tomar un vaso de agua 💧» seleccionado)* |
+| `tick` | tocar | ¿Ya lo hiciste? Táchala. |
+| `end` | Siguiente | ¡Todo hecho: tu día es morado! 🟣 ⏎ Entre más terminas, mejor es tu color. |
+| `next1` | ¡Listo! | Eso es todo 💜 ⏎ ¿Algo no se entiende? Toca su ? *(señala el ? de Plan)* |
+
 ## Tours
 
-| Tour | Se dispara | Pasos (ids) |
+| Tour | Dónde está su ? | Pasos (ids) |
 |---|---|---|
-| Puntaje `score` | Al abrir Puntaje | points, streak, sleep, work, rewards, rewards2 |
-| Pomodoro `pomo` | Al tocar algo dentro de la tarjeta del Pomodoro | pomoNote |
-| Cronómetro `sw` | Al tocar algo dentro de la tarjeta del Cronómetro | swNote |
-| Vacación `vac` | Al tocar el botón 🏖️ del Puntaje (abre un pop-up) | vacNote: «Vacación: pagas puntos y el día sube un color (nunca rojo). Tus rachas buenas no se pierden y las recompensas van a precio base… Una semana cuesta lo que ahorraste en 30 días.» (un solo paso) |
-| Estadísticas `stats` | Al abrir Estadísticas | balance, tlCard, statsIn |
-| Metas `goals` | Al abrir tus Metas | goalAdd, goalLink, goalMore, goalHow |
-| Diario `diary` | Al abrir la pestaña Diario | month, diary, dHist |
-| Tu semana `week` | Al abrir 📊 Tu semana | weekIn |
-| Tu lista `list` | Al tocar los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» (un solo paso, botón Entendido) |
-| Cuadrantes `quad` | Al elegir ✜ cuadrantes | quadIn (qué es cada caja y cómo mover una tarea) |
-| Formulario completo `form` | Al abrir ＋ después de la parte 1 | fNlp (fecha en el nombre), fTags (qué es 🏁🏆🏁, 🌞🌻 y 👔💼), fQuad (qué es cada cuadrante), fRep |
-| Calendario del día `cal` | Al abrir 🕒 | dayIn, dayMove, dayWand |
-| Etiquetas `tags` | Al tocar una etiqueta | tagsNote |
-| Elegir varias `select` | Al activar ☑ | selIn |
+| Tu día `day` | En Plan, junto a «Recordatorios» | dCol (colores), dFlag (🏁🏆🏁), dTime (⏱) |
+| Puntaje `score` | Junto a «Puntaje» | points, streak, sleep, work, rewards, rewards2 |
+| Pomodoro `pomo` | Título del Pomodoro | pomoNote |
+| Cronómetro `sw` | Título del Cronómetro | swNote |
+| Vacación `vac` | Dentro de la ventana 🏖️ | vacNote: «Vacación: pagas puntos y el día sube un color (nunca rojo). Tus rachas buenas no se pierden y las recompensas van a precio base… Una semana cuesta lo que ahorraste en 30 días.» (un solo paso) |
+| Estadísticas `stats` | En la Balanza | balance, tlCard, statsIn |
+| Metas `goals` | Título de la ventana de Metas | goalAdd, goalLink, goalMore |
+| Diario `diary` | Junto al mes | month, diary, dHist |
+| Tu semana `week` | Título de 📊 | weekIn |
+| Tu lista `list` | Al final de los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» (un solo paso, botón Entendido) |
+| Cuadrantes `quad` | El mismo ?, con ✜ puesto | quadIn (qué es cada caja y cómo mover una tarea) |
+| Formulario completo `form` | Título del formulario | fNlp (fecha en el nombre), fTags (qué es 🏁🏆🏁, 🌞🌻 y 👔💼), fQuad (qué es cada cuadrante), fRep |
+| Calendario del día `cal` | Título de 🕒 | dayIn, dayMove, dayWand |
+| Etiquetas `tags` | Junto a «Filtrar por etiqueta» | tagsNote |
+| Elegir varias `select` | En la barra de ☑ | selIn |
 
 Los textos de cada paso salen de las claves `tr-*`, `tut2-*`, `tut3-*`, `tour-*` en `index.html`.
 
@@ -88,7 +76,6 @@ Los textos de cada paso salen de las claves `tr-*`, `tut2-*`, `tut3-*`, `tour-*`
 
 ## Pendiente / por revisar juntos
 - Probar todo en celular (burbuja, ventanas, scroll).
-- Quién decide qué tour sale primero si dos coinciden (hoy: el orden de la tabla).
 - Prueba desde la nube (sin la PC de Juan) hecha el 2026-12-09: la app cargó sin errores y este cambio se subió desde la nube.
 
 - 💼 Trabajo automático: el tag de arranque `👔💼` marca tareas de trabajo. El tiempo cronometrado en ellas (`timeLog`, `workAutoMin`) se suma solo al Trabajo del día; a mano se pueden agregar varias entradas (`work.ents`, cada una con ✕). `workDuration` = entradas + cronómetro. Solo el día de hoy se recalcula solo; los días cerrados quedan como se guardaron. Tutorial de Puntaje (`tr-work`), reglas y hint del tag actualizados.
