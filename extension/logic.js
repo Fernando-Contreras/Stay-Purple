@@ -1,9 +1,9 @@
-/* Stoa Block — the rules, with nothing in here that talks to the browser, so
+/* Stay Purple Block — the rules, with nothing in here that talks to the browser, so
    they can be tested on their own.
 
    The one decision this extension makes is: "is the time you have spent on
    procrastination today at or past what today's pomodoros have bought?" The
-   arithmetic is Stoa's own and is copied from it on purpose — see
+   arithmetic is Stay Purple's own and is copied from it on purpose — see
    FREE_MINS_BASE / pomoRestMins / freeMinsFor in index.html. If one changes,
    change both. */
 
@@ -29,7 +29,7 @@ export function pomoRestMins(n,cfg){
 }
 
 /* The most a day's colour lets it allow, whatever the pomodoros say. `best` is
-   the best colour the day has reached (today._best), which Stoa only ever raises
+   the best colour the day has reached (today._best), which Stay Purple only ever raises
    through the day. A day without one (before the rule) has no ceiling. */
 export const COLOR_CAP_MINS={red:30,yellow:60,green:90,purple:120};
 export function capFor(best){return COLOR_CAP_MINS[best]||null;}
@@ -81,13 +81,13 @@ export function measuredMinutes(measured,ack){
   return m;
 }
 
-/* Where we stand, from the `today` Stoa keeps in the cloud.
+/* Where we stand, from the `today` Stay Purple keeps in the cloud.
 
    `today` is a record of one particular day. Read on the next morning before the
    app has been opened, it still describes yesterday — and yesterday's minutes
    must not block today — so a record from any other day is a day with nothing
    logged and nothing earned yet, which is exactly what it is. The day is the one
-   Stoa itself uses: in the time zone stored on the record (Cancún by default),
+   Stay Purple itself uses: in the time zone stored on the record (Cancún by default),
    not this computer's. */
 export function stoicDay(today,now){
   now=now||new Date();

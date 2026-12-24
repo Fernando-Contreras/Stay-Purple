@@ -1,4 +1,4 @@
-/* Stoa — service worker.
+/* Stay Purple — service worker.
 
    Its whole job is making the app open without signal. It never touches your
    data: the day, the history and the notes live in localStorage and in
@@ -11,7 +11,7 @@
    could pin itself on a phone forever — not worth it.
 
    Bump CACHE to drop everything the old worker kept. */
-const CACHE = 'stoic-v2';
+const CACHE = 'stoic-v3';
 const SHELL = [
   './',
   './index.html',
@@ -33,7 +33,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k.startsWith('stoic-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -81,7 +81,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Stoa', {
+  e.waitUntil(self.registration.showNotification(d.title || 'Stay Purple', {
     body: d.body || '',
     tag: d.tag || 'stoic-task',
     icon: './icons/icon-192.png',

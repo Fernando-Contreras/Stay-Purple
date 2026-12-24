@@ -22,7 +22,7 @@ async function paint(){
     $('title').textContent='Falta iniciar sesión';
     $('nums').textContent='!';
     $('nums').className='big warn';
-    $('detail').textContent='Abre las opciones de la extensión e inicia sesión con tu cuenta de Stoa.';
+    $('detail').textContent='Abre las opciones de la extensión e inicia sesión con tu cuenta de Stay Purple.';
     $('how').textContent='';
     return;
   }

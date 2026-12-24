@@ -1,4 +1,4 @@
-/* One look for the three pages, in Stoa's own colours. */
+/* One look for the three pages, in Stay Purple's own colours. */
 :root{color-scheme:dark;--bg:#0d0f14;--sur:#151821;--sur2:#1b1f2a;--b:#2a2f3d;--t1:#f1f3f8;--t2:#a9afc0;--t3:#6f768a;--ac:#d4a017;--ok:#2f9e44;--no:#e5484d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--t1);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}

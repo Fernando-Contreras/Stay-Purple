@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Rewritten from JS while a pomodoro runs; see syncPomoTitle. The building
      is the favicon's job, not the title's — both at once read as a stutter. -->
-<title>Stoa</title>
+<title>Stay Purple</title>
 <!-- Browser-tab icon: inline SVG emoji, so it stays single-file and works offline -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏛️%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 58V95' stroke='%233f8f57' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M50 88C36 86 30 76 29 66 41 68 49 76 50 88Z' fill='%234fae6b'/%3E%3Cpath d='M50 92C63 89 69 81 70 72 59 74 51 81 50 92Z' fill='%233f8f57'/%3E%3Cellipse cx='41' cy='58' rx='4.6' ry='7' transform='rotate(-38 41 58)' fill='%238b5cf6'/%3E%3Cellipse cx='59' cy='58' rx='4.6' ry='7' transform='rotate(38 59 58)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='57' rx='5' ry='7.6' transform='rotate(0 50 57)' fill='%23c4b5fd'/%3E%3Cellipse cx='39' cy='50' rx='4.6' ry='7' transform='rotate(-38 39 50)' fill='%237c3aed'/%3E%3Cellipse cx='61' cy='50' rx='4.6' ry='7' transform='rotate(38 61 50)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='49' rx='5' ry='7.6' transform='rotate(0 50 49)' fill='%23a78bfa'/%3E%3Cellipse cx='38.5' cy='42' rx='4.6' ry='7' transform='rotate(-38 38.5 42)' fill='%238b5cf6'/%3E%3Cellipse cx='61.5' cy='42' rx='4.6' ry='7' transform='rotate(38 61.5 42)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='41' rx='5' ry='7.6' transform='rotate(0 50 41)' fill='%23c4b5fd'/%3E%3Cellipse cx='39.5' cy='34' rx='4.6' ry='7' transform='rotate(-38 39.5 34)' fill='%237c3aed'/%3E%3Cellipse cx='60.5' cy='34' rx='4.6' ry='7' transform='rotate(38 60.5 34)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='33' rx='5' ry='7.6' transform='rotate(0 50 33)' fill='%23a78bfa'/%3E%3Cellipse cx='41.5' cy='26' rx='4.6' ry='7' transform='rotate(-38 41.5 26)' fill='%238b5cf6'/%3E%3Cellipse cx='58.5' cy='26' rx='4.6' ry='7' transform='rotate(38 58.5 26)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='25' rx='5' ry='7.6' transform='rotate(0 50 25)' fill='%23c4b5fd'/%3E%3Cellipse cx='44' cy='18' rx='4.6' ry='7' transform='rotate(-38 44 18)' fill='%237c3aed'/%3E%3Cellipse cx='56' cy='18' rx='4.6' ry='7' transform='rotate(38 56 18)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='17' rx='5' ry='7.6' transform='rotate(0 50 17)' fill='%23a78bfa'/%3E%3Cellipse cx='50' cy='9' rx='5' ry='7.6' transform='rotate(0 50 9)' fill='%23c4b5fd'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- Installable: added to a phone's home screen it opens on its own, full
@@ -19,7 +19,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Stoa">
+<meta name="apple-mobile-web-app-title" content="Stay Purple">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -110,6 +110,10 @@ html,body{overflow-x:clip}
 .tabbar::before{content:'';position:absolute;left:50%;transform:translateX(-50%);
   width:100vw;top:-14px;bottom:-10px;background:var(--bg);z-index:-1}
 .apphdr{padding:20px 0 16px}
+/* Purple is earned: gold every day, and the whole app purple while today's colour is purple. */
+body.purple-day{--ac:#9b6cf7;--ac2:#7c3aed;--acd:rgba(139,92,246,.15);--acb:rgba(139,92,246,.36)}
+body.purple-day:not(.light){--bg:#0d0817;--sur:#160f24;--sur2:#1d1430;--sur3:#261a3d;--b1:#2c2045;--b2:#392a58;--b3:#4a3870}
+body.purple-day.light{--ac:#7c3aed;--ac2:#6d28d9;--bg:#f5f1fd;--sur2:#efe8fb;--sur3:#e4d9f7;--b1:#ddd0f3;--b2:#cbb9ea}
 .ms-shelf{flex-wrap:wrap;justify-content:center}
 
 /* ── TYPOGRAPHY ── */
@@ -888,7 +892,7 @@ window._SUPABASE_URL = 'https://qupukwwpebnawbtdbibs.supabase.co';
 window._SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1cHVrd3dwZWJuYXdidGRiaWJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExNDQ0MDgsImV4cCI6MjA5NjcyMDQwOH0.IuQgej-fGMIDVuXOR0jjH_YgrTJJtRZKsKRPfZScCZY';
 </script>
 <script>
-/* ═══ STOA by JuanFer — single file, vanilla JS, no frameworks ═══
+/* ═══ STAY PURPLE by JuanFer — single file, vanilla JS, no frameworks ═══
    Single source of truth: CALC object.
    Auto-midnight reset. Auto-save on every change.
    ════════════════════════════════════════════════════════════════ */
@@ -1229,7 +1233,7 @@ const TUT_STAGES={
     // Light the step itself, not the whole list: by now more than one task carries a 🏁.
     {id:'goalPick',target:()=>tutPickBtn()||document.querySelector('[data-tut="goal-pick"]'), win:'showGoals', soft:true, latch:true, text:'tut2-pick', done:c=>c.linked()>0},
     {id:'goalDone',target:'[data-tut="goal-chips"]', win:'showGoals', text:'tut2-linked', manual:true, look:true},
-    // The other kind of goal, the one Stoa counts: its form is open and filled in, to be created or passed on.
+    // The other kind of goal, the one Stay Purple counts: its form is open and filled in, to be created or passed on.
     {id:'goalAuto',target:'[data-tut="goal-form"]', win:'showGoals', text:'tut2-goalauto', manual:true, free:true, enter:tutGoalAuto, show:tutGoalAuto,
                    auto:()=>TUT.run.ctx.newGoals(), after:()=>{_gaOpen.week=false;_gaType.week=null;tutClose('showGoals')();}},
     {id:'goalHow', tab:'plan', target:'[data-tut="flag-box"]', text:'tut2-goalhow', manual:true, look:true},
@@ -2485,7 +2489,7 @@ en:{
   'pass-min':'min. 6 characters',
   'export-btn':'⬇️ Export data','import-btn':'⬆️ Import data',
   'import-warn':'This REPLACES every bit of data in this browser with the file contents.\n\nCurrent: {n} days logged.\n\nContinue?',
-  'import-bad':'That file does not look like a Stoa backup.','import-ok':'✅ Restored: {n} days. Reloading.',
+  'import-bad':'That file does not look like a Stay Purple backup.','import-ok':'✅ Restored: {n} days. Reloading.',
   'pull-warn':'This THROWS AWAY what is in this browser and takes the cloud copy instead.\n\nThis browser: {local} days\nCloud: {cloud} days\n\nIf the cloud number is smaller, you are about to lose days. Continue?',
   'set-streaks':'⚡ Set Streaks','logout':'Logout','dark':'🌙 Dark','light':'☀️ Light',
   'score':'Score','today-lbl':'Today','tasks-lbl':'tasks','task-1':'task',
@@ -2522,7 +2526,7 @@ en:{
   'rw-note':'Weight sets what one costs and how good a day has to be to charge it at base. The first three are fixed, one of each.',
   'edit-note':'Edit note','add-note':'Add note','save-note':'Save note','no-data':'No data logged for this day.',
   'day-title-ph':'Title for the day','day-untitled':'Untitled','ctrl-save':'Click away or Ctrl + Enter to save',
-  'clock-off':"⏰ This device's clock is {n} {dir}. Stoa corrects for it, so your days and your sync are safe — but the system clock is worth fixing.",
+  'clock-off':"⏰ This device's clock is {n} {dir}. Stay Purple corrects for it, so your days and your sync are safe — but the system clock is worth fixing.",
   'clock-fast':'ahead of the server','clock-slow':'behind the server',
   'tz-title':'Where your day begins','tz-this-device':'this device',
   'tz-search':'Search a city or zone…','rem-open-tree':'This task and its subtasks','rem-detail':'Task detail',
@@ -2553,7 +2557,7 @@ en:{
   'restore-help':'Pick a day. What it holds replaces what is here now.',
   'restore-warn':'Replace everything with the backup from {d}?','backup-none':'That backup could not be read.',
   'goal-edit':'Click to rewrite it','goal-see':'See this goal','goal-done-when':'The day you actually finished it',
-  'tz-help':'Stoa runs one clock for every device, so both always agree on what day it is. Move it when you travel.',
+  'tz-help':'Stay Purple runs one clock for every device, so both always agree on what day it is. Move it when you travel.',
   'tz-warn':'Change it during the day, not around midnight: a day that has already closed does not reopen.',
   'tpl-grateful':'3 reasons why I am deeply grateful',
   'tpl-bad':'1 bad thing of today (feel free to complain):',
@@ -2629,12 +2633,12 @@ en:{
   'login-failed':'Login failed','net-error':'Network error: ',
   'guest-only':'Guest mode only — no Supabase credentials found.',
   'daily-tracker':'daily habit tracker · by JuanFer',
-  'tab-plan':'Plan','tab-score':'Score','tab-diary':'Diary','tab-stats':'Stats','diary-search':'🔍 Search your notes','diary-more':'{n} more. Type a bit more.','diary-nohit':'No note says that.','diary-has':'Has a note','made-by':'Stoa · Made by JuanFer',
+  'tab-plan':'Plan','tab-score':'Score','tab-diary':'Diary','tab-stats':'Stats','diary-search':'🔍 Search your notes','diary-more':'{n} more. Type a bit more.','diary-nohit':'No note says that.','diary-has':'Has a note','made-by':'Stay Purple · Made by JuanFer',
   'rem-title':'Reminders','rem-new':'New reminder','rem-what':'What needs doing?',
-  'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stoa: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under 🏛️ Stoa.','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. Replay it under 🏛️ Stoa.','tut-done-real':'Done. Replay it under 🏛️ Stoa.','tut-paused':'Paused. Come back from 🏛️ Stoa.','tut-prev':'← Back','tut-got-it':'Got it',
-  'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap 🏛️ Stoa, then 🎓.','tut-wait':'There is more in Stoa: tomorrow, or now.','tut-wait-all':'Show everything',
+  'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stay Purple: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under "Stay Purple".','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. Replay it under "Stay Purple".','tut-done-real':'Done. Replay it under "Stay Purple".','tut-paused':'Paused. Come back from "Stay Purple".','tut-prev':'← Back','tut-got-it':'Got it',
+  'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap "Stay Purple", then 🎓.','tut-wait':'There is more in Stay Purple: tomorrow, or now.','tut-wait-all':'Show everything',
   'tut-p1':'The essentials','tut3-balance':'Your scale: what adds against what takes away. Tap it.','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch 🏖️ Vacation','tour-vac':'Vacation','tour-vac-note':'Vacation: pay points and the day goes up one colour.\nYour good runs are safe and rewards go at base price.\nYou can only buy it with points you already have.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'It repeats every day: it comes back by itself tomorrow.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, postpone it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. To move it, change its quadrant tag with ✏️. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
-  'tut1-hi':'Welcome to Stoa 🏛️\nYour day = a list of tasks and a colour.\nThe essentials take 2 minutes.',
+  'tut1-hi':'Welcome to Stay Purple 💜\nYour day = a list of tasks and a colour.\nThe essentials take 2 minutes.',
   'tut1-howto':'In a hurry?\n⏸ Pause: use the app, continue later.\nSkip: jump this.\n← Back: read again.',
   'tut1-plus':'Let\'s make your list. Tap ＋.',
   'tut1-type':'I left you an example: 💧💧💧 = drink a glass of water.\nWith emojis, a task reads at a glance.','tut1-ex1':'💧💧💧','tut1-time2':'I set it for later. Change it if you like.','tut1-vhide-no':'Timed tasks show up a few hours before (you choose how many here). None of yours is far enough off right now.',
@@ -2651,19 +2655,19 @@ en:{
   'tut1-vsort':'Here you change the order. Tap 📅↓: newest first.',
   'tut1-vsort2':'Your list changed order. It stays that way; your points do not change.',
   'tut1-vhide':'Your 🏁 has a time far off, so it is hidden. Timed tasks show up a few hours before (you choose how many here).',
-  'tut1-prefs':'Tap 🏛️ Stoa for the rules, light mode, language, and to see this 🎓 tutorial again.',
+  'tut1-prefs':'Tap "Stay Purple" for the rules, light mode, language, and to see this 🎓 tutorial again.',
   'tut1-flagged':'Your big goals show here (week, quarter, year).\nYour 🏁 has none yet, hence the ⚠️. You will make one later.',
-  'tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.',
+  'tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the app turns purple 💜',
   'tut1-tick':'Tick this task as done.',
   'tut1-half':'Half done: yellow 🟡, and the blue fire lights up.\nEvery day without red adds to your streak.',
   'tut1-tick2':'Now tick your 🏁.',
   'tut1-untick':'Ticked one by mistake? Untick it the same way. Untick your 🏁 to link it to a goal later.',
   'tut1-vplay':'Play with these buttons for a while: they only change how you see your list. Press Next when you are done.',
   'tut1-end':'All done: 🟣 100% 🎉\nYour colour = how much you finish:\n🔴 under 50% · 🟡 50% · 🟢 85% · 🟣 100%\nBetter colour, more points. Red takes a few away.',
-  'tut1-next':'Done: you know the essentials ✅\nAll of Stoa is open. When you touch something new, I explain it in short.',
+  'tut1-next':'Done: you know the essentials ✅\nThe whole app is open. When you touch something new, I explain it in short.',
   'tut-p1-end-toast':'Everything is open. Touch something new and I will explain it.',
   'tut-tours-skip':'No more tours','tut-tour':'Tour','tour-score':'Score','tour-pomo':'Pomodoro','tour-sw':'Stopwatch','tour-stats':'Statistics','tour-goals':'Goals','tour-diary':'Diary','tour-week':'Your week','tour-quad':'Quadrants','tour-form':'The full form','tour-cal':'Day calendar','tour-tags':'Tags','tour-select':'Select several','tour-list':'Your list',
-  'tour-pomo-note':'Pomodoro: 25 minutes of focus, then a break. Each adds points. With a stopwatch running, it carries on by itself, with no breaks.','tour-list-note':'These buttons only change how you see your list:\n• This day / All\n• ☰ list · ▦ squares · ✜ quadrants\n• the order\n• hide timed tasks until a few hours before\nYour points do not change.','tut-tours-off':'No more tours. They stay under 🏛️ Stoa.',
+  'tour-pomo-note':'Pomodoro: 25 minutes of focus, then a break. Each adds points. With a stopwatch running, it carries on by itself, with no breaks.','tour-list-note':'These buttons only change how you see your list:\n• This day / All\n• ☰ list · ▦ squares · ✜ quadrants\n• the order\n• hide timed tasks until a few hours before\nYour points do not change.','tut-tours-off':'No more tours. They stay under "Stay Purple".',
   'tut2-hi':'Part 2\nHere: points, sleep and work, rewards, timers and long goals.',
   'tut2-tab':'Open Score.',
   'tut2-points':'Your points. Everything you do adds up here.',
@@ -2688,9 +2692,9 @@ en:{
   'tut2-link':'This ＋ links tasks to your goal. Tap it.',
   'tut2-pick':'Tap your step to link it to the goal.',
   'tut2-linked':'Done: your 🏁 is now a step toward your goal.\nIdea: move one step toward your goals every day.\nYou can also link from ✏️ on any task.',
-  'tut2-goalauto':'Stoa can also count goals for you 🤖\nExample: your hours asleep. Reach the number and it ticks itself.\nTap "Create", or Next if you do not want it.',
+  'tut2-goalauto':'Stay Purple can also count goals for you 🤖\nExample: your hours asleep. Reach the number and it ticks itself.\nTap "Create", or Next if you do not want it.',
   'tut2-next':'Done ✅\nStill to come: calendars, diary, stats and more. Now or tomorrow?',
-  'tut3-hi':'Last part 🏛️\nYour day and your history: calendar, diary, stats and the full form.',
+  'tut3-hi':'Last part 💜\nYour day and your history: calendar, diary, stats and the full form.',
   'tut2-sleep':'Write how long you slept last night, like 7h30m. Sleep adds points; a late night takes them away.',
   'tut2-work':'Add your hours of work today, like 2.5h; each one stacks. Time you time on tasks tagged 👔💼 is added by itself. Every 25 minutes counts as a pomodoro.',
   'tut2-rew2':'💊 Stimulants: anything you put in your body for a kick. Coffee, sugar, alcohol, junk food, weed.\n🌐 Procrastination: time on social media.\n💦 Orgasms: any orgasm, alone or with someone.',
@@ -2729,7 +2733,7 @@ en:{
   'tut3-bell':'🔔 Alerts at the time of each task, on this device. They need an account. Tap it if you want them, or press Next.',
   'tut3-sel':'☑ changes several tasks at once. Tap it.',
   'tut3-selin':'Pick tasks: date, quadrant, repeat and more appear up here, for all of them at once.',
-  'tut3-end':'That is all of Stoa 🏛️\nMake your list every day and get it out of the red.\nThe rules are under 🏛️ Stoa, up top.',
+  'tut3-end':'That is everything 💜\nMake your list every day and get it out of the red.\nThe rules are under "Stay Purple", up top.',
   'sk-candle':'Days without red',
   'rem-add':'+ Add reminder','rem-need-title':'Give it a name first',
   'rem-discard':'Close without adding this one? What you typed will be lost.',
@@ -2769,7 +2773,7 @@ en:{
   'rem-tag-ph':'New tag (work, home, gym…)','rem-filter':'Filter by tag','rem-filter-clear':'clear',
   'rem-filter-all':'· must have all of them',
   'tagmgr-open':'Rename or delete a tag everywhere','tagmgr-title':'Manage tags',
-  'ext-measured':'Measured by the Stoa Block extension. Delete it to dismiss what it measured so far.',
+  'ext-measured':'Measured by the Stay Purple Block extension. Delete it to dismiss what it measured so far.',
   'tagmgr-none':'No tags yet.','tagmgr-locked':'Special tag: it does something, so it cannot be renamed or deleted.','tagmgr-suggest':'💡 Suggested','tagmgr-add':'+ Add','tagmgr-add-all':'Add all','tagmgr-one':'reminder','tagmgr-count':'reminders',
   'tagmgr-rename-ask':'Rename "{tg}" to:',
   'tagmgr-del-warn':'Remove "{tg}" from {n} reminder(s)? This only drops the tag — the reminders themselves stay.',
@@ -2782,11 +2786,11 @@ en:{
   'push-title-on':'Task alerts are on for this device. Press to turn off.',
   'push-title-off':'Turn on alerts for tasks with a time (this device)',
   'push-on':'Alerts are on. A test notification should arrive in a few seconds — if it does, a task with a time will notify you at that minute, even with the app closed.',
-  'push-unsupported':'This browser cannot receive alerts. On iPhone, add Stoa to the Home Screen (Share → Add to Home Screen) and open it from there.',
+  'push-unsupported':'This browser cannot receive alerts. On iPhone, add Stay Purple to the Home Screen (Share → Add to Home Screen) and open it from there.',
   'push-needlogin':'Sign in first — alerts need your account.',
   'push-denied':'Notifications are blocked for this site. Allow them in the browser settings and try again.',
   'push-failed':'Could not turn alerts on. Try again in a moment.',
-  'wr-title':'Your wrapped','wr-card':'Your {p} in Stoa','wr-card-sub':'A video ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the sides to go back or on.','wr-hint-play':'Tap the sides. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-send':'Send video','wr-refilm':'Film again','wr-vid-rec':'🎬 Filming your wrapped. Stay in Stoa.','wr-vid-ok':'Your video is ready. Tap Send.','wr-vid-no':'The video could not be made. Share the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-nums-off':'Hide numbers','wr-nums-on':'Show numbers','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
+  'wr-title':'Your wrapped','wr-card':'Your {p} in Stay Purple','wr-card-sub':'A video ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the sides to go back or on.','wr-hint-play':'Tap the sides. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-send':'Send video','wr-refilm':'Film again','wr-vid-rec':'🎬 Filming your wrapped. Stay in Stay Purple.','wr-vid-ok':'Your video is ready. Tap Send.','wr-vid-no':'The video could not be made. Share the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-nums-off':'Hide numbers','wr-nums-on':'Show numbers','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
   'wk-title':'Week at a glance','wk-vs':'vs','wk-this':'Last 7 days','wk-last':'The 7 before','wk-before':'Week before','wk-view-now':'This vs last','wk-view-back':'Last vs the one before',
   'wk-points':'Points','wk-tasks':'Tasks completed','wk-goals':'Goals closed','wk-pom':'Pomodoros',
   'wk-work':'Work','wk-sleep':'Sleep per day','slp-of':'({n} of {m} days)','wk-reds':'Red days','wk-purples':'Purple days','wk-greens':'Green days','wk-yellows':'Yellow days','wk-best':'Best day',
@@ -2867,7 +2871,7 @@ es:{
   'pass-min':'mín. 6 caracteres',
   'export-btn':'⬇️ Exportar datos','import-btn':'⬆️ Importar datos',
   'import-warn':'Esto REEMPLAZA todos los datos de este navegador con los del archivo.\n\nAhorita tienes: {n} días registrados.\n\n¿Continuar?',
-  'import-bad':'Ese archivo no parece un respaldo de Stoa.','import-ok':'✅ Restaurado: {n} días. Se recarga la página.',
+  'import-bad':'Ese archivo no parece un respaldo de Stay Purple.','import-ok':'✅ Restaurado: {n} días. Se recarga la página.',
   'pull-warn':'Esto TIRA lo que hay en este navegador y se queda con lo de la nube.\n\nEste navegador: {local} días\nNube: {cloud} días\n\nSi el número de la nube es menor, estás a punto de perder días. ¿Continuar?',
   'set-streaks':'⚡ Rachas','logout':'Salir','dark':'🌙 Oscuro','light':'☀️ Claro',
   'score':'Puntaje','today-lbl':'Hoy','tasks-lbl':'tareas','task-1':'tarea',
@@ -2904,7 +2908,7 @@ es:{
   'rw-note':'El peso define cuánto cuesta y qué tan bueno tiene que ser el día para cobrarla a base. Las primeras tres son fijas, una de cada una.',
   'edit-note':'Editar nota','add-note':'Agregar nota','save-note':'Guardar nota','no-data':'Sin datos para este día.',
   'day-title-ph':'Título del día','day-untitled':'Sin título','ctrl-save':'Toca fuera o Ctrl + Enter para guardar',
-  'clock-off':'⏰ El reloj de este dispositivo va {n} {dir}. Stoa lo compensa, así que tus días y tu sincronización están a salvo — pero conviene corregir la hora del sistema.',
+  'clock-off':'⏰ El reloj de este dispositivo va {n} {dir}. Stay Purple lo compensa, así que tus días y tu sincronización están a salvo — pero conviene corregir la hora del sistema.',
   'clock-fast':'adelantado respecto al servidor','clock-slow':'atrasado respecto al servidor',
   'tz-title':'Dónde empieza tu día','tz-this-device':'este dispositivo',
   'tz-search':'Busca una ciudad o zona…','rem-open-tree':'Esta tarea y sus subtareas','rem-detail':'Detalle de la tarea',
@@ -2935,7 +2939,7 @@ es:{
   'restore-help':'Elige un día. Lo que tenga reemplaza lo que hay ahora.',
   'restore-warn':'¿Reemplazar todo con el respaldo del {d}?','backup-none':'No se pudo leer ese respaldo.',
   'goal-edit':'Haz click para reescribirla','goal-see':'Ver esta meta','goal-done-when':'El día en que realmente la terminaste',
-  'tz-help':'Stoa usa un solo reloj para todos tus dispositivos, así siempre coinciden en qué día es. Muévelo cuando viajes.',
+  'tz-help':'Stay Purple usa un solo reloj para todos tus dispositivos, así siempre coinciden en qué día es. Muévelo cuando viajes.',
   'tz-warn':'Cámbialo de día, no cerca de la medianoche: un día que ya cerró no se vuelve a abrir.',
   'tpl-grateful':'3 razones por las que estoy profundamente agradecido',
   'tpl-bad':'1 cosa mala de hoy (quéjate a gusto):',
@@ -3011,12 +3015,12 @@ es:{
   'login-failed':'Error al iniciar sesión','net-error':'Error de red: ',
   'guest-only':'Solo modo invitado — sin credenciales Supabase.',
   'daily-tracker':'rastreador diario · por JuanFer',
-  'tab-plan':'Plan','tab-score':'Puntaje','tab-diary':'Diario','tab-stats':'Estadísticas','diary-search':'🔍 Buscar en tus notas','diary-more':'{n} más. Escribe un poco más.','diary-nohit':'Ninguna nota dice eso.','diary-has':'Tiene nota','made-by':'Stoa · Hecho por JuanFer',
+  'tab-plan':'Plan','tab-score':'Puntaje','tab-diary':'Diario','tab-stats':'Estadísticas','diary-search':'🔍 Buscar en tus notas','diary-more':'{n} más. Escribe un poco más.','diary-nohit':'Ninguna nota dice eso.','diary-has':'Tiene nota','made-by':'Stay Purple · Hecho por JuanFer',
   'rem-title':'Recordatorios','rem-new':'Nuevo recordatorio','rem-what':'¿Qué hay que hacer?',
-  'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stoa: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en 🏛️ Stoa.','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. Puedes repetirlo en 🏛️ Stoa.','tut-done-real':'Listo. Puedes repetirlo en 🏛️ Stoa.','tut-paused':'En pausa. Vuelve desde 🏛️ Stoa.','tut-prev':'← Atrás','tut-got-it':'Entendido',
-  'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca 🏛️ Stoa y 🎓.','tut-wait':'Hay más en Stoa: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
+  'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stay Purple: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en «Stay Purple».','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. Puedes repetirlo en «Stay Purple».','tut-done-real':'Listo. Puedes repetirlo en «Stay Purple».','tut-paused':'En pausa. Vuelve desde «Stay Purple».','tut-prev':'← Atrás','tut-got-it':'Entendido',
+  'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca «Stay Purple» y 🎓.','tut-wait':'Hay más en Stay Purple: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
   'tut-p1':'Lo esencial','tut3-balance':'Tu balanza: lo que suma contra lo que resta. Tócala.','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-vac':'Al tocar 🏖️ Vacación','tour-vac':'Vacación','tour-vac-note':'Vacación: pagas puntos y el día sube un color.\nTus rachas buenas no se pierden y las recompensas van a precio base.\nSolo la compras con puntos que ya tienes.','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la pestaña Diario','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-list':'Al tocar los botones de la lista','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar un vaso de agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Se repite cada día: mañana vuelve sola.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o postérgala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. Para moverla, cámbiale el tag de cuadrante con ✏️. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
-  'tut1-hi':'Te damos la bienvenida a Stoa 🏛️\nTu día = una lista de tareas y un color.\nLo esencial toma 2 minutos.',
+  'tut1-hi':'Te damos la bienvenida a Stay Purple 💜\nTu día = una lista de tareas y un color.\nLo esencial toma 2 minutos.',
   'tut1-howto':'¿Con prisa?\n⏸ Pausar: usa la app y sigue después.\nSaltar: brinca esto.\n← Atrás: vuelve a leer.',
   'tut1-plus':'Hagamos tu lista. Toca ＋.',
   'tut1-type':'Te dejé un ejemplo: 💧💧💧 = tomar un vaso de agua.\nCon emojis, tus tareas se leen de un vistazo.','tut1-ex1':'💧💧💧','tut1-time2':'Te la puse más tarde. Cámbiala si quieres.','tut1-vhide-no':'Las tareas con hora aparecen unas horas antes (aquí eliges cuántas). Ahora ninguna tuya está lo bastante lejos.',
@@ -3033,19 +3037,19 @@ es:{
   'tut1-vsort':'Aquí cambias el orden. Toca 📅↓: lo más nuevo primero.',
   'tut1-vsort2':'Tu lista cambió de orden. Se queda así y tus puntos no cambian.',
   'tut1-vhide':'Tu 🏁 tiene hora y falta mucho, así que no se ve. Las tareas con hora aparecen unas horas antes (aquí eliges cuántas).',
-  'tut1-prefs':'Toca 🏛️ Stoa para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial.',
+  'tut1-prefs':'Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial.',
   'tut1-flagged':'Aquí salen tus metas grandes (semana, trimestre, año).\nTu 🏁 aún no tiene, por eso el ⚠️. La creas después.',
-  'tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.',
+  'tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? La app se pone morada 💜',
   'tut1-tick':'Marca esta tarea como hecha.',
   'tut1-half':'Mitad hecha: amarillo 🟡 y se prende el fuego azul.\nCada día sin rojo suma a tu racha.',
   'tut1-tick2':'Ahora marca tu 🏁.',
   'tut1-untick':'¿Marcaste una por error? Se desmarca igual. Desmarca tu 🏁 para ligarla después a una meta.',
   'tut1-vplay':'Juega un rato con estos botones: solo cambian cómo ves tu lista. Cuando acabes, dale Siguiente.',
   'tut1-end':'Todo hecho: 🟣 100% 🎉\nTu color = cuánto terminas:\n🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100%\nMejor color, más puntos. El rojo resta un poco.',
-  'tut1-next':'¡Listo! Ya sabes lo esencial ✅\nTodo Stoa está abierto. Cuando toques algo nuevo, te lo explico en corto.',
+  'tut1-next':'¡Listo! Ya sabes lo esencial ✅\nToda la app está abierta. Cuando toques algo nuevo, te lo explico en corto.',
   'tut-p1-end-toast':'Todo abierto. Toca algo nuevo y te lo explico.',
   'tut-tours-skip':'Sin más tours','tut-tour':'Tour','tour-score':'Puntaje','tour-pomo':'Pomodoro','tour-sw':'Cronómetro','tour-stats':'Estadísticas','tour-goals':'Metas','tour-diary':'Diario','tour-week':'Tu semana','tour-quad':'Cuadrantes','tour-form':'El formulario completo','tour-cal':'Calendario del día','tour-tags':'Etiquetas','tour-select':'Elegir varias','tour-list':'Tu lista',
-  'tour-pomo-note':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Con un cronómetro prendido, sigue solo y sin descansos.','tour-list-note':'Estos botones solo cambian cómo ves tu lista:\n• Este día / Todos\n• ☰ lista · ▦ cuadritos · ✜ cuadrantes\n• el orden\n• esconder las que tienen hora hasta unas horas antes\nTus puntos no cambian.','tut-tours-off':'Sin más tours. Siguen en 🏛️ Stoa.',
+  'tour-pomo-note':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Con un cronómetro prendido, sigue solo y sin descansos.','tour-list-note':'Estos botones solo cambian cómo ves tu lista:\n• Este día / Todos\n• ☰ lista · ▦ cuadritos · ✜ cuadrantes\n• el orden\n• esconder las que tienen hora hasta unas horas antes\nTus puntos no cambian.','tut-tours-off':'Sin más tours. Siguen en «Stay Purple».',
   'tut2-hi':'Parte 2\nAquí: puntos, sueño y trabajo, recompensas, cronómetros y metas largas.',
   'tut2-tab':'Abre Puntaje.',
   'tut2-points':'Tus puntos. Todo lo que haces suma aquí.',
@@ -3070,9 +3074,9 @@ es:{
   'tut2-link':'Este ＋ liga tareas a tu meta. Tócalo.',
   'tut2-pick':'Toca tu paso para ligarlo a la meta.',
   'tut2-linked':'Listo: tu 🏁 ya es un paso hacia tu meta.\nIdea: cada día avanza un paso hacia tus metas.\nTambién se liga con ✏️ en cualquier tarea.',
-  'tut2-goalauto':'Stoa también cuenta metas por ti 🤖\nEjemplo: tus horas dormidas. Al llegar al número, se marca sola.\nToca «Crear», o Siguiente si no la quieres.',
+  'tut2-goalauto':'Stay Purple también cuenta metas por ti 🤖\nEjemplo: tus horas dormidas. Al llegar al número, se marca sola.\nToca «Crear», o Siguiente si no la quieres.',
   'tut2-next':'Listo ✅\nFalta: calendarios, diario, estadísticas y más. ¿Ahora o mañana?',
-  'tut3-hi':'Última parte 🏛️\nTu día y tu historia: calendario, diario, estadísticas y el formulario completo.',
+  'tut3-hi':'Última parte 💜\nTu día y tu historia: calendario, diario, estadísticas y el formulario completo.',
   'tut2-sleep':'Apunta cuánto dormiste anoche, como 7h30m. Dormir suma puntos; desvelarte los quita.',
   'tut2-work':'Agrega tus horas de trabajo de hoy, como 2.5h; se van sumando. El tiempo que cronometres en tareas con el tag 👔💼 se suma solo. Cada 25 minutos cuentan como un pomodoro.',
   'tut2-rew2':'💊 Estimulantes: lo que le metes a tu cuerpo para prenderte. Café, azúcar, alcohol, comida chatarra, marihuana.\n🌐 Procrastinación: tiempo en redes sociales.\n💦 Orgasmos: cualquier orgasmo, solo o acompañado.',
@@ -3111,7 +3115,7 @@ es:{
   'tut3-bell':'🔔 Avisos a la hora de cada tarea, en este aparato. Necesitan cuenta. Tócala si los quieres, o dale Siguiente.',
   'tut3-sel':'☑ cambia varias tareas a la vez. Tócalo.',
   'tut3-selin':'Elige tareas: aquí arriba aparecen fecha, cuadrante, repetir y más, para todas a la vez.',
-  'tut3-end':'Eso es todo Stoa 🏛️\nHaz tu lista cada día y sácala del rojo.\nLas reglas están en 🏛️ Stoa, arriba.',
+  'tut3-end':'Eso es todo 💜\nHaz tu lista cada día y sácala del rojo.\nLas reglas están en «Stay Purple», arriba.',
   'sk-candle':'Días sin rojo',
   'rem-add':'+ Agregar recordatorio','rem-need-title':'Ponle nombre primero',
   'rem-discard':'¿Cerrar sin agregarlo? Se pierde lo que escribiste.',
@@ -3151,7 +3155,7 @@ es:{
   'rem-tag-ph':'Etiqueta nueva (trabajo, casa, gym…)','rem-filter':'Filtrar por etiqueta','rem-filter-clear':'limpiar',
   'rem-filter-all':'· deben tener todas',
   'tagmgr-open':'Renombrar o borrar una etiqueta en todos lados','tagmgr-title':'Administrar etiquetas',
-  'ext-measured':'Medido por la extensión Stoa Block. Bórralo para descartar lo que midió hasta ahora.',
+  'ext-measured':'Medido por la extensión Stay Purple Block. Bórralo para descartar lo que midió hasta ahora.',
   'tagmgr-none':'Todavía no hay etiquetas.','tagmgr-locked':'Tag especial: hace algo, por eso no se puede renombrar ni borrar.','tagmgr-suggest':'💡 Sugeridas','tagmgr-add':'+ Añadir','tagmgr-add-all':'Añadir todas','tagmgr-one':'pendiente','tagmgr-count':'pendientes',
   'tagmgr-rename-ask':'Renombrar "{tg}" a:',
   'tagmgr-del-warn':'¿Quitar "{tg}" de {n} pendiente(s)? Solo se quita la etiqueta — los pendientes se quedan igual.',
@@ -3164,11 +3168,11 @@ es:{
   'push-title-on':'Los avisos de tareas están prendidos en este aparato. Presiona para apagarlos.',
   'push-title-off':'Prender avisos para las tareas con hora (este aparato)',
   'push-on':'Avisos prendidos. En unos segundos debe llegarte una notificación de prueba — si llega, una tarea con hora te avisará en ese minuto, aunque la app esté cerrada.',
-  'push-unsupported':'Este navegador no puede recibir avisos. En iPhone, agrega Stoa a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí.',
+  'push-unsupported':'Este navegador no puede recibir avisos. En iPhone, agrega Stay Purple a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí.',
   'push-needlogin':'Inicia sesión primero — los avisos necesitan tu cuenta.',
   'push-denied':'Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador y vuelve a intentar.',
   'push-failed':'No se pudieron prender los avisos. Intenta de nuevo en un momento.',
-  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stoa','wr-card-sub':'Un video listo para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca a los lados para avanzar o regresar.','wr-hint-play':'Toca a los lados. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-send':'Enviar video','wr-refilm':'Grabar otro','wr-vid-rec':'🎬 Grabando tu Wrapped. No salgas de Stoa.','wr-vid-ok':'Tu video está listo. Toca Enviar.','wr-vid-no':'No se pudo hacer el video. Comparte la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-nums-off':'Ocultar números','wr-nums-on':'Mostrar números','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
+  'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stay Purple','wr-card-sub':'Un video listo para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca a los lados para avanzar o regresar.','wr-hint-play':'Toca a los lados. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-send':'Enviar video','wr-refilm':'Grabar otro','wr-vid-rec':'🎬 Grabando tu Wrapped. No salgas de Stay Purple.','wr-vid-ok':'Tu video está listo. Toca Enviar.','wr-vid-no':'No se pudo hacer el video. Comparte la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-nums-off':'Ocultar números','wr-nums-on':'Mostrar números','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
   'wk-title':'La semana de un vistazo','wk-vs':'contra','wk-this':'Últimos 7 días','wk-last':'Los 7 anteriores','wk-before':'Antepasada','wk-view-now':'Esta vs. pasada','wk-view-back':'Pasada vs. antepasada',
   'wk-points':'Puntos','wk-tasks':'Tareas completadas','wk-goals':'Metas cerradas','wk-pom':'Pomodoros',
   'wk-work':'Trabajo','wk-sleep':'Sueño por día','slp-of':'({n} de {m} días)','wk-reds':'Días rojos','wk-purples':'Días morados','wk-greens':'Días verdes','wk-yellows':'Días amarillos','wk-best':'Mejor día',
@@ -4346,6 +4350,9 @@ function save(){
 }
 
 
+// The lavender: the page's own icon, so it is written once. In the text it takes the size of the letters.
+const LOGO=document.querySelector('link[rel="icon"]').href;
+const LOGO_IMG=`<img src="${LOGO}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;
 function applyTheme(){
   document.body.className=STATE.theme==='light'?'light':'';
 }
@@ -6216,13 +6223,12 @@ function _syncPomoPill(){
    on screen — nothing about the tab strip is ever a duplicate of the page.
    Paused says so in words rather than freezing a number that is not moving,
    which reads as a hung tab. */
-const PAGE_TITLE='Stoa';
+const PAGE_TITLE='Stay Purple';
 let _titleNow=null;
 function syncPomoTitle(){
   const p=STATE.pomo;
   const live=!!p&&(p.running||(p.elapsed||0)>0)&&STATE.authed;
-  /* No 🏛️ here: the favicon is already showing it right next to the text, and
-     the tab was reading "🏛️ 04:55 · 🏛️ Stoa". The name leads, then the phase
+  /* No logo here: the favicon is already showing it right next to the text. The name leads, then the phase
      and the clock — and the clock drops its leading zero, because 4:55 is how
      a clock is read out loud and 04:55 is how a machine writes it down. */
   const clock=fmtClock(pomoRemaining(p||{})).replace(/^0/,'');
@@ -6329,7 +6335,7 @@ function notify(body){
   try{
     if('Notification' in window&&Notification.permission==='granted')
       // One tag, so a run of them replaces rather than stacks up on the phone.
-      new Notification('Stoa',{body,tag:'stoic-pomo',icon:'./icons/icon-192.png'});
+      new Notification('Stay Purple',{body,tag:'stoic-pomo',icon:'./icons/icon-192.png'});
   }catch(e){}
 }
 
@@ -8632,7 +8638,7 @@ function wrSlides(D){
   add('intro',['#1a1408','#5c3f06'],'#f8e7b8',g=>{
     g.logo(540,560,400);
     g.text(L('Mi ','My ')+nm,540,950,{size:170,weight:800,color:'#f5c842'});
-    g.text(L('en Stoa','in Stoa'),540,1080,{size:100,weight:600});
+    g.text(L('en Stay Purple','in Stay Purple'),540,1080,{size:100,weight:600});
     g.text(D.n+' '+L('días registrados','days logged'),540,1270,{size:58,weight:400,alpha:.85});
   });
   const good=D.cols.purple+D.cols.green;
@@ -8737,7 +8743,7 @@ function wrSlides(D){
   });
   add('sum',['#14100a','#3d2a06'],'#f8e7b8',g=>{
     g.logo(540,335,170);
-    g.text(L('Mi ','My ')+nm+L(' en Stoa',' in Stoa'),540,510,{size:80,weight:800,color:'#f5c842'});
+    g.text(L('Mi ','My ')+nm+L(' en Stay Purple',' in Stay Purple'),540,510,{size:80,weight:800,color:'#f5c842'});
     g.text(num(D.n)+' '+(D.n===1?L('día registrado','day logged'):L('días registrados','days logged')),540,580,{size:46,weight:400,alpha:.85});
     // Every colour with its number: "123 green" alone read as if all the rest had been red.
     const cs=[['purple',L('morados','purple')],['green',L('verdes','green')],['yellow',L('amarillos','yellow')],['red',L('rojos','red')]].filter(([k])=>D.cols[k]);
@@ -8847,10 +8853,10 @@ function wrPaint(cv,s,T=Infinity,w=WR_W){
       c.restore();
     },
     stars(){let r=7;for(let i=0;i<90;i++){r=(r*16807)%2147483647;const x=r%WR_W;r=(r*16807)%2147483647;const y=230+r%1400;g.dot(x,y,2+i%4,`rgba(255,255,255,${(.12+(i%5)*.07)*(moving?1+.9*Math.sin(T/420+i*1.7):1)})`);}},
-    logo(x,y,d){const z=back(clamp((T-when())/600));if(z<=0)return;d*=z;if(_wrLogo&&_wrLogo.naturalWidth)c.drawImage(_wrLogo,x-d/2,y-d/2,d,d);else g.text('🏛️',x,y+d*.3,{size:d*.8,weight:400});}
+    logo(x,y,d){const z=back(clamp((T-when())/600));if(z<=0)return;d*=z;if(_wrLogo&&_wrLogo.naturalWidth)c.drawImage(_wrLogo,x-d/2,y-d/2,d,d);}
   };
   s.draw(g);
-  if(s.id!=='intro'&&s.id!=='sum')g.text('🏛️ Stoa',540,1575,{size:46,weight:700,alpha:.85,at:300});
+  if(s.id!=='intro'&&s.id!=='sum')g.text('Stay Purple',540,1575,{size:46,weight:700,alpha:.85,at:300});
 }
 // The font and the temple have to be in hand before anything is drawn, or the picture is made without them.
 function wrReady(){
@@ -8906,7 +8912,7 @@ function renderWrappedModal(){
   const calm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   let T=0,play=!calm,held=false,rec=null,video=null,pauseBtn=null,fill=null;
   const load=()=>{video=null;D=wrData(wrPeriod(STATE.wrKind||'year'));slides=wrSlides(D);STATE.wrIdx=Math.max(0,Math.min(slides.length-1,STATE.wrIdx||0));};
-  const nameOf=ext=>`stoa-${D.p.start.slice(0,D.p.kind==='year'?4:7)}${ext==='mp4'?'':'-'+(STATE.wrIdx+1)}.${ext}`;
+  const nameOf=ext=>`stay-purple-${D.p.start.slice(0,D.p.kind==='year'?4:7)}${ext==='mp4'?'':'-'+(STATE.wrIdx+1)}.${ext}`;
   // The file is always the finished picture, whatever moment the one on screen is at.
   const still=()=>blob||(blob=new Promise(ok=>{const o=document.createElement('canvas');wrPaint(o,slides[STATE.wrIdx]);o.toBlob(ok,'image/png');}));
   const image=async()=>new File([await still()],nameOf('png'),{type:'image/png'});
@@ -9420,7 +9426,7 @@ function buildGoals(redraw){
     }
 
     if(capCount<max){
-      /* One button. What you pick inside it decides if Stoa measures the goal or you tick it. */
+      /* One button. What you pick inside it decides if Stay Purple measures the goal or you tick it. */
       const ab=bt('btn-ghost btn-sm w100 mt8',t('goal-add'),()=>{_gaOpen[kind]=!_gaOpen[kind];redraw();});ab.style.width='100%';ab.dataset.tut='goal-open';
       card.appendChild(ab);
       const wb=bt('btn-ghost btn-sm w100 mt6',t('ga-wand'),()=>gaWand(kind,redraw));wb.style.width='100%';wb.title=t('ga-wand-hint');
@@ -11906,7 +11912,7 @@ function downloadBackupJson(){
   const blob=new Blob([JSON.stringify(dump,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download=`stoa-respaldo-${todayKey()}.json`;
+  a.download=`stay-purple-respaldo-${todayKey()}.json`;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   try{localStorage.setItem('st_lastjson',todayKey());}catch(e){}
@@ -12267,7 +12273,14 @@ function holdScroll(el){
   if(!tops.some(Boolean))return;
   requestAnimationFrame(()=>{ovlScrollers(ov).forEach((e,i)=>{if(tops[i])e.scrollTop=tops[i];});});
 }
-function render(){
+// Today's colour, from the same call the Plan and Score tabs make.
+function isPurpleDay(){
+  const d=STATE.today||{},pct=d.target>0?Math.round((d.completed||0)/d.target*100):0;
+  return !!STATE.authed&&CALC.status(pct,d.flagCompleted||false,d.vac)==='purple';
+}
+// The colour goes on last: drawing the Plan tab is what brings today's count up to date.
+function render(){drawPage();document.body.classList.toggle('purple-day',isPurpleDay());}
+function drawPage(){
   document.documentElement.lang=STATE.lang==='es'?'es':'en';
   // What fell off the scale belongs to the Stats tab: it is swept up on leaving.
   if(STATE.tab!=='stats')balSweep();
@@ -12921,7 +12934,7 @@ function renderLogin(){
   loadAuthSettings();
   const wrap=dv('login-wrap');
   const card=dv('card fi s12');card.style.cssText='max-width:400px;width:100%';
-  card.innerHTML=`<div class="xxxl w8 ac ctr" style="letter-spacing:-.02em">🏛️ Stoa</div><div class="sm dim ctr mt4">${t('daily-tracker')}</div>`;
+  card.innerHTML=`<div class="xxxl w8 ac ctr" style="letter-spacing:-.02em">${LOGO_IMG} Stay Purple</div><div class="sm dim ctr mt4">${t('daily-tracker')}</div>`;
   // The language, first thing: the first screen a new person sees has to be readable.
   const lg=bt('btn-ghost btn-sm',t('lang-btn'),()=>{
     STATE.lang=STATE.lang==='en'?'es':'en';
@@ -13216,7 +13229,7 @@ function renderDebugModal(){
 function renderRecovery(){
   const wrap=dv('login-wrap');
   const card=dv('card fi s12');card.style.cssText='max-width:400px;width:100%';
-  card.innerHTML=`<div class="xxxl w8 ac ctr" style="letter-spacing:-.02em">🏛️ Stoa</div><div class="md w7 ctr mt8">${t('rec-title')}</div><div class="sm dim ctr mt4">${t('rec-sub')}</div>`;
+  card.innerHTML=`<div class="xxxl w8 ac ctr" style="letter-spacing:-.02em">${LOGO_IMG} Stay Purple</div><div class="md w7 ctr mt8">${t('rec-title')}</div><div class="sm dim ctr mt4">${t('rec-sub')}</div>`;
   const mk=(lbl)=>{const w=dv('s4');w.style.marginTop='12px';w.innerHTML=`<div class="xs dimmer up ls">${lbl}</div>`;const i=ip('password','','',t('pass-min'));i.autocomplete='new-password';w.appendChild(i);card.appendChild(w);return i;};
   const p1=mk(t('rec-new'));
   const p2=mk(t('rec-again'));
@@ -13333,7 +13346,7 @@ function renderApp(){
   /* The title opens the rules. It is left looking exactly like a title —
      no border, no padding, no button about it — because that is how it
      should look; only the cursor gives it away. */
-  hdr.innerHTML=`<div class="xxxl w8 ac" id="stoic-title" style="letter-spacing:-.02em;cursor:pointer;user-select:none" title="${t('rules-title')}">🏛️ Stoa</div>
+  hdr.innerHTML=`<div class="xxxl w8 ac" id="stoic-title" style="letter-spacing:-.02em;cursor:pointer;user-select:none" title="${t('rules-title')}">${LOGO_IMG} Stay Purple</div>
     <div class="sm dim mt4">${capFirst(now.toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,weekday:'long',year:'numeric',month:'long',day:'numeric'}))}</div>
     <div class="xs dimmer mt2 mo" id="clk" style="cursor:pointer" title="${t('tz-title')}">${now.toLocaleTimeString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'})}${tz!==TZ_HOME?' · '+tz.split('/').pop().replace(/_/g,' '):''}</div>`;
 
@@ -16021,7 +16034,7 @@ function balSettle(occ){
 window.addEventListener('resize',()=>BAL.out.forEach(o=>o.settle&&o.settle()));
 // Up a little, down to the floor, a bounce or two, and there it stays.
 function balDrop(icon,id,from){
-  const el=document.createElement('div');el.className='bal-drop';el.textContent=icon;el.setAttribute('aria-hidden','true');
+  const el=document.createElement('div');el.className='bal-drop';if(icon==='lav')el.innerHTML=LOGO_IMG;else el.textContent=icon;el.setAttribute('aria-hidden','true');
   const size=Math.round(18+Math.random()*8);
   /* They lie on the bottom edge of the screen and stay there however the page is scrolled: tied to the
      page they were left hanging in mid air as soon as it moved. One level under the tab bar, so they go
@@ -16092,7 +16105,7 @@ function renderBalance(sc){
      a million) and the other holds its share of that. */
   const big=Math.max(b.pos,b.neg),most=big>0?Math.max(1,Math.min(14,Math.round(Math.log10(big)*3.4-6))):0;
   const count=v=>v>0?Math.max(1,Math.round(most*v/big)):0;
-  const ICONS=['🎁','🏛️'],total={'🎁':count(b.neg),'🏛️':count(b.pos)};
+  const ICONS=['🎁','lav'],total={'🎁':count(b.neg),'lav':count(b.pos)};
   ICONS.forEach(icon=>{
     if(BAL.n[icon]===total[icon])return;
     BAL.out.forEach(o=>{if(o.icon===icon){clearInterval(o.timer);clearTimeout(o.wait);o.el.remove();BAL.out.delete(o);}});
@@ -16102,13 +16115,14 @@ function renderBalance(sc){
   // Each piece has its own crookedness and size, from a fixed seed, wherever it ends up.
   const looks=seed=>{let z=seed;const r=()=>(z=(z*9301+49297)%233280)/233280;
     return BAL_SLOTS.map(()=>({jx:(r()-.5)*9,jy:(r()-.5)*3,rot:Math.round((r()-.5)*90),size:Math.round(11+r()*5)}));};
-  const look={'🎁':looks(7),'🏛️':looks(23)};
+  const look={'🎁':looks(7),'lav':looks(23)};
   const panShape=(label,value)=>
     `<path d="M0 0L-34 46M0 0L34 46" stroke="var(--t3)" stroke-width="1.5" fill="none"/>`+
     `<path d="M-40 46Q0 68 40 46Z" style="fill:${color}" opacity=".85"/>`+
     `<text x="0" y="80" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
     `<text x="0" y="97" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
-  const bits=icon=>Array.from({length:total[icon]},(_,i)=>
+  const bits=icon=>Array.from({length:total[icon]},(_,i)=>icon==='lav'?
+    `<image class="bal-bit" data-id="${i}" data-icon="lav" href="${LOGO}" x="${-look.lav[i].size*.65}" y="${-look.lav[i].size*1.05}" width="${look.lav[i].size*1.3}" height="${look.lav[i].size*1.3}"/>`:
     `<text class="bal-bit" data-id="${i}" data-icon="${icon}" x="0" y="0" text-anchor="middle" style="font-size:${look[icon][i].size}px">${icon}</text>`).join('');
   const art=dv('bal-a');
   // Drawn once; the swing only moves what is already there, so a press always lands on something.
@@ -16119,15 +16133,15 @@ function renderBalance(sc){
     `<circle class="bal-ring" cx="${cx}" cy="${cy}" r="7" fill="none" stroke-width="2" opacity="0" style="stroke:${color}"/>`+
     `<circle cx="${cx}" cy="${cy}" r="7" style="fill:${color}"/>`+
     `<g class="bal-pan">${panShape(t('bal-left'),n(b.neg))}${bits('🎁')}</g>`+
-    `<g class="bal-pan">${panShape(t('bal-right'),n(b.pos))}${bits('🏛️')}</g>`+
+    `<g class="bal-pan">${panShape(t('bal-right'),n(b.pos))}${bits('lav')}</g>`+
     `</svg>`;
   const svg=art.querySelector('svg'),beam=art.querySelector('.bal-beam'),pans=art.querySelectorAll('.bal-pan');
-  const pan={'🎁':pans[0],'🏛️':pans[1]};
+  const pan={'🎁':pans[0],'lav':pans[1]};
   const swingTo=deg=>{
     const rad=deg*Math.PI/180,dx=Math.cos(rad)*arm,dy=Math.sin(rad)*arm;
     beam.setAttribute('d',`M${cx-dx} ${cy-dy}L${cx+dx} ${cy+dy}`);
     pan['🎁'].setAttribute('transform',`translate(${cx-dx} ${cy-dy})`);
-    pan['🏛️'].setAttribute('transform',`translate(${cx+dx} ${cy+dy})`);
+    pan['lav'].setAttribute('transform',`translate(${cx+dx} ${cy+dy})`);
   };
   const spot=(icon,id,slot)=>({x:BAL_SLOTS[slot].x+look[icon][id].jx,y:BAL_SLOTS[slot].y+look[icon][id].jy});
   // Puts every piece where its slot is; the ones away are hidden. `fall` animates the change.
@@ -17114,47 +17128,47 @@ function renderRules(onClose){
   const c100='×'+Math.round(capPenStreak(100));
   // [title, lines]: always in view.
   const top=es?[
-    ['👋 Stoa en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
+    ['👋 Stay Purple en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
     ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
-    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','¿Día morado? Toda la app se pone morada. 💜']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
     ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
-    ['⚠️ Recuerda',[`Stoa funciona mejor si registras diario. Un día sin registrar cuesta ${no('−1,000')} y corta tus rachas.`]]
+    ['⚠️ Recuerda',[`Stay Purple funciona mejor si registras diario. Un día sin registrar cuesta ${no('−1,000')} y corta tus rachas.`]]
   ]:[
-    ['👋 Stoa in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
+    ['👋 Stay Purple in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
-    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half']],
+    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Purple day? The whole app turns purple. 💜']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
     ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
-    ['⚠️ Remember',[`Stoa works best if you log every day. A day not logged costs ${no('−1,000')} and ends your runs.`]]
+    ['⚠️ Remember',[`Stay Purple works best if you log every day. A day not logged costs ${no('−1,000')} and ends your runs.`]]
   ];
   // [title, lines]: folded, one topic each.
   const more=es?[
     ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Antes de las 10:30 ganas ${n('+'+FLAG_EXTRA_MAX)} más.`,'Tu racha lo multiplica.']],
-    ['🏆 Metas largas',['De una semana, tres meses o un año.','¿No sabes cuál? Toca 🪄 y Stoa te pone una que tienes cerca.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`]],
+    ['🏆 Metas largas',['De una semana, tres meses o un año.','¿No sabes cuál? Toca 🪄 y Stay Purple te pone una que tienes cerca.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`]],
     ['📅 Calendario del día',['Tu día, hora por hora. Arrastra una tarea para ponerle hora.','🪄 Acomoda todo tu día: a la hora en que sueles hacer cada cosa y con lo que sueles tardar.','¿No te gustó? Toca 🪄 otra vez y lo hace distinto.','Las horas que pusiste tú no se mueven.','🧹 Quita las horas, menos las de tareas que se repiten cada ciertas horas.']],
-    ['🏷️ Tags (etiquetas)',['Ponle uno a tu tarea y Stoa sabe qué es:','🏁🏆🏁 Meta del día','🌞🌻 Rutina de la mañana','👔💼 Trabajo. El tiempo que cronometres se suma solo.','🚨1️⃣ Urgente e importante','👑2️⃣ Importante, sin prisa','🤖3️⃣ Urgente, poco importante','🤏🏼4️⃣ Ni urgente ni importante','Estos no se pueden borrar ni renombrar. 🔒']],
+    ['🏷️ Tags (etiquetas)',['Ponle uno a tu tarea y Stay Purple sabe qué es:','🏁🏆🏁 Meta del día','🌞🌻 Rutina de la mañana','👔💼 Trabajo. El tiempo que cronometres se suma solo.','🚨1️⃣ Urgente e importante','👑2️⃣ Importante, sin prisa','🤖3️⃣ Urgente, poco importante','🤏🏼4️⃣ Ni urgente ni importante','Estos no se pueden borrar ni renombrar. 🔒']],
     ['🎨 Puntos por color',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repetir color varios días lo hace crecer.','En un buen día los gustos no suben por la racha: 🟡 los ligeros, 🟢 los medios, 🟣 los grandes.']],
     ['🔥 Cuánto multiplica una racha',[`Lo bueno: 9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))}`,`Los gustos: 7 días ${no('×7')} · 100 días ${no(c100)}`,'En un día rojo, lo bueno se paga normal.']],
     ['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos salen al terminar el día. Ya son tuyos.']],
     ['🌐 Redes sociales',['Tienes 30 minutos al día a precio base.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
-    ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stoa te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
+    ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stay Purple te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
     ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas positivas no se rompen.','Los gustos cuestan su precio base, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas positivas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['⚖️ Balanza',['Está en Estadísticas. Compara lo que ganas con lo que gastas.','¿Pesan más tus gustos? A enfocarse.','¿Pesa más tu disciplina? Date un gusto.']],
     ['🎁 Wrapped',['Tu mes o tu año en un video para compartir.','Se graba desde la imagen que ves hasta el final.','Está en Estadísticas, hasta abajo. En diciembre, hasta arriba.','Puedes ocultar los números de tus recompensas. Tu diario nunca sale.']],
     ['☁️ ¿Dónde se guarda?',['Se guarda solo.','Sin cuenta: solo en este aparato.','Con cuenta: en todos tus aparatos.']]
   ]:[
     ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one colour.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your run multiplies it.']],
-    ['🏆 Long goals',['For a week, three months or a year.','Not sure which? Tap 🪄 and Stoa sets one you are close to.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`]],
+    ['🏆 Long goals',['For a week, three months or a year.','Not sure which? Tap 🪄 and Stay Purple sets one you are close to.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`]],
     ['📅 Day calendar',['Your day, hour by hour. Drag a task to give it a time.','🪄 Lays out your whole day: each thing at your usual hour, for as long as it usually takes you.','Did not like it? Tap 🪄 again for another way.','The times you set yourself do not move.','🧹 Clears the times, except for tasks that repeat every few hours.']],
-    ['🏷️ Tags (labels)',['Put one on your task and Stoa knows what it is:','🏁🏆🏁 Goal of the day','🌞🌻 Morning routine','👔💼 Work. The time you track is added by itself.','🚨1️⃣ Urgent and important','👑2️⃣ Important, no rush','🤖3️⃣ Urgent, not very important','🤏🏼4️⃣ Not urgent, not important','These cannot be deleted or renamed. 🔒']],
+    ['🏷️ Tags (labels)',['Put one on your task and Stay Purple knows what it is:','🏁🏆🏁 Goal of the day','🌞🌻 Morning routine','👔💼 Work. The time you track is added by itself.','🚨1️⃣ Urgent and important','👑2️⃣ Important, no rush','🤖3️⃣ Urgent, not very important','🤏🏼4️⃣ Not urgent, not important','These cannot be deleted or renamed. 🔒']],
     ['🎨 Points for your colour',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repeating a colour for several days makes it grow.','On a good day treats do not go up with their run: 🟡 light ones, 🟢 medium ones, 🟣 big ones.']],
     ['🔥 How much a run multiplies',[`Good things: 9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))}`,`Treats: 7 days ${no('×7')} · 100 days ${no(c100)}`,'On a red day, good things pay the normal amount.']],
     ['✨ A prize for skipping it',[`A whole day without: ${cl}`,'The points show when the day ends. They are yours to keep.']],
     ['🌐 Social media',['You have 30 minutes a day at base price.','Your pomodoros give you more, up to your best colour:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
-    ['🍅 Pomodoro',['Press Start and focus. Stoa tells you when to rest.','With 🔁 it carries on by itself, with breaks.','With a stopwatch running it carries on by itself, with no breaks.']],
+    ['🍅 Pomodoro',['Press Start and focus. Stay Purple tells you when to rest.','With 🔁 it carries on by itself, with breaks.','With a stopwatch running it carries on by itself, with no breaks.']],
     ['🏖️ Vacation',['Bad day, or a day off? Buy it a vacation with your points.','That day goes up one colour and your positive runs do not end.','Treats cost their base price, but their runs keep going. A "without…" run does end if you do it.','If you did nothing, your positive runs are paused.','The more days in a row and the more runs you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
     ['⚖️ Scale',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
     ['🎁 Wrapped',['Your month or year as a video to share.','It films from the picture you see to the end.','It is in Stats, at the bottom. In December, at the top.','You can hide the numbers of your rewards. Your diary never shows.']],
@@ -17164,7 +17178,7 @@ function renderRules(onClose){
   body.innerHTML='<div class="s16 dim">'+top.map(([ttl,l],i)=>`<div${i?' style="margin-top:26px"':''}><div class="lg ac w7 mb6">${ttl}</div>${lines(l)}</div>`).join('')+
     `<hr class="dv"><div><div class="lg ac w7">🔎 ${es?'¿Quieres saber más?':'Want to know more?'}</div><div class="xs dimmer mb10">${es?'Toca un tema.':'Tap a topic.'}</div>`+
     more.map(([ttl,l])=>`<details class="rule-d"><summary>${ttl}</summary>${lines(l)}</details>`).join('')+'</div>'+
-    `<hr class="dv"><div class="xs dimmer ctr">Stoa · ${es?'Hecho por':'Made by'} JuanFer</div></div>`;
+    `<hr class="dv"><div class="xs dimmer ctr">Stay Purple · ${es?'Hecho por':'Made by'} JuanFer</div></div>`;
   body.querySelectorAll('.rule-d').forEach((d,i)=>{d.open=_ruleOpen.has(i);d.addEventListener('toggle',()=>{if(d.isConnected)_ruleOpen[d.open?'add':'delete'](i);});});
   wrap.appendChild(body);return wrap;
 }
@@ -18181,7 +18195,7 @@ setInterval(()=>{
   if(fresh)checkDayRollover();
 },1000);
 /* ── Capture from outside the app ────────────────────────────────────────────
-   Opening  …/Stoa/?add=comprar leche mañana 5pm  (from a Siri shortcut, a
+   Opening  …/stay-purple/?add=comprar leche mañana 5pm  (from a Siri shortcut, a
    bookmark, a widget) opens the new-task form already filled in. Parameters:
      add    the title; dates and times written in it are understood
      note   the note
@@ -18248,7 +18262,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 /* ═══ TIME MEASURED BY THE BROWSER EXTENSION ═════════════════════════════════
-   Stoa Block (the Chrome/Edge extension in /extension) measures the time spent
+   Stay Purple Block (the Chrome/Edge extension in /extension) measures the time spent
    on the sites it blocks and writes it to its own small table,
    procrastination_time: one row per day, site and browser. It does not touch
    this record of the day, which every device edits and where a second writer

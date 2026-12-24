@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
       try {
         const res = await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          JSON.stringify({ title: "🔔 Stoa", body: "Los avisos funcionan en este aparato.", tag: "stoic-test", url: "./" }),
+          JSON.stringify({ title: "🔔 Stay Purple", body: "Los avisos funcionan en este aparato.", tag: "stoic-test", url: "./" }),
           { TTL: 300, urgency: "high" },
         );
         out.push({ status: res.statusCode });

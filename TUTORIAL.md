@@ -1,20 +1,20 @@
-# Mapa del tutorial de Stoa
+# Mapa del tutorial de Stay Purple
 
 Para que Juan y Claude hablen de lo mismo: qué parte es, cuándo sale, qué dice y cómo avanza.
 Los textos son los de español (los de inglés viven junto a ellos en `index.html`, `T.en` / `T.es`).
-Tocar 🏛️ Stoa abre las reglas; ahí están modo claro/oscuro, idioma y 🎓. El 🎓 abre la lista de partes (✅ vista / ⚪ pendiente) y deja repetir cada una.
+Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y 🎓. El 🎓 abre la lista de partes (✅ vista / ⚪ pendiente) y deja repetir cada una.
 
 **Cómo avanza un paso:** `Siguiente` = botón Siguiente · `hacer` = lo avanza una acción real (se prende el resaltado) ·
 `tocar` = hay que presionar justo lo resaltado · `formulario` = vive dentro del formulario de nueva tarea (Atrás recorre solo esos pasos).
 
 **Reglas que conviene recordar**
-- Con las reglas abiertas (🏛️ Stoa) el tutorial se esconde; regresa al cerrarlas.
+- Con las reglas abiertas («Stay Purple») el tutorial se esconde; regresa al cerrarlas.
 - Un tour de una sola burbuja no trae Pausar, y la última burbuja de cualquier tour dice «Entendido».
 - La bienvenida (`hi`) no trae Pausar (aún no empieza nada; Saltar sí se queda). La última burbuja de la parte 1 (`next1`) no trae Pausar ni Saltar: solo ← Atrás y ¡Listo!.
 - Durante la parte 1 solo se ve el Plan: Puntaje, Estadísticas, Diario, pomodoro y lo demás aparecen al terminarla o saltarla (`FEATURE_STAGE`). Las Metas sí se ven, porque `flagged` habla de ellas. Si alguien la pausa y vuelve otro día, se abre todo.
 - Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario.
 - Parte 1 se lanza sola con una cuenta nueva o invitado. Al terminar (o al saltarla) queda todo abierto y se prenden los tours.
-- Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓 (dentro de 🏛️ Stoa).
+- Los tours salen la primera vez que se toca cada lugar. Saltar un tour lo cuenta como visto. Se pueden apagar desde el 🎓 (dentro de «Stay Purple»).
 - La primera tarea (💧💧💧 / nota «Tomar un vaso de agua») se repite **cada día**: al detener su ⏱ se marca hecha y vuelve mañana, así el día pasa a 🟡 de verdad. (Antes era cada 8 h y el día seguía en rojo aunque la burbuja dijera amarillo.) Por eso `colour` usa su texto alterno y `tick`/`half` se saltan.
 - El tutorial cuenta una tarea como hecha con la misma regla que el color del día (`plannerTodayStats`): marcada hoy y sin otra vuelta pendiente hoy.
 - Cada burbuja trae una barrita de avance debajo del título: se ve cuánto falta sin leer números.
@@ -23,7 +23,7 @@ Tocar 🏛️ Stoa abre las reglas; ahí están modo claro/oscuro, idioma y 🎓
 - La parte 1 ya no enseña los botones de vista ni pide desmarcar la 🏁: lo primero es el tour «Tu lista»; para metas, el tour de Metas crea su propio paso 🏁 si no hay uno abierto (`tutHasStep`).
 - En celular la barra de pestañas va pegada abajo: lo que el tutorial señala nunca se queda debajo de ella (si no, el dedo cae en otra pestaña). En `doIt`/`stopIt` la burbuja se pone arriba de la tarea para que se vea su nombre (`clear: tutTaskRow`).
 - En el tour de Metas, `goalPick` ilumina **el botón de tu paso** (la 🏁 abierta) y dice «Toca tu paso para ligarlo a la meta» (antes: toda la lista y «Elige tu 🏁», con dos 🏁 a la vista).
-- En el tour de Metas, `goalAuto` enseña las metas que Stoa cuenta sola: «Stoa también cuenta metas por ti 🤖 ⏎ Ejemplo: tus horas dormidas. Al llegar al número, se marca sola. ⏎ Toca «Crear», o Siguiente si no la quieres.» El formulario sale abierto y lleno (7 h por cada día que queda). Avanza solo al crearla, o con Siguiente.
+- En el tour de Metas, `goalAuto` enseña las metas que Stay Purple cuenta sola: «Stay Purple también cuenta metas por ti 🤖 ⏎ Ejemplo: tus horas dormidas. Al llegar al número, se marca sola. ⏎ Toca «Crear», o Siguiente si no la quieres.» El formulario sale abierto y lleno (7 h por cada día que queda). Avanza solo al crearla, o con Siguiente.
 - Los ejemplos de `goalAdd` son de metas que se marcan a mano: «Correr 5 km el sábado» o «Leer 50 páginas». (Antes decía «40 pomodoros», que parecía contarse solo y no.)
 - De noche las horas sugeridas de los ejemplos quedan 23:30 y 23:59, para que «Te la puse más tarde» siga siendo cierto.
 - Las partes 2 y 3 largas siguen en el código (`TUT_STAGES[2]`, `[3]`) solo como fuente de los pasos de los tours.
@@ -32,7 +32,7 @@ Tocar 🏛️ Stoa abre las reglas; ahí están modo claro/oscuro, idioma y 🎓
 
 | Paso | Cómo avanza | Texto |
 |---|---|---|
-| `hi` | Siguiente | Te damos la bienvenida a Stoa 🏛️ ⏎ Tu día = una lista de tareas y un color. ⏎ Lo esencial toma 2 minutos. *(sale sobre Plan, arriba)* |
+| `hi` | Siguiente | Te damos la bienvenida a Stay Purple 💜 ⏎ Tu día = una lista de tareas y un color. ⏎ Lo esencial toma 2 minutos. *(sale sobre Plan, arriba)* |
 | `plus` | hacer | Hagamos tu lista. Toca ＋. |
 | `type` | formulario | Te dejé un ejemplo: 💧💧💧 = tomar un vaso de agua. ⏎ Con emojis, tus tareas se leen de un vistazo. |
 | `time` | formulario | Te sugerí una hora. Cámbiala si quieres. |
@@ -46,13 +46,13 @@ Tocar 🏛️ Stoa abre las reglas; ahí están modo claro/oscuro, idioma y 🎓
 | `time2` | formulario | Te la puse más tarde. Cámbiala si quieres. |
 | `addIt2` | formulario | Toca «Agregar». |
 | `flagged` | Siguiente | Aquí salen tus metas grandes (semana, trimestre, año). ⏎ Tu 🏁 aún no tiene, por eso el ⚠️. La creas después. |
-| `colour` | Siguiente | Este es tu día. Rojo = nada hecho. ⏎ La meta: salir del rojo. *(alt con 1 hecha: Mitad hecha: amarillo 🟡 y se prende el fuego azul. ⏎ Cada día sin rojo suma a tu racha.)* |
+| `colour` | Siguiente | Este es tu día. Rojo = nada hecho. ⏎ La meta: salir del rojo. ⏎ ¿Haces todo? La app se pone morada 💜 *(alt con 1 hecha: Mitad hecha: amarillo 🟡 y se prende el fuego azul. ⏎ Cada día sin rojo suma a tu racha.)* |
 | `tick` | hacer | Marca esta tarea como hecha. *(se salta si el ⏱ ya la marcó)* |
 | `half` | Siguiente | (mismo texto que el alt de `colour`; se salta si ya salió) |
 | `tick2` | hacer | Ahora marca tu 🏁. |
 | `end` | Siguiente | Todo hecho: 🟣 100% 🎉 ⏎ Tu color = cuánto terminas: ⏎ 🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100% ⏎ Mejor color, más puntos. El rojo resta un poco. |
-| `prefs` | tocar + cerrar, o Siguiente | Toca 🏛️ Stoa para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial. *(si lo tocas, el tutorial se esconde mientras lees las reglas y avanza solo al cerrarlas)* |
-| `next1` | Siguiente | ¡Listo! Ya sabes lo esencial ✅ ⏎ Todo Stoa está abierto. Cuando toques algo nuevo, te lo explico en corto. |
+| `prefs` | tocar + cerrar, o Siguiente | Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial. *(si lo tocas, el tutorial se esconde mientras lees las reglas y avanza solo al cerrarlas)* |
+| `next1` | Siguiente | ¡Listo! Ya sabes lo esencial ✅ ⏎ Toda la app está abierta. Cuando toques algo nuevo, te lo explico en corto. |
 ## Tours
 
 | Tour | Se dispara | Pasos (ids) |
@@ -82,7 +82,7 @@ Los textos de cada paso salen de las claves `tut2-*`, `tut3-*`, `tour-*` en `ind
 - Por dentro siguen `flagged`, `morning` y `priority`, que se calculan del tag (`syncSpecial`). Las tareas viejas recibieron su tag solas (`reconcileSpecialTags`), sin perder nada.
 - Los tags se ven desde la etapa 1, porque la parte 1 enseña la meta del día con su tag.
 
-## Reglas (pop-up de 🏛️ Stoa)
+## Reglas (pop-up de «Stay Purple»)
 - El color paga con una racha por nivel (`colorTier`): 🟡 días sin rojo · 🟢 verde o más · 🟣 solo morado · 🔴 rojos seguidos. Base: 🟣 +100 · 🟢 +40 · 🟡 +10 · 🔴 −10, por la raíz de su racha.
 - Las recompensas suben ×1…×7 en 7 días y después siguen con raíz (`capPenStreak`): 28 días ×14 · 100 días ×26.
 - 🏖️ Vacación (`vacBuy`; botón 🏖️ en la tarjeta de Puntaje abre un pop-up con hoy y 3 días atrás; en Editar historial, cualquier día pasado): un día pagado no es rojo ni "sin registrar"; las rachas buenas se pausan (no rompen ni suben); las recompensas de ese día se cobran normal. Precio del primer día = lo que ahorraste en 30 días ÷ 17.5 (mínimo, un día bueno); cada día seguido +50%. Se compra con lo ahorrado en esos 30 días, no con el total. Solo se compra si tienes los puntos (total ≥ precio). Un día viejo suma lo que su racha te devolvería. Se puede quitar. No se compra por adelantado (decisión de Juan: el precio cambiaría con su disciplina).

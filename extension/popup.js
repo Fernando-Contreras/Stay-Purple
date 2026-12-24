@@ -9,12 +9,12 @@ async function paint(){
   if(!st){m.append(el('p','dim','Revisando…'));return;}
   if(st.reason==='login'){
     m.append(el('div','big warn','Falta sesión'));
-    m.append(el('p','sm dim','Abre Opciones e inicia sesión con tu cuenta de Stoa.'));
+    m.append(el('p','sm dim','Abre Opciones e inicia sesión con tu cuenta de Stay Purple.'));
     return;
   }
   if(st.ok===false&&st.reason==='net'&&!st.used&&!st.allowed){
     m.append(el('div','big warn','Sin conexión'));
-    m.append(el('p','sm dim','No pude leer Stoa. No se bloquea nada mientras no sepa.'));
+    m.append(el('p','sm dim','No pude leer Stay Purple. No se bloquea nada mientras no sepa.'));
     return;
   }
   m.append(el('div','big '+(st.blocked?'no':'ok'),st.blocked?'Bloqueado':fmtMin(st.left)+' libres'));

@@ -1,2 +1,2 @@
-# Stoa
+# Stay Purple
 My First App, bitchesss

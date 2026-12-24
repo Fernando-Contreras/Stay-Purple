@@ -2,6 +2,7 @@
 # Este repo es publico (GitHub Pages), y estos archivos traen
 # el diario completo y el token de sesion de Supabase.
 stoa-respaldo-*.json
+stay-purple-respaldo-*.json
 stoic-respaldo-*.json
 *-respaldo-*.json
 *backup*.json

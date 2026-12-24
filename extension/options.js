@@ -29,7 +29,7 @@ async function paintState(){
   }
   if(st.table==='missing'){
     const w=document.createElement('p');w.className='sm warn';
-    w.textContent='Falta crear la tabla procrastination_time en Supabase (archivo extension/supabase/procrastination_time.sql). Mientras, el tiempo medido solo cuenta en este navegador y no llega a Stoa.';
+    w.textContent='Falta crear la tabla procrastination_time en Supabase (archivo extension/supabase/procrastination_time.sql). Mientras, el tiempo medido solo cuenta en este navegador y no llega a Stay Purple.';
     e.append(w);
   }
 }
