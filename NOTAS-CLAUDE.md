@@ -76,6 +76,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
   - Claro, simple y conciso.
 - Una tarea cuenta como hecha con la misma regla que el color del día (`plannerTodayStats`).
 - Para probar como cuenta avanzada: `localStorage.st_dbg_stage='99'`.
+- Repasar desde el 🎓 (`run.replay`) solo es leer: no puede crear nada en la cuenta. Juan los prueba en su cuenta real.
 - Para saltar el tutorial en pruebas: `tutStop()`.
 - Los pasos que corren (`TUT.run.steps`) son copias de `TUT_STAGES`: cambiar `TUT_STAGES` a media corrida no les llega.
 - Con las reglas abiertas (`showRules`) el tutorial se esconde; `prefs` avanza al cerrarlas.

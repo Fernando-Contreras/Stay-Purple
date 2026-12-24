@@ -1157,9 +1157,8 @@ function applyFeatureGates(root){
    locks and unlocks nothing. Only ever the first kind while ONBOARDING_PUBLIC
    is off, and only by hand.
 
-   Three parts, and the app grows with each. Each ends by asking: on now, or
-   tomorrow. Tomorrow it comes back by itself; the 🎓 button or the card on the
-   plan bring it sooner. Every bubble can pause (the app is free to use, and a
+   One first part (TUT_STAGES), and then a short tour per place (TOURS). From the 🎓 they are
+   only read: nothing can be pressed or typed, so nothing is made (run.replay). Every bubble can pause (the app is free to use, and a
    button in the corner comes back to the same step, even after closing it) or
    skip. What a real run has got through is kept in planner.onboard.run so that
    holds across a reload.
@@ -1181,15 +1180,6 @@ function applyFeatureGates(root){
 
    Back only rereads: run.peek points at an earlier explanation, nothing is undone,
    and Next walks forward again to the step that was waiting. */
-// The box has something in it, and the typing has stopped: the light can go on.
-const tutFilled=tag=>{const i=document.querySelector('[data-tut="'+tag+'"]');return !!(i&&i.value.trim())&&Date.now()-(TUT.typed[tag]||0)>800;};
-const tutFocus=sel=>()=>{const i=document.querySelector(sel);if(i)i.focus();};
-// An example already in the title, so the step is pressing, not typing. Left alone if something is written.
-const tutPrefill=v=>()=>{
-  const i=document.querySelector('[data-tut="add-title"]');
-  if(i&&!i.value.trim()){i.value=typeof v==='function'?v():v;i.dispatchEvent(new Event('input',{bubbles:true}));}
-};
-const tutClose=k=>()=>{STATE[k]=false;render();};
 // A whole example at once: emojis as the title, the words as the note, and optionally a repeat.
 const tutExample=(titleKey,noteKey,rep)=>()=>{
   const i=document.querySelector('[data-tut="add-title"]');
@@ -1213,21 +1203,6 @@ const tutSuggest=n=>()=>{
   const h=appNow().getHours()+n;
   if(i)i.value=h>23?(n>1?'23:59':'23:30'):String(h).padStart(2,'0')+':00';
 };
-// The calendar on the day of the task just made, at its hour.
-const tutTask=()=>TUT.run&&TUT.run.ctx&&TUT.run.ctx.mineAll()[0];
-const tutCalTask=()=>{
-  const m=tutTask();if(!m)return;
-  const min=calMin(m.time);
-  STATE.calDay=m.due;STATE.calScrollDay=m.due;
-  STATE.calScroll=Math.max(0,((min===null?8:Math.floor(min/60))-1)*CAL_HOUR_PX);
-  render();
-};
-// That task is waiting in the tray: only then is there anything for the app to lay out.
-const tutInTray=()=>{const m=tutTask();return !!m&&!m.time;};
-// That task in the calendar, which the bubble has to leave uncovered.
-const tutCalBlock=()=>{const m=tutTask();return m&&document.querySelector('[data-cal-rem="'+m.id+'"]');};
-// The note is saved and put away, if it was not already.
-const tutDiaryClose=()=>{const w=document.querySelector('.diary-wrap');if(w)toggleDiaryEditor(w.parentElement,STATE.calSel,null);};
 // While the first part teaches a time on a task, a late hour must not hide the task it needs ticked.
 // ...except on the two steps about hiding timed tasks, where seeing one hidden is the lesson.
 const tutHolds=r=>{
@@ -1236,22 +1211,9 @@ const tutHolds=r=>{
   const a=run.peek!=null?run.steps[run.peek]:tutActive(run);
   return !(a&&(a.id==='vHide'||a.id==='quadPlay'));
 };
-// Nothing of theirs is far enough off to be hidden (late in the day, or the hiding turned off).
-const tutNoGate=()=>{
-  const run=TUT.run;if(!run||!run.ctx)return true;
-  const h=STATE.view.hideTimedHours??4,tk=todayKey();
-  return !(h>0&&run.ctx.mineAll().some(r=>r.time&&r.due===tk&&(new Date(r.due+'T'+r.time+':00')-appNow())/3600000>h));
-};
 const tutText=s=>t(s.altIf&&s.altIf()?s.altText:s.text);
-const tutLayout=()=>STATE.view.layout||'list';
-const tutListBack=()=>{STATE.view.layout='list';saveView();render();};
 // A day has to be open for its note to be there.
 const tutCalDay=()=>{if(!STATE.calSel){STATE.calSel=todayKey();render();}};
-// The note closes when it loses focus, and Next is outside it: open it again.
-const tutDiaryOpen=()=>{if(!document.querySelector('.diary-wrap')&&STATE.calSel){STATE.diaryOpen=STATE.calSel;render();}};
-// Gone back to, the note has to be there to be pointed at; past it, it has to be put away.
-const tutDiaryBack=()=>{tutCalDay();tutDiaryOpen();};
-const tutDiaryAway=()=>{tutCalDay();tutDiaryClose();};
 // The day the history editor opens on: a day already over is what it is for, and today is still running.
 const tutYesterday=()=>{const d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()-1);return isoDate(d);};
 const tutHistDay=()=>{STATE.calSel=tutYesterday();render();};
@@ -1269,8 +1231,6 @@ const tutGoalForm=()=>{
   if(i&&i.value!==n){i.value=n;i.dispatchEvent(new Event('input',{bubbles:true}));}
 };
 const tutGoalShut=()=>{_gaOpen.week=false;_gaType.week=null;render();};
-// The button the form offers once it has understood a date in the title.
-const tutChip=()=>{const b=document.querySelector('[data-tut="add-nlp"]');return !!b&&b.style.display!=='none';};
 const TUT_STAGES={
   // Two tasks, one of them the day's goal: the first gets the day out of the red, the second to the top.
   1:[
@@ -1281,17 +1241,16 @@ const TUT_STAGES={
     // A real task, one they have not done today and that takes a minute or two: the next steps do it.
     {id:'type',    ...tutForm(1), target:'[data-tut="add-title"]', soft:true, manual:true, enter:tutExample('tut1-ex1','tut1-ex1n',{unit:'day',every:1}), text:'tut1-type', done:c=>c.count()>=1},
     {id:'time',    ...tutForm(1), target:'[data-tut="add-time"]',  soft:true, manual:true, enter:tutSuggest(1), text:'tut1-time', done:c=>c.count()>=1},
-    {id:'rep',     ...tutForm(1), target:'[data-tut="add-rep"]',   soft:true, manual:true, text:'tut1-rep', done:c=>c.count()>=1},
-    {id:'addIt',   ...tutForm(1), target:'[data-tut="add-go"]',    soft:true, text:'tut1-add',  done:c=>c.count()>=1},
-    {id:'plus2',   tab:'plan', target:'[data-tut="add"]',   text:'tut1-plus2', done:c=>STATE.showAddForm||c.count()>=2},
+    {id:'addIt', act:true,   ...tutForm(1), target:'[data-tut="add-go"]',    soft:true, text:'tut1-add',  done:c=>c.count()>=1},
+    {id:'plus2', act:true,   tab:'plan', target:'[data-tut="add"]',   text:'tut1-plus2', done:c=>STATE.showAddForm||c.count()>=2},
     // The goal of the day is a tag: the 🏁🏆🏁 chip, waiting among the tags until it is picked.
     {id:'flag',    ...tutForm(2), target:'[data-tut="add-tags"] [data-tut="tag-goal"]',  soft:true, text:'tut1-flag',
+                   // Read again, nothing was added: the form still holds the first example.
+                   enter:()=>{if(TUT.run.replay){_addFormDirty=null;STATE.showAddForm=false;render();}},
                    done:c=>c.count()>=2||!!document.querySelector('[data-tut="add-tags"] [data-tut="tag-goal"][data-on="1"]')},
-    {id:'type2',   ...tutForm(2), target:'[data-tut="add-title"]', soft:true, manual:true, enter:tutExample('tut1-ex2','tut1-ex2n'), text:'tut1-type2', done:c=>c.count()>=2},
-    {id:'time2',   ...tutForm(2), target:'[data-tut="add-time"]',  soft:true, manual:true, enter:tutSuggest(5), text:'tut1-time2', done:c=>c.count()>=2},
-    {id:'addIt2',  ...tutForm(2), target:'[data-tut="add-go"]',    soft:true, text:'tut1-add',  done:c=>c.count()>=2},
+    {id:'type2',   ...tutForm(2), target:'[data-tut="add-title"]', soft:true, manual:true, enter:()=>{tutExample('tut1-ex2','tut1-ex2n')();tutSuggest(5)();}, text:'tut1-type2', done:c=>c.count()>=2},
+    {id:'addIt2', act:true,  ...tutForm(2), target:'[data-tut="add-go"]',    soft:true, text:'tut1-add',  done:c=>c.count()>=2},
     // How the list can be shown is not essential: it is its own tour, the first time those buttons are touched.
-    {id:'flagged', tab:'plan', target:'[data-tut="flag-box"]', text:'tut1-flagged', manual:true, look:true, done:c=>c.doneN()>=2},
     {id:'colour',  tab:'plan', target:'[data-tut="day-card"]', text:'tut1-colour', manual:true, look:true, done:c=>c.doneN()>=2,
                    // Someone who ticked one ahead of the tutorial: then the day is yellow, not red.
                    altIf:()=>!!(TUT.run&&TUT.run.ctx&&TUT.run.ctx.doneN()>=1), altText:'tut1-half',
@@ -1299,11 +1258,11 @@ const TUT_STAGES={
     // Both tasks are on the list first, so doing one is half the day (yellow) and not a whole one: the purple waits for the 🏁.
     // The first is done for real, against the clock: start its ⏱, go and do it, come back and stop it.
     {id:'doIt',    tab:'plan', target:c=>c.timerBtn(), latch:true, text:'tut1-doit',   done:c=>c.timerStarted(), clear:tutTaskRow},
-    {id:'stopIt',  tab:'plan', target:c=>c.stopBtn(),  latch:true, text:'tut1-stopit', done:c=>c.timerEnded(),   clear:tutTaskRow},
+    {id:'stopIt', act:true,  tab:'plan', target:c=>c.stopBtn(),  latch:true, text:'tut1-stopit', done:c=>c.timerEnded(),   clear:tutTaskRow},
     // Latched: the part ends by unticking one, and that must not bring these back.
-    {id:'tick',    target:c=>c.nextOpen(),                  text:'tut1-tick',  latch:true, done:c=>c.doneN()>=1},
+    {id:'tick', act:true,    target:c=>c.nextOpen(),                  text:'tut1-tick',  latch:true, done:c=>c.doneN()>=1},
     {id:'half',    tab:'plan', target:'[data-tut="day-card"]', text:'tut1-half', manual:true, look:true, latch:true, done:c=>c.doneN()>=2||!!(TUT.run&&TUT.run.seenHalf)},
-    {id:'tick2',   target:c=>c.nextOpen(),                  text:'tut1-tick2', latch:true, done:c=>c.doneN()>=2},
+    {id:'tick2', act:true,   target:c=>c.nextOpen(),                  text:'tut1-tick2', latch:true, done:c=>c.doneN()>=2},
     // Ends on the day at its best.
     {id:'end',     tab:'plan', target:'[data-tut="day-card"]', text:'tut1-end', manual:true},
     // Pressing the title opens the rules; closing them is enough to move on (Next still works).
@@ -1312,108 +1271,6 @@ const TUT_STAGES={
     // The end of the first part: no question. The app is theirs; the next part waits behind the 🎓.
     {id:'next1',   manual:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
   ],
-  2:[
-    {id:'hi2',     manual:true,                             text:'tut2-hi'},
-    {id:'toScore', target:'[data-tut="tab-score"]',         text:'tut2-tab',    latch:true, done:()=>STATE.tab==='score'},
-    {id:'points',  tab:'score', target:'[data-tut="score-card"]', text:'tut2-points', manual:true},
-    {id:'streak',  tab:'score', target:'[data-tut="streaks"]',    text:'tut2-streak', manual:true},
-    {id:'sleep',   tab:'score', target:'[data-tut="sleep-card"]', text:'tut2-sleep', manual:true, auto:()=>STATE.today.sleep.sleepDuration},
-    {id:'work',    tab:'score', target:'[data-tut="work-card"]',  text:'tut2-work',  manual:true, auto:()=>STATE.today.work.workDuration},
-    {id:'rewards', tab:'score', target:'[data-tut="rew-card"]',   text:'tut2-rew',   manual:true},
-    {id:'rewards2',tab:'score', target:'[data-tut="rew-card"]',   text:'tut2-rew2',  manual:true},
-    {id:'rewGear', tab:'score', target:'[data-tut="rew-gear"]',   text:'tut2-rewgear', press:true},
-    {id:'rewIn',   target:'[data-tut="rew-panel"]', win:'showRewards', text:'tut2-rewin', manual:true, free:true, after:tutClose('showRewards')},
-    {id:'toPlan',  target:'[data-tut="tab-plan"]',          text:'tut2-back',   latch:true, done:()=>STATE.tab==='plan'},
-    // Pressing ▶ moves it on; so does "Next", for someone who does not want one right now.
-    {id:'pomo',    tab:'plan', target:'[data-tut="pomo-start"]', text:'tut2-pomo', manual:true, latch:true, done:()=>!!(STATE.pomo&&STATE.pomo.running)},
-    // The stopwatch is walked for real: start it, stop it, put the time on a task.
-    {id:'swGo',    tab:'plan', target:'[data-tut="sw-go"]',  text:'tut2-sw',     latch:true, done:()=>swState().running||swSeconds()>0},
-    {id:'swStop',  tab:'plan', target:'[data-tut="sw-go"]',  text:'tut2-swstop', latch:true, done:()=>!swState().running},
-    {id:'swAdd',   tab:'plan', target:'[data-tut="sw-add"]', text:'tut2-swadd',  temp:true, latch:true, done:()=>STATE.swPick||swSeconds()===0},
-    {id:'swPick',  target:'[data-tut="sw-pick"]', win:'swPick', soft:true, text:'tut2-swpick', latch:true, done:()=>!STATE.swPick&&TUT.run.peek==null},
-    // Where that time went: Stats, and the card is walked with its own controls.
-    {id:'tlGo',    target:'[data-tut="tab-stats"]',         text:'tut2-tlgo',   latch:true, done:()=>STATE.tab==='stats'},
-    {id:'tlCard',  tab:'stats', target:'[data-tut="tl-card"]', text:'tut2-tlcard', manual:true, free:true},
-    {id:'tlRow',   tab:'stats', target:()=>document.querySelector('[data-tut="tl-row"]')||document.querySelector('[data-tut="tl-card"]'),
-                   text:'tut2-tlrow', manual:true, free:true, auto:()=>STATE.tlOpen},
-    {id:'tlEntry', tab:'stats', target:()=>document.querySelector('[data-tut="tl-det"]')||document.querySelector('[data-tut="tl-card"]'),
-                   text:'tut2-tlentry', manual:true, free:true,
-                   enter:()=>{if(!STATE.tlOpen){const l=document.querySelector('[data-tut="tl-row"]');if(l)l.click();}},
-                   after:()=>{STATE.tlOpen=null;STATE.tlEdit=null;render();}},
-    {id:'tlBack',  target:'[data-tut="tab-plan"]',          text:'tut2-back',   latch:true, done:()=>STATE.tab==='plan'},
-    {id:'goals',   tab:'plan', target:'[data-tut="goal-tiles"]', text:'tut2-goals', temp:true, latch:true, done:()=>STATE.showGoals},
-    // One goal, already written: one thing to press and nothing to type, so nothing to get wrong. The rest
-    // of the page takes no presses. Next goes on without making it.
-    {id:'goalAdd', target:'[data-tut="goal-go"]', win:'showGoals', manual:true, latch:true, enter:tutGoalForm, keep:tutGoalForm, show:tutGoalForm,
-                   text:'tut2-goaladd', altIf:tutGoalSleep, altText:'tut2-goalauto', done:c=>c.newGoals()>0, after:tutGoalShut},
-    // Passed over with no goal to show it on.
-    {id:'goalLink',target:'[data-tut="goal-link"]', win:'showGoals', manual:true, look:true, text:'tut2-link', done:()=>!goals().some(g=>!g.doneOn&&!g.closed)},
-    {id:'goalMore',target:'[data-tut="goal-open"]', win:'showGoals', manual:true, look:true, text:'tut2-goalmore'},
-    {id:'goalHow', tab:'plan', target:'[data-tut="goal-tiles"]', text:'tut2-goalhow', manual:true, look:true},
-    {id:'next2',   manual:true, choice:true,                text:'tut2-next'}
-  ],
-  3:[
-    {id:'hi3',     manual:true,                             text:'tut3-hi'},
-    {id:'toDiary', target:'[data-tut="tab-diary"]',         text:'tut3-todiary', latch:true, done:()=>STATE.tab==='diary'},
-    {id:'month',   tab:'diary', target:'[data-tut="month-cal"]',  text:'tut3-cal',   manual:true, auto:()=>STATE.calSel,
-                   enter:()=>{STATE.calSel=null;render();}},
-    // The note for real: open it, give the day a title, see the template, leave it saved.
-    {id:'diary',   tab:'diary', target:'[data-tut="note-add"]', text:'tut3-diary', latch:true, enter:tutCalDay, show:tutCalDay,
-                   done:()=>!!document.querySelector('.diary-wrap')},
-    {id:'dTitle',  tab:'diary', target:'[data-tut="diary-title"]', soft:true, manual:true, latch:true, text:'tut3-dtitle', keep:tutDiaryOpen, show:tutDiaryBack,
-                   enter:tutFocus('[data-tut="diary-title"]'), done:()=>tutFilled('diary-title')},
-    {id:'dTpl',    tab:'diary', target:'.diary-area', soft:true, manual:true, text:'tut3-dtpl', keep:tutDiaryOpen, show:tutDiaryBack,
-                   after:tutDiaryClose},
-    {id:'dSaved',  tab:'diary', target:'[data-tut="note-add"]', manual:true, free:true, text:'tut3-dsaved', show:tutDiaryAway, after:tutDiaryClose},
-    {id:'dHist',   tab:'diary', target:'[data-tut="hist-edit"]', press:true, text:'tut3-dhist', enter:tutHistDay},
-    {id:'dHistIn', target:'[data-tut="hist-panel"]', win:'histDay', open:tutYesterday, text:'tut3-dhistin', manual:true, free:true, after:tutClose('histDay')},
-    {id:'toStats', target:'[data-tut="tab-stats"]',         text:'tut3-tostats', latch:true, done:()=>STATE.tab==='stats'},
-    {id:'balance', tab:'stats', target:'[data-tut="balance"]',    text:'tut3-balance', manual:true, free:true},
-    {id:'stats',   tab:'stats', target:'[data-tut="stats-all"]',  text:'tut3-stats', manual:true},
-    {id:'statsIn', tab:'stats', target:'[data-tut="stats-panel"]', text:'tut3-statsin', manual:true},
-    {id:'week',    tab:'plan',  target:'[data-tut="week-btn"]',   text:'tut3-wk',    temp:true, latch:true, done:()=>STATE.showWeek},
-    {id:'weekIn',  target:'[data-tut="week-panel"]',  win:'showWeek', text:'tut3-wkin',  manual:true, free:true, after:tutClose('showWeek')},
-    // The whole form, a part at a time, ending in a real task: the steps after it need one.
-    {id:'more',    tab:'plan', target:'[data-tut="add"]', text:'tut3-more', temp:true, latch:true, done:()=>STATE.showAddForm},
-    {id:'fNlp',    target:'[data-tut="add-title"]',   ...tutForm(4), soft:true, manual:true, latch:true, enter:tutPrefill(()=>t('tut3-fnlp-ex')), text:'tut3-fnlp',
-                   done:c=>c.count()>=1},
-    {id:'fNlpGo',  target:'[data-tut="add-nlp"]',     ...tutForm(4), soft:true, latch:true, text:'tut3-fnlpgo', done:c=>!tutChip()||c.count()>=1},
-    // What each special tag means, then the quadrants: the emoji alone say nothing the first time.
-    {id:'fTags',   target:'[data-tut="add-tags"]',    ...tutForm(4), soft:true, manual:true, text:'tut3-ftags'},
-    {id:'fQuad',   target:'[data-tut="add-tags"]',    ...tutForm(4), soft:true, manual:true, text:'tut3-fquad'},
-    {id:'fRep',    target:'[data-tut="add-rep"]',     ...tutForm(4), soft:true, manual:true, text:'tut3-frep'},
-    {id:'fMorn',   target:'[data-tut="add-tags"] [data-tut="tag-morning"]',   ...tutForm(4), soft:true, manual:true, text:'tut3-fmorn'},
-    {id:'fAdd',    target:'[data-tut="add-go"]',      ...tutForm(4), soft:true, text:'tut1-add', done:c=>c.count()>=1},
-    // Looking ahead only exists on "Today".
-    {id:'vSwipe',  tab:'plan', target:'[data-tut="list-card"]', latch:true, swipe:'l', text:'tut3-swipe', done:()=>(STATE.view.peek||0)>0,
-                   enter:()=>{if(STATE.view.scope!=='today'){STATE.view.scope='today';saveView();render();}}},
-    {id:'vSwipe2', tab:'plan', target:'[data-tut="list-card"]', latch:true, swipe:'r', text:'tut3-swipe2', done:()=>!STATE.view.peek,
-                   after:()=>{STATE.view.peek=0;saveView();render();}},
-    {id:'dayCal',  tab:'plan',  target:'[data-tut="cal-btn"]',    text:'tut3-day',   temp:true, latch:true, done:()=>STATE.showCal},
-    {id:'dayIn',   target:'[data-tut="cal-panel"]',   win:'showCal', text:'tut3-dayin', manual:true, free:true, enter:tutCalTask, clear:tutCalBlock},
-    // The time of that task: moving it is the step. Soft, since without a time it sits in the tray above.
-    {id:'dayMove', target:'.cal-scroll', win:'showCal', soft:true, manual:true, free:true, text:'tut3-daymove', enter:tutCalTask, clear:tutCalBlock,
-                   auto:()=>{const m=tutTask();return m&&m.time;}},
-    // Carried off the hours it loses its time, which also leaves something for the app to lay out.
-    // Whoever passes on that sees none of the steps after it: the tray would be empty.
-    {id:'dayOff',  target:'[data-tut="cal-panel"]', win:'showCal', soft:true, manual:true, free:true, latch:true, text:'tut3-dayoff', enter:tutCalTask, clear:tutCalBlock,
-                   done:tutInTray},
-    {id:'dayOrder',target:'[data-tut="cal-arrange"]', win:'showCal', press:true, text:'tut3-dayorder', done:()=>!tutInTray()},
-    // Once showing it stays: it invites moving things, and carrying one off the hours is one of them.
-    {id:'dayDone', target:'.cal-scroll', win:'showCal', soft:true, manual:true, free:true, text:'tut3-dayplaced', enter:tutCalTask, clear:tutCalBlock,
-                   after:tutClose('showCal'), done:()=>!TUT.run.ack.dayOrder||(TUT.run.entered!=='dayDone'&&tutInTray())},
-    {id:'vQuad',   tab:'plan', target:'[data-tut="v-layout"] button:nth-child(3)', latch:true, text:'tut3-vquad', done:()=>tutLayout()==='quad',
-                   // That task may be for tomorrow: on "Today" there would be nothing to see.
-                   enter:()=>{STATE.calDay=null;if(STATE.view.scope!=='all'){STATE.view.scope='all';STATE.view.peek=0;saveView();render();}}},
-    {id:'vQuadIn', tab:'plan', target:'[data-tut="list-card"]', manual:true, latch:true, text:'tut3-vquadin', after:tutListBack, done:()=>tutLayout()==='list'},
-    {id:'vTags',   tab:'plan', target:'[data-tut="tag-bar"]', manual:true, free:true, text:'tut3-vtags',
-                   after:()=>{STATE.view.tags=[];saveView();render();}},
-    {id:'bell',    tab:'plan', target:'[data-tut="bell-btn"]', manual:true, free:true, auto:pushOn, text:'tut3-bell'},
-    {id:'select',  tab:'plan', target:'[data-tut="sel-btn"]',  latch:true, text:'tut3-sel', done:()=>STATE.selecting},
-    {id:'selIn',   tab:'plan', target:'[data-tut="list-card"]', manual:true, free:true, text:'tut3-selin',
-                   after:()=>{STATE.selecting=false;STATE.selected=[];render();}},
-    {id:'bye',     manual:true, btn:'tut-finish',               text:'tut3-end'}
-  ]
 };
 const TUT={run:null,timer:null,L:null,pill:null,typed:{},poked:{}};
 // The pomodoro and the stopwatch are explained when the person touches them, not when something else starts them.
@@ -1427,36 +1284,64 @@ document.addEventListener('click',e=>{
 },true);
 /* After the first part everything is open, and what is new is explained when it is
    touched for the first time, not before: a short tour per place, started by the first
-   time you open it. Each is made of steps already written for the long parts (which the
-   🎓 still replays whole), is done once, and can be skipped. A step whose thing has
-   already been done is passed over by itself, as always. `when` is what "first touch"
+   time you open it. It is done once, can be skipped, and only the goals one makes anything
+   (and only if "Create" is pressed): whoever opened the place came to do something of
+   their own, which is left as it was. `when` is what "first touch"
    means for that place. */
 const TOURS={
-  score:{ids:['points','streak','sleep','work','rewards','rewards2','rewGear','rewIn'],when:()=>STATE.tab==='score'},
+  score:{custom:[
+      {id:'points', tab:'score', target:'[data-tut="score-card"]', text:'tr-points', manual:true},
+      {id:'streak', tab:'score', target:'[data-tut="streaks"]',    text:'tr-streak', manual:true},
+      {id:'sleep',  tab:'score', target:'[data-tut="sleep-card"]', text:'tr-sleep',  manual:true, auto:()=>STATE.today.sleep.sleepDuration},
+      {id:'work',   tab:'score', target:'[data-tut="work-card"]',  text:'tr-work',   manual:true, auto:()=>STATE.today.work.workDuration},
+      {id:'rewards',tab:'score', target:'[data-tut="rew-card"]',   text:'tr-rew',    manual:true},
+      {id:'rewards2',tab:'score',target:'[data-tut="rew-card"]',   text:'tr-rew2',   manual:true}
+    ],when:()=>STATE.tab==='score'},
   pomo:{custom:[{id:'pomoNote',tab:'plan',target:'[data-tut="pomo-card"]',manual:true,free:true,text:'tour-pomo-note'}],
         when:()=>!!TUT.poked.pomo},
-  sw:{ids:['swGo','swStop','swAdd','swPick'],when:()=>!!TUT.poked.sw},
+  sw:{custom:[{id:'swNote',tab:'plan',target:'[data-tut="sw-card"]',manual:true,free:true,text:'tr-sw'}],when:()=>!!TUT.poked.sw},
   vac:{custom:[{id:'vacNote',tab:'score',target:'[data-tut="vac-card"]',manual:true,free:true,text:'tour-vac-note'}],
        when:()=>!!TUT.poked.vac},
-  stats:{ids:['balance','stats','tlCard','tlRow','tlEntry','statsIn'],when:()=>STATE.tab==='stats'},
-  goals:{ids:['goalAdd','goalLink','goalMore','goalHow'],when:()=>!!STATE.showGoals},
-  diary:{ids:['month','diary','dTitle','dTpl','dSaved','dHist','dHistIn'],when:()=>STATE.tab==='diary'},
-  week:{ids:['weekIn'],when:()=>!!STATE.showWeek},
+  stats:{custom:[
+      {id:'balance',tab:'stats', target:'[data-tut="balance"]',     text:'tr-balance', manual:true, free:true},
+      {id:'tlCard', tab:'stats', target:'[data-tut="tl-card"]',     text:'tr-tl',      manual:true, free:true},
+      {id:'statsIn',tab:'stats', target:'[data-tut="stats-panel"]', text:'tr-stats',   manual:true}
+    ],when:()=>STATE.tab==='stats'},
+  goals:{custom:[
+      // One goal, already written: one thing to press and nothing to type, so nothing to get wrong. The rest
+      // of the page takes no presses. Next goes on without making it. With the week full there is no form: passed over.
+      {id:'goalAdd', target:'[data-tut="goal-go"]', win:'showGoals', manual:true, latch:true, enter:tutGoalForm, keep:tutGoalForm, show:tutGoalForm,
+                     text:'tut2-goaladd', altIf:tutGoalSleep, altText:'tut2-goalauto', done:c=>c.newGoals()>0||goalsInProgress('week')>=GOAL_MAX.week, after:tutGoalShut},
+      // Passed over with no goal to show it on.
+      {id:'goalLink',target:'[data-tut="goal-link"]', win:'showGoals', manual:true, look:true, text:'tut2-link', done:()=>!goals().some(g=>!g.doneOn&&!g.closed)},
+      {id:'goalMore',target:'[data-tut="goal-open"]', win:'showGoals', manual:true, look:true, text:'tut2-goalmore'},
+      {id:'goalHow', tab:'plan', target:'[data-tut="goal-tiles"]', text:'tut2-goalhow', manual:true, look:true}
+    ],when:()=>!!STATE.showGoals},
+  diary:{custom:[
+      {id:'month', tab:'diary', target:'[data-tut="month-cal"]', text:'tr-month', manual:true, auto:()=>STATE.calSel, enter:()=>{STATE.calSel=null;render();}},
+      {id:'diary', tab:'diary', target:'[data-tut="note-add"]',  text:'tr-diary', manual:true, look:true, enter:tutCalDay, show:tutCalDay},
+      {id:'dHist', tab:'diary', target:'[data-tut="hist-edit"]', text:'tr-hist',  manual:true, look:true, enter:tutHistDay, show:tutHistDay}
+    ],when:()=>STATE.tab==='diary'},
+  week:{custom:[{id:'weekIn',target:'[data-tut="week-panel"]',win:'showWeek',manual:true,free:true,text:'tut3-wkin'}],when:()=>!!STATE.showWeek},
   list:{custom:[{id:'listNote',tab:'plan',target:'[data-tut="view-ctrl"]',manual:true,free:true,play:true,text:'tour-list-note'}],
         when:()=>!!TUT.poked.list},
-  quad:{custom:[
-      {id:'quadIn',tab:'plan',target:'[data-tut="list-card"]',manual:true,free:true,text:'tour-quad-1'},
-      {id:'quadPlus',tab:'plan',target:'[data-tut="add"]',text:'tour-quad-2',done:c=>STATE.showAddForm||c.count()>=1},
-      {id:'fQuad',target:'[data-tut="add-tags"]',...tutForm(5),soft:true,manual:true,text:'tut3-fquad'},
-      {id:'quadAdd',target:'[data-tut="add-go"]',...tutForm(5),soft:true,text:'tut1-add',done:c=>c.count()>=1},
-      {id:'quadEnd',tab:'plan',target:'[data-tut="list-card"]',manual:true,free:true,text:'tour-quad-3'}
-    ],when:()=>STATE.view.layout==='quad'},
-  form:{ids:['fNlp','fNlpGo','fTags','fQuad','fRep','fMorn','fAdd'],
-        when:()=>!!STATE.showAddForm&&!!(STATE.planner.onboard&&STATE.planner.onboard.done&&STATE.planner.onboard.done[1])},
-  cal:{ids:['dayIn','dayMove','dayOff','dayOrder','dayDone'],when:()=>!!STATE.showCal},
+  quad:{custom:[{id:'quadIn',tab:'plan',target:'[data-tut="list-card"]',manual:true,free:true,text:'tour-quad-1'}],when:()=>STATE.view.layout==='quad'},
+  // They opened the form to write a task of their own: it is only read about, and stays open with what they wrote.
+  form:{custom:[
+      {id:'fNlp',  target:'[data-tut="add-title"]', ...tutForm(4), soft:true, manual:true, text:'tr-nlp'},
+      // What each special tag means, then the quadrants: the emoji alone say nothing the first time.
+      {id:'fTags', target:'[data-tut="add-tags"]',  ...tutForm(4), soft:true, manual:true, text:'tut3-ftags'},
+      {id:'fQuad', target:'[data-tut="add-tags"]',  ...tutForm(4), soft:true, manual:true, text:'tut3-fquad'},
+      {id:'fRep',  target:'[data-tut="add-rep"]',   ...tutForm(4), soft:true, manual:true, text:'tut3-frep'}
+    ],when:()=>!!STATE.showAddForm&&!!(STATE.planner.onboard&&STATE.planner.onboard.done&&STATE.planner.onboard.done[1])},
+  cal:{custom:[
+      {id:'dayIn',  target:'[data-tut="cal-panel"]',   win:'showCal', text:'tr-day',     manual:true, free:true},
+      {id:'dayMove',target:'.cal-scroll',              win:'showCal', text:'tr-daymove', manual:true, free:true, soft:true},
+      {id:'dayWand',target:()=>document.querySelector('[data-tut="cal-arrange"]')||document.querySelector('[data-tut="cal-panel"]'), win:'showCal', text:'tr-daywand', manual:true, look:true}
+    ],when:()=>!!STATE.showCal},
   tags:{custom:[{id:'tagsNote',tab:'plan',target:'[data-tut="tag-bar"]',manual:true,free:true,text:'tut3-vtags'}],
         when:()=>!!TUT.poked.tags},
-  select:{ids:['selIn'],when:()=>!!STATE.selecting}
+  select:{custom:[{id:'selIn',tab:'plan',target:'[data-tut="list-card"]',manual:true,free:true,text:'tut3-selin'}],when:()=>!!STATE.selecting}
 };
 // When something it watches was last typed in, so the light waits for the typing to stop.
 document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.tut)TUT.typed[e.target.dataset.tut]=Date.now();},true);
@@ -1465,6 +1350,11 @@ document.addEventListener('keydown',e=>{
   const run=TUT.run;if(e.key!=='Escape'||!run||!run.skipping||run.paused)return;
   e.preventDefault();e.stopImmediatePropagation();
   run.skipping=false;run.shown='';tutTick();
+},true);
+document.addEventListener('keydown',e=>{
+  const run=TUT.run,L=TUT.L;
+  if(!run||!L||!run.replay||run.hint||run.paused||L.style.display==='none'||L.contains(e.target)||e.key==='Tab'||e.ctrlKey||e.metaKey||/^F\d/.test(e.key))return;
+  e.preventDefault();e.stopImmediatePropagation();
 },true);
 // A 'press' step: the lit thing was pressed.
 document.addEventListener('click',e=>{
@@ -1549,7 +1439,8 @@ function tutStart(stages,opts){
   opts=opts||{};
   tutStop();
   const steps=[];
-  stages.forEach(n=>(TUT_STAGES[n]||[]).forEach(s=>steps.push({...s,stage:n})));
+  // Read again, the steps that only say "press this" have nothing to tell.
+  stages.forEach(n=>(TUT_STAGES[n]||[]).forEach(s=>{if(!(opts.replay&&s.act))steps.push({...s,stage:n});}));
   if(!steps.length)return false;
   // What already exists does not count as made in this run. The first part starts from
   // nothing, so there it stays empty; a later one has the earlier ones' tasks.
@@ -1574,6 +1465,7 @@ function tutLayer(){
 }
 function tutStop(){
   if(TUT.timer)clearInterval(TUT.timer);
+  if(TUT.run&&TUT.run.layout)STATE.view.layout=TUT.run.layout;
   TUT.timer=null;TUT.run=null;
   window.removeEventListener('resize',tutTick);
   if(window.visualViewport){visualViewport.removeEventListener('resize',tutTick);visualViewport.removeEventListener('scroll',tutTick);}
@@ -1638,7 +1530,7 @@ function tutForward(){
 }
 function tutFinish(){
   const run=TUT.run;if(!run)return;
-  if(run.tour){tutTourDone(run.tour);tutStop();tutCloseAll();render();return;}
+  if(run.tour){tutTourDone(run.tour);tutStop();tutTourShut(run);return;}
   const replay=run.replay;
   if(!replay)tutMarkDone(run.stages);
   tutStop();
@@ -1662,7 +1554,7 @@ function tutPause(on){
 // "Skip" asks what was meant: this part, or the whole thing.
 function tutSkipPart(){
   const run=TUT.run;if(!run)return;
-  if(run.tour){tutTourDone(run.tour);tutStop();tutCloseAll();render();return;}
+  if(run.tour){tutTourDone(run.tour);tutStop();tutTourShut(run);return;}
   const upto=(tutActive(run)||{}).stage||run.stages[run.stages.length-1];
   tutCloseAll();
   if(run.replay){
@@ -1676,19 +1568,27 @@ function tutSkipPart(){
   tutMaybeStart();
   if(!TUT.run)tutSay(t('tut-skipped'));
 }
+// What the person had opened stays open, with what they wrote in it. Read from the 🎓, the tour opened it.
+function tutTourShut(run){
+  if(run.tour==='goals'){_gaOpen.week=false;_gaType.week=null;}
+  else if(!run.replay)return;       // a redraw would empty the form they are writing in
+  if(run.replay)tutCloseAll();
+  render();
+}
 function tutTourDone(id){
   const o=STATE.planner.onboard;if(!o)return;
   o.tours=o.tours||{};o.tours[id]=todayKey();tutSaveOnboard();
 }
-function tutStartTour(id){
+function tutStartTour(id,replay){
   const T=TOURS[id];if(!T||TUT.run)return false;
-  const all=[...TUT_STAGES[2],...TUT_STAGES[3]];
-  const steps=(T.custom||T.ids.map(i=>all.find(s=>s.id===i))).filter(Boolean).map(s=>({...s,stage:2,tour:id}));
+  const steps=T.custom.map(s=>({...s,stage:2,tour:id}));
   if(!steps.length)return false;
   // Whatever is already there was not made in the tour.
   const known=[...reminders().map(r=>r.id),...goals().map(g=>g.id)];
-  const run=TUT.run={stages:[],steps,replay:false,tour:id,ack:{},skipping:false,shown:'',known:new Set(known),paused:false};
+  const run=TUT.run={stages:[],steps,replay:!!replay,tour:id,ack:{},skipping:false,shown:'',known:new Set(known),paused:false};
   run.ctx=tutCtx(run);
+  // The four boxes are shown while they are read about, and never saved as the way they see their list.
+  if(replay&&id==='quad'){run.layout=STATE.view.layout||'list';STATE.view.layout='quad';render();}
   tutLayer();
   return true;
 }
@@ -1718,7 +1618,7 @@ function tutShowAll(){
 // Everything opens; where it was left is remembered so the 🎓 button can go on from there.
 function tutSkipAll(){
   const run=TUT.run;if(!run)return;
-  if(run.tour){const o0=STATE.planner.onboard;if(o0){o0.toursOff=true;tutSaveOnboard();}tutStop();tutCloseAll();render();tutSay(t('tut-tours-off'));return;}
+  if(run.tour){const o0=STATE.planner.onboard;if(o0){o0.toursOff=true;tutSaveOnboard();}tutStop();tutTourShut(run);tutSay(t('tut-tours-off'));return;}
   const o=STATE.planner.onboard,at=(tutActive(run)||{}).stage||run.stages[0];
   if(o&&!run.replay)o.skippedAt=at;
   if(run.replay){tutStop();tutCloseAll();render();}else tutShowAll();
@@ -1740,8 +1640,7 @@ function tutPaint(step){
     return;
   }
   const hd=document.createElement('div');hd.className='tut-hd';
-  hd.textContent=run.tour?t('tut-tour')+' · '+t('tour-'+run.tour)
-    :((run.replay||step.stage>1)?t('tut-part').replace('{n}',step.stage).replace('{of}',Object.keys(TUT_STAGES).length)+' · ':'')+t('tut-p'+step.stage);
+  hd.textContent=(run.replay?'👀 '+t('tut-reread')+' · ':run.tour?t('tut-tour')+' · ':'')+t(run.tour?'tour-'+run.tour:'tut-p'+step.stage);
   // Pause and Skip sit up here, small: down in the row they pushed Next to a second line on a
   // phone, and the taller bubble covered what it was explaining.
   const top=document.createElement('div');top.className='tut-top';top.appendChild(hd);b.appendChild(top);
@@ -1773,7 +1672,7 @@ function tutPaint(step){
     backBtn();
     btn('btn-ac btn-sm',t('tut-next'),tutForward);
   }else{
-    tx.textContent=tutText(step)+(run.replay&&step.id==='hi'?'\n\n'+t('tut-replay-note'):'');
+    tx.textContent=tutText(step)+(run.replay&&run.steps.indexOf(step)===0?'\n\n'+t('tut-replay-note'):'');
     if(step.choice)btn('btn-ghost btn-sm',t('tut-later'),tutLater);
     else{
       // A one-bubble tour has nothing to come back to: no pause. Neither has the welcome
@@ -1858,6 +1757,12 @@ function tutTick(){
     if(step.keep)step.keep();
   }
   }
+  // Read again: nothing can be pressed or typed, so nothing is made in the account.
+  const ro=run.replay&&!run.hint;
+  if(ro&&!ask){
+    if(STATE.showAddForm&&step.win!=='showAddForm'){_addFormDirty=null;STATE.showAddForm=false;render();}
+    const f=document.activeElement;if(f&&f!==document.body&&!L.contains(f)&&f.blur)f.blur();
+  }
   const key=step.id+'|'+STATE.lang+'|'+run.skipping+'|'+(step.altIf&&step.altIf()?1:0);
   if(run.shown!==key){run.shown=key;tutPaint(step);}
 
@@ -1876,7 +1781,7 @@ function tutTick(){
   if(el&&!el.getClientRects().length)el=null;     // there, but folded away
   const [dT,dL,dR,dB]=L.dim;
   // A soft step only dims; the person can still press anything (see the 'type' step).
-  L.dim.forEach(d=>{d.style.pointerEvents=step.soft&&!peek?'none':'';});
+  L.dim.forEach(d=>{d.style.pointerEvents=step.soft&&!peek&&!ro?'none':'';});
   const rectOf=e=>{const b=e.getBoundingClientRect();return{left:b.left-ox,top:b.top-oy,right:b.right-ox,bottom:b.bottom-oy,height:b.height};};
   const box=(e,l,t_,w,h)=>{
     e.style.display=(w<=0||h<=0)?'none':'';
@@ -1913,7 +1818,7 @@ function tutTick(){
   }else{L.classList.remove('has-x');L.ctx.style.display='none';}
   if(!el){
     L.ring.style.display='none';L.hand.style.display='none';
-    if(step.target&&!peek){
+    if(step.target&&!peek&&!ro){
       // The thing to point at is not on screen (yet). Say so softly, without blocking anything.
       [dT,dL,dR,dB].forEach(d=>{d.style.display='none';});
       place((vw-bw)/2,vh-bh-16);
@@ -1946,7 +1851,7 @@ function tutTick(){
   const h={l:Math.max(4,r.left-8),t:Math.max(4,r.top-8),r:Math.min(vw-4,r.right+8),b:Math.min(vh-4,r.bottom+8)};
   /* A step that says "play with these": only a ring goes round the controls. The rest of
      the page is left lit and untouched, or the very thing they change could not be seen. */
-  const play=!!step.play&&!peek;
+  const play=!!step.play&&!peek&&!ro;
   if(play){[dT,dL,dR,dB].forEach(d=>{d.style.display='none';});}
   else{
     box(dT,0,0,vw,h.t);
@@ -1955,7 +1860,7 @@ function tutTick(){
     box(dR,h.r,h.t,vw-h.r,h.b-h.t);
   }
   // Only what is there to be read. Gone back to, the rest still works: a day to pick, a number to fix.
-  if(step.look||(step.manual&&!step.done&&!step.auto&&!step.soft&&!step.free))box(L.cover,h.l,h.t,h.r-h.l,h.b-h.t);
+  if(ro||step.look||(step.manual&&!step.done&&!step.auto&&!step.soft&&!step.free))box(L.cover,h.l,h.t,h.r-h.l,h.b-h.t);
   const ring=L.ring;ring.style.display='';
   ring.style.left=h.l+'px';ring.style.top=h.t+'px';ring.style.width=(h.r-h.l)+'px';ring.style.height=(h.b-h.t)+'px';
   const cx=(h.l+h.r)/2;
@@ -2089,7 +1994,7 @@ function renderTutMenu(){
     tutStart([1],{replay:true});
   });
   Object.keys(TOURS).forEach(id=>{
-    row(t('tour-'+id),t(TUT_WHEN[id]),!!(o&&o.tours&&o.tours[id]),()=>{if(!tutStartTour(id))tutToast(t('tutm-busy'));});
+    row(t('tour-'+id),t(TUT_WHEN[id]),!!(o&&o.tours&&o.tours[id]),()=>{if(!tutStartTour(id,true))tutToast(t('tutm-busy'));});
   });
   const off=!!(o&&o.toursOff);
   const foot=dv('rowb gap8 mt10');
@@ -2767,100 +2672,110 @@ en:{
   'daily-tracker':'daily habit tracker · by JuanFer',
   'tab-plan':'Plan','tab-score':'Score','tab-diary':'Diary','tab-stats':'Stats','diary-search':'🔍 Search your notes','diary-more':'{n} more. Type a bit more.','diary-nohit':'No note says that.','diary-has':'Has a note','made-by':'Stay Purple · Made by JuanFer',
   'rem-title':'Reminders','rem-new':'New reminder','rem-what':'What needs doing?',
-  'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-part':'Part {n} of {of}','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stay Purple: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under "Stay Purple".','tut-replay':'Tutorial','tut-replay-note':'This is a replay: Next moves on without creating anything.','tut-done-replay':'Done. Replay it under "Stay Purple".','tut-done-real':'Done. Replay it under "Stay Purple".','tut-paused':'Paused. Come back from "Stay Purple".','tut-prev':'← Back','tut-got-it':'Got it',
+  'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-skip-q':'What would you like?','tut-skip-part':'Skip this part','tut-skip-all':'I already know Stay Purple: show everything','tut-back':'Back to the tutorial','tut-skipped':'Everything is open. The tutorial is under "Stay Purple".','tut-replay':'Tutorial','tut-replay-note':'This is a replay: you only read. Nothing is created.','tut-done-replay':'Done. Replay it under "Stay Purple".','tut-done-real':'Done. Replay it under "Stay Purple".','tut-paused':'Paused. Come back from "Stay Purple".','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Go on','tut-later-toast':'Until tomorrow. Cannot wait? Tap "Stay Purple", then 🎓.','tut-wait':'There is more in Stay Purple: tomorrow, or now.','tut-wait-all':'Show everything',
-  'tut-p1':'The essentials','tut3-balance':'Your scale: what adds against what takes away. Tap it.','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch 🏖️ Vacation','tour-vac':'Vacation','tour-vac-note':'Vacation: pay points and the day goes up one colour.\nYour good runs are safe and rewards go at base price.\nYou can only buy it with points you already have.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tut1-rep':'It repeats every day: it comes back by itself tomorrow.','tour-quad-1':'Four boxes: do it now, schedule it, delegate it, drop it. Tasks land by their quadrant. Press Next.','tour-quad-2':'Make a task with a quadrant. Tap ＋.','tour-quad-3':'Your task is in its box. To move it, change its quadrant tag with ✏️. Try the other buttons.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
+  'tut-p1':'The essentials','tutm-title':'Tutorial','tutm-sub':'The parts of the tutorial and which ones you have seen. Tap one to see it again.','tutm-see':'See','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-score':'When you open Score','tutm-vac':'When you touch 🏖️ Vacation','tour-vac':'Vacation','tour-vac-note':'Vacation: pay points and the day goes up one colour.\nYour good runs are safe and rewards go at base price.\nYou can only buy it with points you already have.','tutm-pomo':'When you touch the Pomodoro','tutm-sw':'When you touch the Stopwatch','tutm-stats':'When you open Stats','tutm-goals':'When you open your Goals','tutm-diary':'When you open the Diary tab','tutm-week':'When you open 📊 Your week','tutm-quad':'When you pick quadrants ✜','tutm-form':'When you open the ＋ form (after the first part)','tutm-cal':'When you open the 📅 day calendar','tutm-tags':'When you touch a tag','tutm-select':'When you turn on ☑ select','tutm-list':'When you touch the list buttons','tutm-busy':'Finish or pause the tutorial that is open first.','tutm-is-on':'Tours open by themselves the first time you touch each place.','tutm-is-off':'Tours are off: they only play from here.','tutm-turn-on':'Turn on tours','tutm-turn-off':'Turn off tours','tut1-ex1n':'Drink a glass of water','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Go for a run','tour-quad-1':'Your tasks in four boxes:\n🚨1️⃣ do it now · 👑2️⃣ schedule it\n🤖3️⃣ delegate it · 🤏🏼4️⃣ drop it\nTo move one, change its tag with ✏️.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
   'tut1-hi':'Welcome to Stay Purple 💜\nYour day = a list of tasks and a colour.\nThe essentials take 2 minutes.',
-  'tut1-howto':'In a hurry?\n⏸ Pause: use the app, continue later.\nSkip: jump this.\n← Back: read again.',
   'tut1-plus':'Let\'s make your list. Tap ＋.',
-  'tut1-type':'I left you an example: 💧💧💧 = drink a glass of water.\nWith emojis, a task reads at a glance.','tut1-ex1':'💧💧💧','tut1-time2':'I set it for later. Change it if you like.','tut1-vhide-no':'Timed tasks show up a few hours before (you choose how many here). None of yours is far enough off right now.',
+  'tut1-type':'I left you an example: 💧💧💧 = drink a glass of water.\nWith emojis, a task reads at a glance.','tut1-ex1':'💧💧💧',
   'tut1-doit':'Now do this one for real: tap its ⏱, do it and come back.',
   'tut1-stopit':'Tap ⏹. Your time is saved and the task is done ✅.',
-  'tut1-time':'I suggested a time. Change it if you like.',
+  'tut1-time':'I gave it a time, and it repeats every day. Change it if you like.',
   'tut1-add':'Tap "Add".',
   'tut1-plus2':'One more: the most important thing today. Tap ＋.',
   'tut1-flag':'Tap the 🏁🏆🏁 tag: it makes this your Goal of the day.',
-  'tut1-type2':'Another example: 🏃🏃🏃 (note: "Go for a run").',
-  'tut1-vscope':'"All" shows everything pending. "This day", only that day and what is late. Tap one.',
-  'tut1-vlayout':'Tap ▦ for squares.',
-  'tut1-vlayout2':'More fits. Press Next and I put your list back to ☰.',
-  'tut1-vsort':'Here you change the order. Tap 📅↓: newest first.',
-  'tut1-vsort2':'Your list changed order. It stays that way; your points do not change.',
-  'tut1-vhide':'Your 🏁 has a time far off, so it is hidden. Timed tasks show up a few hours before (you choose how many here).',
+  'tut1-type2':'Another example: 🏃🏃🏃 = go for a run. Change it for your own if you like.',
+ 
+ 
+ 
+ 
+ 
   'tut1-prefs':'Tap "Stay Purple" for the rules, light mode, language, and to see this 🎓 tutorial again.',
-  'tut1-flagged':'Your big goals show here (week, quarter, year).\nYour 🏁 has none yet, hence the ⚠️. You will make one later.',
+ 
   'day-purple':'Today is a purple day ✨','day-purple-again':'See it again','tut1-colour':'This is your day. Red = nothing done.\nThe aim: get out of the red.\nDo it all and the whole app turns purple 💜',
   'tut1-tick':'Tick this task as done.',
-  'tut1-half':'Half done: yellow 🟡, and the blue fire lights up.\nEvery day without red adds to your streak.\nSee your stoa 🏛️ next to the name? Each task adds a piece.',
+  'tut1-half':'Half done: yellow 🟡. No longer a red day!\nEvery day without red adds to your streak.\nYour stoa 🏛️, next to the name, grows with each task.',
   'tut1-tick2':'Now tick your 🏁.',
-  'tut1-untick':'Ticked one by mistake? Untick it the same way. Untick your 🏁 to link it to a goal later.',
-  'tut1-vplay':'Play with these buttons for a while: they only change how you see your list. Press Next when you are done.',
-  'tut1-end':'All done: 🟣 100% 🎉 Your stoa is whole: tap it any time to celebrate again.\nYour colour = how much you finish:\n🔴 under 50% · 🟡 50% · 🟢 85% · 🟣 100%\nBetter colour, more points. Red takes a few away.',
+ 
+  'tut1-end':'All done! 🟣 Your stoa is whole: tap it to celebrate again.\n🔴 under 50% · 🟡 50% · 🟢 85% · 🟣 100%\nBetter colour, more points.',
   'tut1-next':'Done: you know the essentials ✅\nThe whole app is open. When you touch something new, I explain it in short.',
+  'tr-points':'Your points: everything you do adds up here.',
+  'tr-streak':'Streaks: days in a row doing something. The blue fire counts days without red; a red day takes it back to zero.',
+  'tr-sleep':'Write how long you slept, like 7h30m. Sleep adds points; a late night takes them away.',
+  'tr-work':'Write your hours of work, like 2.5h. What you time with the 👔💼 tag is added by itself.',
+  'tr-rew':'Rewards: treats you want to keep at bay. They cost points. A day without 💊, 🌐 or 💦 gives you some.',
+  'tr-rew2':'💊 Stimulants: coffee, sugar, alcohol, junk food, weed.\n🌐 Procrastination: time on social media.\n💦 Orgasms: alone or with someone.\nNot for you? ⚙ changes them.',
+  'tr-sw':'It measures how long you take. When you stop it, you choose which task gets the time.\nEvery task has its own ⏱ too.',
+  'tr-balance':'Your scale: what adds against what takes away.',
+  'tr-tl':'Where your time went. Tap a task to see each time, and fix it there.',
+  'tr-stats':'Records, charts and streaks.\nYour wrapped too: your month or year as a video to share.',
+  'tr-month':'Every day stays painted in its colour. Tap one to see it.',
+  'tr-diary':'Every day has its note. You write it here, and it saves when you leave it.',
+  'tr-hist':'Forgot to log a day? Edit History fixes it.',
+  'tr-nlp':'Write the date in the name and the app gets it: "Call mom tomorrow 5pm".',
+  'tr-day':'Your day, hour by hour, to see if it all fits.',
+  'tr-daymove':'Drag a task to change its time (on a phone, hold it first).\nTake it out of the hours and it has no time.',
+  'tr-daywand':'🪄 fills your day for you, at the hours you usually do each thing. Tap it again and it does it differently.',
+  'tut-reread':'Replay',
   'tut-p1-end-toast':'Everything is open. Touch something new and I will explain it.',
   'tut-tours-skip':'No more tours','tut-tour':'Tour','tour-score':'Score','tour-pomo':'Pomodoro','tour-sw':'Stopwatch','tour-stats':'Statistics','tour-goals':'Goals','tour-diary':'Diary','tour-week':'Your week','tour-quad':'Quadrants','tour-form':'The full form','tour-cal':'Day calendar','tour-tags':'Tags','tour-select':'Select several','tour-list':'Your list',
-  'tour-pomo-note':'Pomodoro: 25 minutes of focus, then a break. Each adds points. With a stopwatch running, it carries on by itself, with no breaks.','tour-list-note':'These buttons only change how you see your list:\n• This day / All\n• ☰ list · ▦ squares · ✜ quadrants\n• the order\n• hide timed tasks until a few hours before\nYour points do not change.','tut-tours-off':'No more tours. They stay under "Stay Purple".',
-  'tut2-hi':'Part 2\nHere: points, sleep and work, rewards, timers and long goals.',
-  'tut2-tab':'Open Score.',
-  'tut2-points':'Your points. Everything you do adds up here.',
-  'tut2-streak':'Your streaks: days in a row doing something. The blue fire counts days without red; a red day takes it back to zero.',
-  'tut2-back':'Go back to Plan.',
-  'tut2-pomo':'Pomodoro: 25 minutes of focus, then a break. Each one adds points. Tap ▶, or Next if not now.',
-  'tut2-sw':'Stopwatch: to compete with yourself. Beat your record on a task, or pile up hours on a project. Tap ▶.',
-  'tut2-swstop':'Now stop it.',
-  'tut2-swadd':'Add that time to a task.',
-  'tut2-swpick':'Pick a task. Each task has its own ⏱: stopping it adds the time by itself. If it repeats, it is also ticked.',
-  'tut2-tlgo':'That time is saved. Let\'s see where it went: tap 📊 Stats.',
-  'tut2-tlcard':'Here is where your time went: total, 🏁 flags and tasks. Pick the period up top. Try them.',
-  'tut2-tlrow':'Tap a task to see each time you timed it.',
-  'tut2-tlentry':'Each time lives here. ✎ fixes its day or minutes, ↪ moves it to another task, ✕ deletes it.',
-  'tut2-goals':'Your 🏁 today is surely a step toward something bigger: a goal for the week, the quarter or the year. Let\'s set it. Tap here.',
+  'tour-pomo-note':'25 minutes of focus and a break. Each one adds points.','tour-list-note':'These buttons only change how you see your list:\n• This day / All\n• ☰ list · ▦ squares · ✜ quadrants\n• the order\n• hide timed tasks until a few hours before\nYour points do not change.','tut-tours-off':'No more tours. They stay under "Stay Purple".',
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
   'tut2-goaladd':'I wrote you an easy goal: days without red this week.\nIt counts itself 🤖 and is ticked when you get there.\nTap "Create", or Next if you do not want it.',
   'tut2-goalmore':'Make more goals here.\nIn the list, ☑️ Manual is one you write and tick yourself.\nNo ideas? 🪄 writes the one you are closest to.',
   'tut2-goalhow':'Here you see how many you have reached. Tap a box to go back to your goals.',
   'tut2-link':'Does a task bring you closer to a goal? Link it with this ＋.',
   'tut2-goalauto':'I wrote you an easy goal: hours asleep.\nIt counts itself 🤖 and is ticked when you get there.\nTap "Create", or Next if you do not want it.',
-  'tut2-next':'Done ✅\nStill to come: calendars, diary, stats and more. Now or tomorrow?',
-  'tut3-hi':'Last part 💜\nYour day and your history: calendar, diary, stats and the full form.',
-  'tut2-sleep':'Write how long you slept last night, like 7h30m. Sleep adds points; a late night takes them away.',
-  'tut2-work':'Add your hours of work today, like 2.5h; each one stacks. Time you time on tasks tagged 👔💼 is added by itself. Every 25 minutes counts as a pomodoro.',
-  'tut2-rew2':'💊 Stimulants: anything you put in your body for a kick. Coffee, sugar, alcohol, junk food, weed.\n🌐 Procrastination: time on social media.\n💦 Orgasms: any orgasm, alone or with someone.',
-  'tut2-rewgear':'They are suggestions, and they are yours: ⚙ edits them. Tap it.',
-  'tut2-rewin':'Here you change their name and icon, drop the ones you do not use, or add your own, up to 5.',
-  'tut3-dhistin':'Here you fix the numbers of that day: tasks, pomodoros, work, sleep and rewards. Save, and the day is worked out again.',
-  'tut3-dhist':'Forgot to log a day? Edit History fixes it. Tap it.',
-  'tut2-rew':'Rewards: what you enjoy but want to keep at bay. They cost points, and a day without 💊, 🌐 or 💦 gives you some.',
-  'tut3-cal':'Every day stays painted in its colour. Tap one.',
-  'tut3-diary':'Each day has its own note. Tap here to write it.',
-  'tut3-dtitle':'Give the day a title, or press Next.',
-  'tut3-dtpl':'This template is optional: answer what you like, or delete it.',
-  'tut3-dsaved':'It saves when you tap outside. Tap it to edit.',
-  'tut3-stats':'All you have earned, in one number.','tut3-todiary':'Your calendar and your notes have their own tab. Tap 📓 Diary.','tut3-tostats':'Looking back has its own tab. Tap 📊 Stats.',
-  'tut3-statsin':'Records, charts and runs. They fill up over the days.\nYour wrapped is here too: your month or year as a video to share.',
-  'tut3-wk':'📊 compares your weeks. Tap it.',
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
   'tut3-wkin':'Your last 7 days against the 7 before. The arrows show what went up or down.',
-  'tut3-day':'🕒 is the day calendar: your day hour by hour. Tap it.',
-  'tut3-dayin':'Your tasks across the hours, to see if your day fits.\nLeave it open while you work: your pomodoro stays in sight.',
-  'tut3-dayoff':'Don\'t want a time on it? Drag it off the hours: the task stays, it only loses its time.\nTry it, or press Next.',
-  'tut3-dayorder':'Tasks with no time wait here. Tap 🪄 Lay out: it fills your day, at the hours you usually do them. Tap it again for another way.',
-  'tut3-dayplaced':'Done. Play with it for a while, moving tasks around: ↩️ Undo takes back anything you do here.',
-  'tut3-more':'The ＋ now does more. Tap it.',
-  'tut3-fquad':'These four tags are the quadrants:\n🚨1️⃣ Urgent and important: do it now\n👑2️⃣ Important, not urgent: schedule it\n🤖3️⃣ Urgent, not important: delegate it\n🤏🏼4️⃣ Neither: drop it\nGive your task one.',
+ 
+ 
+ 
+ 
+ 
+  'tut3-fquad':'These four tags are the quadrants:\n🚨1️⃣ Urgent and important: do it now\n👑2️⃣ Important, not urgent: schedule it\n🤖3️⃣ Urgent, not important: delegate it\n🤏🏼4️⃣ Neither: drop it',
   'tut3-ftags':'Tags group your tasks. The first ones do something:\n🏁🏆🏁 Goal of the day\n🌞🌻 Morning routine\n👔💼 Work: its timed time adds up by itself\nOn a computer: hover over a tag and it says what it is.',
   'tut3-frep':'Repeat: when you finish it, the task returns on its next date. Timing it with its ⏱ finishes it for you.',
-  'tut3-fmorn':'🌞🌻 = morning routine, with its own run. When all your 🌞🌻 tasks are done, the routine ticks itself.',
-  'tut3-fnlp':'Now a full task. Example: 📞👩 tomorrow 5pm = call mom. It understands dates. Press Next.','tut3-fnlp-ex':'📞👩 tomorrow 5pm',
-  'tut3-fnlpgo':'Tap here and it fills in the date and time.',
-  'tut3-swipe':'Slide this list to the left to see the next day. With a mouse, drag it.',
-  'tut3-swipe2':'Slide it to the right to come back.',
-  'tut3-daymove':'To change its time, hold the task a moment and drag it. With a mouse, just drag it.\nOne tap opens it to edit.',
-  'tut3-vquad':'✜ arranges your list in quadrants. Tap it.',
-  'tut3-vquadin':'Four boxes: do it now, schedule it, delegate it, drop it. 1️⃣ sorts the list this way. Press Next and I put it back to ☰.',
+ 
+
+ 
+ 
+ 
+ 
+ 
   'tut3-vtags':'Tap a tag to see only those tasks. Tap it again to remove it. The day calendar filters the same way.',
-  'tut3-bell':'🔔 Alerts at the time of each task, on this device. They need an account. Tap it if you want them, or press Next.',
-  'tut3-sel':'☑ changes several tasks at once. Tap it.',
+ 
   'tut3-selin':'Pick tasks: date, quadrant, repeat and more appear up here, for all of them at once.',
-  'tut3-end':'That is everything 💜\nMake your list every day and get it out of the red.\nThe rules are under "Stay Purple", up top.',
+ 
   'sk-candle':'Days without red',
   'rem-add':'+ Add reminder','rem-need-title':'Give it a name first',
   'rem-discard':'Close without adding this one? What you typed will be lost.',
@@ -3144,100 +3059,110 @@ es:{
   'daily-tracker':'rastreador diario · por JuanFer',
   'tab-plan':'Plan','tab-score':'Puntaje','tab-diary':'Diario','tab-stats':'Estadísticas','diary-search':'🔍 Buscar en tus notas','diary-more':'{n} más. Escribe un poco más.','diary-nohit':'Ninguna nota dice eso.','diary-has':'Tiene nota','made-by':'Stay Purple · Hecho por JuanFer',
   'rem-title':'Recordatorios','rem-new':'Nuevo recordatorio','rem-what':'¿Qué hay que hacer?',
-  'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-part':'Parte {n} de {of}','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stay Purple: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en «Stay Purple».','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: Siguiente avanza sin crear nada.','tut-done-replay':'Listo. Puedes repetirlo en «Stay Purple».','tut-done-real':'Listo. Puedes repetirlo en «Stay Purple».','tut-paused':'En pausa. Vuelve desde «Stay Purple».','tut-prev':'← Atrás','tut-got-it':'Entendido',
+  'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-skip-q':'¿Qué prefieres?','tut-skip-part':'Saltar esta parte','tut-skip-all':'Ya sé usar Stay Purple: mostrar todo','tut-back':'Volver al tutorial','tut-skipped':'Ya está todo abierto. El tutorial está en «Stay Purple».','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: solo lees. No se crea nada.','tut-done-replay':'Listo. Puedes repetirlo en «Stay Purple».','tut-done-real':'Listo. Puedes repetirlo en «Stay Purple».','tut-paused':'En pausa. Vuelve desde «Stay Purple».','tut-prev':'← Atrás','tut-got-it':'Entendido',
   'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca «Stay Purple» y 🎓.','tut-wait':'Hay más en Stay Purple: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
-  'tut-p1':'Lo esencial','tut3-balance':'Tu balanza: lo que suma contra lo que resta. Tócala.','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-vac':'Al tocar 🏖️ Vacación','tour-vac':'Vacación','tour-vac-note':'Vacación: pagas puntos y el día sube un color.\nTus rachas buenas no se pierden y las recompensas van a precio base.\nSolo la compras con puntos que ya tienes.','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la pestaña Diario','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-list':'Al tocar los botones de la lista','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar un vaso de agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tut1-rep':'Se repite cada día: mañana vuelve sola.','tour-quad-1':'Cuatro cajas: hazla ya, agéndala, delégala o suéltala. Tus tareas caen según su cuadrante. Dale Siguiente.','tour-quad-2':'Crea una tarea con cuadrante. Toca ＋.','tour-quad-3':'Tu tarea ya está en su caja. Para moverla, cámbiale el tag de cuadrante con ✏️. Prueba los demás botones.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
+  'tut-p1':'Lo esencial','tutm-title':'Tutorial','tutm-sub':'Las partes del tutorial y cuáles ya viste. Toca una para verla otra vez.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-score':'Al abrir Puntaje','tutm-vac':'Al tocar 🏖️ Vacación','tour-vac':'Vacación','tour-vac-note':'Vacación: pagas puntos y el día sube un color.\nTus rachas buenas no se pierden y las recompensas van a precio base.\nSolo la compras con puntos que ya tienes.','tutm-pomo':'Al tocar el Pomodoro','tutm-sw':'Al tocar el Cronómetro','tutm-stats':'Al abrir Estadísticas','tutm-goals':'Al abrir tus Metas','tutm-diary':'Al abrir la pestaña Diario','tutm-week':'Al abrir 📊 Tu semana','tutm-quad':'Al elegir cuadrantes ✜','tutm-form':'Al abrir el formulario ＋ (después de la primera parte)','tutm-cal':'Al abrir el 📅 calendario del día','tutm-tags':'Al tocar una etiqueta','tutm-select':'Al activar ☑ elegir varias','tutm-list':'Al tocar los botones de la lista','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tutm-is-on':'Los tours salen solos la primera vez que tocas cada lugar.','tutm-is-off':'Los tours están apagados: solo salen desde aquí.','tutm-turn-on':'Prender tours','tutm-turn-off':'Apagar tours','tut1-ex1n':'Tomar un vaso de agua','tut1-ex2':'🏃🏃🏃','tut1-ex2n':'Salir a correr','tour-quad-1':'Tus tareas en cuatro cajas:\n🚨1️⃣ hazla ya · 👑2️⃣ agéndala\n🤖3️⃣ delégala · 🤏🏼4️⃣ suéltala\nPara mover una, cámbiale el tag con ✏️.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
   'tut1-hi':'Te damos la bienvenida a Stay Purple 💜\nTu día = una lista de tareas y un color.\nLo esencial toma 2 minutos.',
-  'tut1-howto':'¿Con prisa?\n⏸ Pausar: usa la app y sigue después.\nSaltar: brinca esto.\n← Atrás: vuelve a leer.',
   'tut1-plus':'Hagamos tu lista. Toca ＋.',
-  'tut1-type':'Te dejé un ejemplo: 💧💧💧 = tomar un vaso de agua.\nCon emojis, tus tareas se leen de un vistazo.','tut1-ex1':'💧💧💧','tut1-time2':'Te la puse más tarde. Cámbiala si quieres.','tut1-vhide-no':'Las tareas con hora aparecen unas horas antes (aquí eliges cuántas). Ahora ninguna tuya está lo bastante lejos.',
+  'tut1-type':'Te dejé un ejemplo: 💧💧💧 = tomar un vaso de agua.\nCon emojis, tus tareas se leen de un vistazo.','tut1-ex1':'💧💧💧',
   'tut1-doit':'Ahora haz esta de verdad: toca su ⏱, hazla y regresa.',
   'tut1-stopit':'Toca ⏹. Tu tiempo se guarda y la tarea queda hecha ✅.',
-  'tut1-time':'Te sugerí una hora. Cámbiala si quieres.',
+  'tut1-time':'Le puse una hora, y se repite cada día. Cámbialo si quieres.',
   'tut1-add':'Toca «Agregar».',
   'tut1-plus2':'Falta otra: lo más importante de hoy. Toca ＋.',
   'tut1-flag':'Toca el tag 🏁🏆🏁: así esta es tu Meta del día.',
-  'tut1-type2':'Otro ejemplo: 🏃🏃🏃 (nota: «Salir a correr»).',
-  'tut1-vscope':'«Todos» muestra todo lo pendiente. «Este día», solo ese día y lo atrasado. Toca uno.',
-  'tut1-vlayout':'Toca ▦ para ver cuadritos.',
-  'tut1-vlayout2':'Así cabe más. Dale Siguiente y regreso tu lista a ☰.',
-  'tut1-vsort':'Aquí cambias el orden. Toca 📅↓: lo más nuevo primero.',
-  'tut1-vsort2':'Tu lista cambió de orden. Se queda así y tus puntos no cambian.',
-  'tut1-vhide':'Tu 🏁 tiene hora y falta mucho, así que no se ve. Las tareas con hora aparecen unas horas antes (aquí eliges cuántas).',
+  'tut1-type2':'Otro ejemplo: 🏃🏃🏃 = salir a correr. Cámbialo por lo tuyo si quieres.',
+ 
+ 
+ 
+ 
+ 
   'tut1-prefs':'Toca «Stay Purple» para ver las reglas, modo claro, idioma y repetir este 🎓 tutorial.',
-  'tut1-flagged':'Aquí salen tus metas grandes (semana, trimestre, año).\nTu 🏁 aún no tiene, por eso el ⚠️. La creas después.',
+ 
   'day-purple':'Hoy es un día morado ✨','day-purple-again':'Verlo otra vez','tut1-colour':'Este es tu día. Rojo = nada hecho.\nLa meta: salir del rojo.\n¿Haces todo? La app entera se pinta de morado 💜',
   'tut1-tick':'Marca esta tarea como hecha.',
-  'tut1-half':'Mitad hecha: amarillo 🟡 y se prende el fuego azul.\nCada día sin rojo suma a tu racha.\n¿Ves tu stoa 🏛️ junto al nombre? Cada tarea le pone una pieza.',
+  'tut1-half':'Mitad hecha: amarillo 🟡. ¡Ya no es día rojo!\nCada día sin rojo suma a tu racha.\nTu stoa 🏛️, junto al nombre, crece con cada tarea.',
   'tut1-tick2':'Ahora marca tu 🏁.',
-  'tut1-untick':'¿Marcaste una por error? Se desmarca igual. Desmarca tu 🏁 para ligarla después a una meta.',
-  'tut1-vplay':'Juega un rato con estos botones: solo cambian cómo ves tu lista. Cuando acabes, dale Siguiente.',
-  'tut1-end':'Todo hecho: 🟣 100% 🎉 Tu stoa está completa: tócala cuando quieras para repetir la fiesta.\nTu color = cuánto terminas:\n🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100%\nMejor color, más puntos. El rojo resta un poco.',
+ 
+  'tut1-end':'¡Todo hecho! 🟣 Tu stoa está completa: tócala para repetir la fiesta.\n🔴 menos de 50% · 🟡 50% · 🟢 85% · 🟣 100%\nMejor color, más puntos.',
   'tut1-next':'¡Listo! Ya sabes lo esencial ✅\nToda la app está abierta. Cuando toques algo nuevo, te lo explico en corto.',
+  'tr-points':'Tus puntos: todo lo que haces suma aquí.',
+  'tr-streak':'Rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
+  'tr-sleep':'Apunta cuánto dormiste, como 7h30m. Dormir suma puntos; desvelarte los quita.',
+  'tr-work':'Apunta tus horas de trabajo, como 2.5h. Lo que cronometres con el tag 👔💼 se suma solo.',
+  'tr-rew':'Recompensas: gustos que quieres mantener a raya. Cuestan puntos. Un día sin 💊, 🌐 o 💦 te da puntos.',
+  'tr-rew2':'💊 Estimulantes: café, azúcar, alcohol, comida chatarra, marihuana.\n🌐 Procrastinación: tiempo en redes sociales.\n💦 Orgasmos: solo o acompañado.\n¿No van contigo? ⚙ las cambia.',
+  'tr-sw':'Mide cuánto tardas. Al detenerlo, eliges a qué tarea sumarle el tiempo.\nCada tarea también trae su propio ⏱.',
+  'tr-balance':'Tu balanza: lo que suma contra lo que resta.',
+  'tr-tl':'En qué se fue tu tiempo. Toca una tarea para ver cada vez, y ahí corregirla.',
+  'tr-stats':'Récords, gráficas y rachas.\nTambién tu wrapped: tu mes o tu año en video, para compartir.',
+  'tr-month':'Cada día se queda pintado de su color. Toca uno para verlo.',
+  'tr-diary':'Cada día tiene su nota. Se escribe aquí y se guarda al salir.',
+  'tr-hist':'¿Olvidaste registrar un día? Editar Historial lo arregla.',
+  'tr-nlp':'Escribe la fecha en el nombre y la app la entiende: «Llamar a mamá mañana 5pm».',
+  'tr-day':'Tu día, hora por hora, para ver si te cabe todo.',
+  'tr-daymove':'Arrastra una tarea para cambiarle la hora (en cel, déjala apretada primero).\nSácala de las horas y se queda sin hora.',
+  'tr-daywand':'🪄 llena tu día solo, a las horas en que sueles hacer cada cosa. Tócala otra vez y lo hace distinto.',
+  'tut-reread':'Repaso',
   'tut-p1-end-toast':'Todo abierto. Toca algo nuevo y te lo explico.',
   'tut-tours-skip':'Sin más tours','tut-tour':'Tour','tour-score':'Puntaje','tour-pomo':'Pomodoro','tour-sw':'Cronómetro','tour-stats':'Estadísticas','tour-goals':'Metas','tour-diary':'Diario','tour-week':'Tu semana','tour-quad':'Cuadrantes','tour-form':'El formulario completo','tour-cal':'Calendario del día','tour-tags':'Etiquetas','tour-select':'Elegir varias','tour-list':'Tu lista',
-  'tour-pomo-note':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Con un cronómetro prendido, sigue solo y sin descansos.','tour-list-note':'Estos botones solo cambian cómo ves tu lista:\n• Este día / Todos\n• ☰ lista · ▦ cuadritos · ✜ cuadrantes\n• el orden\n• esconder las que tienen hora hasta unas horas antes\nTus puntos no cambian.','tut-tours-off':'Sin más tours. Siguen en «Stay Purple».',
-  'tut2-hi':'Parte 2\nAquí: puntos, sueño y trabajo, recompensas, cronómetros y metas largas.',
-  'tut2-tab':'Abre Puntaje.',
-  'tut2-points':'Tus puntos. Todo lo que haces suma aquí.',
-  'tut2-streak':'Tus rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
-  'tut2-back':'Regresa a Plan.',
-  'tut2-pomo':'Pomodoro: 25 minutos de enfoque y un descanso. Cada uno suma puntos. Dale ▶, o Siguiente si no es momento.',
-  'tut2-sw':'Cronómetro: para competir contra ti. Rompe tu récord en una tarea o junta horas en un proyecto. Dale ▶.',
-  'tut2-swstop':'Ahora detenlo.',
-  'tut2-swadd':'Súmale ese tiempo a una tarea.',
-  'tut2-swpick':'Elige una tarea. Cada tarea trae su ⏱: al detenerlo, el tiempo se suma solo. Si se repite, también se marca hecha.',
-  'tut2-tlgo':'Ese tiempo ya quedó guardado. Veamos a dónde se fue: toca 📊 Estadísticas.',
-  'tut2-tlcard':'Aquí ves en qué se fue tu tiempo: total, 🏁 banderas y tareas. Arriba eliges el periodo. Pruébalos.',
-  'tut2-tlrow':'Toca una tarea para ver cada vez que la cronometraste.',
-  'tut2-tlentry':'Cada vez queda aquí. ✎ corrige el día o los minutos, ↪ lo pasa a otra tarea y ✕ lo borra.',
-  'tut2-goals':'Tu 🏁 de hoy seguro es un paso hacia algo más grande: una meta de la semana, del trimestre o del año. Vamos a ponerla. Toca aquí.',
+  'tour-pomo-note':'25 minutos de enfoque y un descanso. Cada uno suma puntos.','tour-list-note':'Estos botones solo cambian cómo ves tu lista:\n• Este día / Todos\n• ☰ lista · ▦ cuadritos · ✜ cuadrantes\n• el orden\n• esconder las que tienen hora hasta unas horas antes\nTus puntos no cambian.','tut-tours-off':'Sin más tours. Siguen en «Stay Purple».',
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
   'tut2-goaladd':'Te escribí una meta fácil: días sin rojo esta semana.\nSe cuenta sola 🤖 y se marca al llegar.\nToca «Crear», o Siguiente si no la quieres.',
   'tut2-goalmore':'Aquí creas más metas.\nEn la lista, ☑️ Manual es la que tú escribes y tú marcas.\n¿Sin ideas? 🪄 te pone la que tienes más cerca.',
   'tut2-goalhow':'Aquí ves cuántas llevas. Toca un cuadrito para volver a tus metas.',
   'tut2-link':'¿Una tarea te acerca a una meta? Lígala con este ＋.',
   'tut2-goalauto':'Te escribí una meta fácil: horas dormidas.\nSe cuenta sola 🤖 y se marca al llegar.\nToca «Crear», o Siguiente si no la quieres.',
-  'tut2-next':'Listo ✅\nFalta: calendarios, diario, estadísticas y más. ¿Ahora o mañana?',
-  'tut3-hi':'Última parte 💜\nTu día y tu historia: calendario, diario, estadísticas y el formulario completo.',
-  'tut2-sleep':'Apunta cuánto dormiste anoche, como 7h30m. Dormir suma puntos; desvelarte los quita.',
-  'tut2-work':'Agrega tus horas de trabajo de hoy, como 2.5h; se van sumando. El tiempo que cronometres en tareas con el tag 👔💼 se suma solo. Cada 25 minutos cuentan como un pomodoro.',
-  'tut2-rew2':'💊 Estimulantes: lo que le metes a tu cuerpo para prenderte. Café, azúcar, alcohol, comida chatarra, marihuana.\n🌐 Procrastinación: tiempo en redes sociales.\n💦 Orgasmos: cualquier orgasmo, solo o acompañado.',
-  'tut2-rewgear':'Son sugerencias, y son tuyas: ⚙ las edita. Tócalo.',
-  'tut2-rewin':'Aquí les cambias nombre e ícono, quitas las que no uses o agregas las tuyas, hasta 5.',
-  'tut3-dhistin':'Aquí corriges los números de ese día: tareas, pomodoros, trabajo, sueño y recompensas. Al guardar, el día se recalcula.',
-  'tut3-dhist':'¿Olvidaste registrar un día? Editar Historial lo arregla. Tócalo.',
-  'tut2-rew':'Recompensas: lo que te gusta pero quieres mantener a raya. Cuestan puntos, y un día sin 💊, 🌐 o 💦 te da puntos.',
-  'tut3-cal':'Cada día se queda pintado de su color. Toca uno.',
-  'tut3-diary':'Cada día tiene su nota. Toca aquí para escribirla.',
-  'tut3-dtitle':'Ponle título al día, o dale Siguiente.',
-  'tut3-dtpl':'Esta plantilla es opcional: contesta lo que quieras, o bórrala.',
-  'tut3-dsaved':'Se guarda al tocar afuera. Tócala para editarla.',
-  'tut3-stats':'Todo lo que has ganado, en un número.','tut3-todiary':'Tu calendario y tus notas tienen su pestaña. Toca 📓 Diario.','tut3-tostats':'Ver cómo vas tiene su propia pestaña. Toca 📊 Estadísticas.',
-  'tut3-statsin':'Récords, gráficas y rachas. Se llenan con los días.\nAquí también está tu wrapped: tu mes o tu año en video, para compartir.',
-  'tut3-wk':'📊 compara tus semanas. Tócalo.',
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
   'tut3-wkin':'Tus últimos 7 días contra los 7 anteriores. Las flechas dicen qué subió o bajó.',
-  'tut3-day':'🕒 es el calendario del día: tu día hora por hora. Tócalo.',
-  'tut3-dayin':'Tus tareas en las horas del día, para ver si te cabe todo.\nDéjalo abierto mientras trabajas: tu pomodoro se queda a la vista.',
-  'tut3-dayoff':'¿Ya no quieres que tenga hora? Arrástrala fuera de las horas: la tarea se queda, solo pierde la hora.\nPruébalo, o dale Siguiente.',
-  'tut3-dayorder':'Las tareas sin hora esperan aquí. Toca 🪄 Acomodar: llena tu día, a las horas en que sueles hacerlas. Tócala otra vez y lo hace distinto.',
-  'tut3-dayplaced':'Listo. Juega un rato moviendo tareas: ↩️ Deshacer regresa lo que hagas aquí.',
-  'tut3-more':'El ＋ ahora trae más. Tócalo.',
-  'tut3-fquad':'Estos cuatro tags son los cuadrantes:\n🚨1️⃣ Urgente e importante: hazla ya\n👑2️⃣ Importante, no urgente: agéndala\n🤖3️⃣ Urgente, no importante: delégala\n🤏🏼4️⃣ Ni urgente ni importante: suéltala\nPonle uno a tu tarea.',
+ 
+ 
+ 
+ 
+ 
+  'tut3-fquad':'Estos cuatro tags son los cuadrantes:\n🚨1️⃣ Urgente e importante: hazla ya\n👑2️⃣ Importante, no urgente: agéndala\n🤖3️⃣ Urgente, no importante: delégala\n🤏🏼4️⃣ Ni urgente ni importante: suéltala',
   'tut3-ftags':'Los tags agrupan tus tareas. Los primeros hacen algo:\n🏁🏆🏁 Meta del día\n🌞🌻 Rutina de la mañana\n👔💼 Trabajo: su tiempo cronometrado se suma solo\nEn compu: pasa el mouse sobre un tag y te dice qué es.',
   'tut3-frep':'Repetir: al terminarla, la tarea regresa en su siguiente fecha. Si la cronometras con su ⏱, se termina sola.',
-  'tut3-fmorn':'🌞🌻 = rutina de la mañana, con su propia racha. Cuando todas tus 🌞🌻 estén hechas, la rutina se marca sola.',
-  'tut3-fnlp':'Ahora una tarea completa. Ejemplo: 📞👩 mañana 5pm = llamar a mamá. Entiende fechas. Dale Siguiente.','tut3-fnlp-ex':'📞👩 mañana 5pm',
-  'tut3-fnlpgo':'Toca aquí y llena la fecha y la hora sola.',
-  'tut3-swipe':'Desliza esta lista a la izquierda para ver el día siguiente. Con mouse, arrástrala.',
-  'tut3-swipe2':'Deslízala a la derecha para regresar.',
-  'tut3-daymove':'Para cambiarle la hora, deja apretada la tarea un momento y arrástrala. Con mouse, arrástrala directo.\nUn toque la abre para editarla.',
-  'tut3-vquad':'✜ acomoda tu lista en cuadrantes. Tócalo.',
-  'tut3-vquadin':'Cuatro cajas: hazla ya, agéndala, delégala o suéltala. 1️⃣ ordena la lista así. Dale Siguiente y la regreso a ☰.',
+ 
+
+ 
+ 
+ 
+ 
+ 
   'tut3-vtags':'Toca una etiqueta para ver solo esas tareas. Tócala otra vez para quitarla. El calendario del día filtra igual.',
-  'tut3-bell':'🔔 Avisos a la hora de cada tarea, en este aparato. Necesitan cuenta. Tócala si los quieres, o dale Siguiente.',
-  'tut3-sel':'☑ cambia varias tareas a la vez. Tócalo.',
+ 
   'tut3-selin':'Elige tareas: aquí arriba aparecen fecha, cuadrante, repetir y más, para todas a la vez.',
-  'tut3-end':'Eso es todo 💜\nHaz tu lista cada día y sácala del rojo.\nLas reglas están en «Stay Purple», arriba.',
+ 
   'sk-candle':'Días sin rojo',
   'rem-add':'+ Agregar recordatorio','rem-need-title':'Ponle nombre primero',
   'rem-discard':'¿Cerrar sin agregarlo? Se pierde lo que escribiste.',
