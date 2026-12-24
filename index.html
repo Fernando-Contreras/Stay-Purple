@@ -7026,13 +7026,16 @@ function gaBestRun(kind){
   });
   return best;
 }
+/* Two habits that are one effort: a stopwatch on work is a pomodoro and is work; the day's goals done is a day
+   out of the red. The wand sets only one of each pair; by hand, both can still be set. */
+const GA_TWIN={pomodoros:'work',work:'pomodoros',flags:'day',day:'flags'};
 function gaIdeas(kind){
   const tk=gaToday(),map=histMap(),span=goalSpanDays(kind,todayKey()),out=[];
   const days=[...map.keys()].filter(d=>d<tk&&!map.get(d)._gap).sort();
   if(days.length<3)return out;
   // How far back to look: as long as the goal lasts, or what there is.
   const back=days.filter(d=>d>=dayAdd(tk,-span)),open=goals().filter(g=>!g.doneOn&&g.auto);
-  const busy=(k,n)=>open.some(g=>g.auto.h===k&&(g.kind===kind||g.auto.n===n&&g.auto.t==='streak'));
+  const busy=(k,n)=>open.some(g=>(g.auto.h===k||GA_TWIN[k]&&g.auto.h===GA_TWIN[k])&&(g.kind===kind||g.auto.n===n&&g.auto.t==='streak'));
   const add=(auto,near)=>out.push({auto,near});
   MEDAL_KINDS.forEach(m=>{
     if(m.rw&&!rewardById(m.rw))return;
