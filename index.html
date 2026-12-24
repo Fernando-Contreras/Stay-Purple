@@ -115,6 +115,11 @@ html,body{overflow-x:clip}
 body.light .card.day-purple{background:#f3edff}
 .nm-purple{color:#a78bfa}
 body.light .nm-purple{color:#7c3aed}
+body.purple-day{--bg:#140d26}
+body.light.purple-day{--bg:#ebe3ff}
+.lav-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9998}
+.lav-rain img{position:absolute;top:-60px;width:auto;animation:lavfall 3s ease-in both}
+@keyframes lavfall{0%{transform:translateY(0) rotate(-20deg);opacity:1}80%{opacity:1}100%{transform:translateY(110vh) rotate(50deg);opacity:0}}
 .day-purple-msg{color:#c4b5fd}
 body.light .day-purple-msg{color:#6d28d9}
 .ms-shelf{flex-wrap:wrap;justify-content:center}
@@ -4358,7 +4363,8 @@ const LOGO=document.querySelector('link[rel="icon"]').href;
 const LOGO_IMG=`<img src="${LOGO}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;
 // The name in its two colours: Stay in the app's gold, Purple in purple.
 const APP_NAME='<span class="ac">Stay</span> <span class="nm-purple">Purple</span>';
-// The scale's temple: 🏛️, but purple.
+// The scale's 🎁 and 🏛️ as they are on a purple day.
+const GIFT="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M12 46h76v46H12z' fill='%238b5cf6'/%3E%3Cpath d='M6 30h88v18H6z' fill='%23a78bfa'/%3E%3Cpath d='M42 30h16v62H42z' fill='%23ede9fe'/%3E%3Cpath d='M50 30C34 32 20 24 25 13c5-10 21-3 25 17zM50 30c16 2 30-6 25-17-5-10-21-3-25 17z' fill='none' stroke='%23ddd6fe' stroke-width='7'/%3E%3C/svg%3E";
 const TEMPLE="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 8L96 33H4z' fill='%238b5cf6'/%3E%3Cpath d='M50 17L78 31H22z' fill='%235b21b6'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23c4b5fd'/%3E%3Cpath d='M14 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M12 41h12v4h-12zM12 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M30 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M28 41h12v4h-12zM28 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M46 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M44 41h12v4h-12zM44 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M62 44h8v34h-8z' fill='%238b5cf6'/%3E%3Cpath d='M60 41h12v4h-12zM60 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M78 44h8v34h-8z' fill='%23a78bfa'/%3E%3Cpath d='M76 41h12v4h-12zM76 77h12v4h-12z' fill='%23c4b5fd'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23a78bfa'/%3E%3Cpath d='M3 87h94v7H3z' fill='%237c3aed'/%3E%3C/svg%3E";
 function applyTheme(){
   document.body.className=STATE.theme==='light'?'light':'';
@@ -5635,6 +5641,7 @@ function toggleReminder(id,forceDone){
   // its own right — "finish the oldest thing under here" — and its subtasks
   // repeat daily on their own schedule. Closing one must not close the rest.
   setDone(r,tk,on);
+  _tickAt=on?Date.now():0;
   savePlanner();
 }
 /* Put a finished reminder back on the list. toggleReminder cannot do this: it
@@ -12281,7 +12288,27 @@ function holdScroll(el){
   if(!tops.some(Boolean))return;
   requestAnimationFrame(()=>{ovlScrollers(ov).forEach((e,i)=>{if(tops[i])e.scrollTop=tops[i];});});
 }
-function render(){
+function isPurpleDay(){
+  const d=STATE.today||{},pct=d.target>0?Math.round((d.completed||0)/d.target*100):0;
+  return !!STATE.authed&&CALC.status(pct,d.flagCompleted||false,d.vac)==='purple';
+}
+/* A purple day tints the background and the scale, never what is pressed. It goes on last: drawing the
+   Plan tab is what brings today's count up to date. The lavender falls once a day, and only for a task
+   just ticked, not for a day that was already purple when the app opened. */
+let _tickAt=0,_rainDay='';
+function dayMood(){
+  const on=isPurpleDay();
+  document.body.classList.toggle('purple-day',on);
+  if(!on||Date.now()-_tickAt>3000)return;
+  _tickAt=0;
+  if(_rainDay===todayKey()||balStill())return;
+  _rainDay=todayKey();
+  const box=document.createElement('div');box.className='lav-rain';box.setAttribute('aria-hidden','true');
+  box.innerHTML=Array.from({length:18},(_,i)=>`<img src="${LOGO}" alt="" style="left:${Math.round(i*5.5+Math.random()*4)}%;height:${Math.round(24+Math.random()*22)}px;animation-delay:${(Math.random()*1.1).toFixed(2)}s">`).join('');
+  document.body.appendChild(box);setTimeout(()=>box.remove(),4500);
+}
+function render(){drawPage();dayMood();}
+function drawPage(){
   document.documentElement.lang=STATE.lang==='es'?'es':'en';
   // What fell off the scale belongs to the Stats tab: it is swept up on leaving.
   if(STATE.tab!=='stats')balSweep();
@@ -16035,7 +16062,7 @@ function balSettle(occ){
 window.addEventListener('resize',()=>BAL.out.forEach(o=>o.settle&&o.settle()));
 // Up a little, down to the floor, a bounce or two, and there it stays.
 function balDrop(icon,id,from){
-  const el=document.createElement('div');el.className='bal-drop';if(icon==='temple')el.innerHTML=`<img src="${TEMPLE}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;else el.textContent=icon;el.setAttribute('aria-hidden','true');
+  const el=document.createElement('div');el.className='bal-drop';if(isPurpleDay())el.innerHTML=`<img src="${icon==='temple'?TEMPLE:GIFT}" alt="" style="height:1.05em;width:auto;vertical-align:-.16em">`;else el.textContent=icon==='temple'?'🏛️':icon;el.setAttribute('aria-hidden','true');
   const size=Math.round(18+Math.random()*8);
   /* They lie on the bottom edge of the screen and stay there however the page is scrolled: tied to the
      page they were left hanging in mid air as soon as it moved. One level under the tab bar, so they go
@@ -16122,9 +16149,10 @@ function renderBalance(sc){
     `<path d="M-40 46Q0 68 40 46Z" style="fill:${color}" opacity=".85"/>`+
     `<text x="0" y="80" text-anchor="middle" style="fill:var(--t2);font-size:13px">${label}</text>`+
     `<text x="0" y="97" text-anchor="middle" style="fill:var(--t1);font-size:14px;font-weight:700">${value}</text>`;
-  const bits=icon=>Array.from({length:total[icon]},(_,i)=>icon==='temple'?
-    `<image class="bal-bit" data-id="${i}" data-icon="temple" href="${TEMPLE}" x="${-look.temple[i].size*.65}" y="${-look.temple[i].size*1.05}" width="${look.temple[i].size*1.3}" height="${look.temple[i].size*1.3}"/>`:
-    `<text class="bal-bit" data-id="${i}" data-icon="${icon}" x="0" y="0" text-anchor="middle" style="font-size:${look[icon][i].size}px">${icon}</text>`).join('');
+  const mauve=isPurpleDay();
+  const bits=icon=>Array.from({length:total[icon]},(_,i)=>mauve?
+    `<image class="bal-bit" data-id="${i}" data-icon="${icon}" href="${icon==='temple'?TEMPLE:GIFT}" x="${-look[icon][i].size*.65}" y="${-look[icon][i].size*1.05}" width="${look[icon][i].size*1.3}" height="${look[icon][i].size*1.3}"/>`:
+    `<text class="bal-bit" data-id="${i}" data-icon="${icon}" x="0" y="0" text-anchor="middle" style="font-size:${look[icon][i].size}px">${icon==='temple'?'🏛️':icon}</text>`).join('');
   const art=dv('bal-a');
   // Drawn once; the swing only moves what is already there, so a press always lands on something.
   art.innerHTML=`<svg viewBox="0 -8 340 184" style="width:100%;max-width:420px;display:block;margin:4px auto 0;overflow:visible" role="img" aria-label="${t('bal-'+b.state)}">`+
@@ -17131,7 +17159,7 @@ function renderRules(onClose){
   const top=es?[
     ['👋 Stay Purple en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
     ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
-    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','¿Día morado? La tarjeta de tu día se pone morada. 💜']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','¿Día morado? La tarjeta de tu día, el fondo y la balanza se ponen morados. 💜']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
     ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
@@ -17139,7 +17167,7 @@ function renderRules(onClose){
   ]:[
     ['👋 Stay Purple in 1 minute',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your colour for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
-    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Purple day? The card of your day turns purple. 💜']],
+    ['🎨 Your colour today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Purple day? Your day\'s card, the background and the scale turn purple. 💜']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
     ['🔥 Runs',['A run is days in a row doing something.','The longer it is, the more points you get.','With treats it is the same: each day in a row costs more.']],
