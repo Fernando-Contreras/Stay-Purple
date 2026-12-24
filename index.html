@@ -9,7 +9,7 @@
      is the favicon's job, not the title's — both at once read as a stutter. -->
 <title>Stay Purple</title>
 <!-- Browser-tab icon: inline SVG emoji, so it stays single-file and works offline -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 7L96 33H4z' fill='%23dcd4f2'/%3E%3Cpath d='M50 16L78 31H22z' fill='%23aa9fd2'/%3E%3Cpath d='M7 33h86v7H7z' fill='%23f1edfb'/%3E%3Cpath d='M15 44h10v33H15z' fill='%23ede8fa'/%3E%3Cpath d='M13 41h14v4H13zM13 76h14v4H13z' fill='%23f7f4fe'/%3E%3Cpath d='M35 44h10v33H35z' fill='%23e0d8f4'/%3E%3Cpath d='M33 41h14v4H33zM33 76h14v4H33z' fill='%23f7f4fe'/%3E%3Cpath d='M55 44h10v33H55z' fill='%23ede8fa'/%3E%3Cpath d='M53 41h14v4H53zM53 76h14v4H53z' fill='%23f7f4fe'/%3E%3Cpath d='M75 44h10v33H75z' fill='%23e0d8f4'/%3E%3Cpath d='M73 41h14v4H73zM73 76h14v4H73z' fill='%23f7f4fe'/%3E%3Cpath d='M8 81h84v6H8z' fill='%23d3c9ee'/%3E%3Cpath d='M3 87h94v7H3z' fill='%23bdb1e1'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%238042ec'/%3E%3Cstop offset='1' stop-color='%233a1480'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='100'%3E%3Cstop stop-color='%23ffe28c'/%3E%3Cstop offset='1' stop-color='%23d69e18'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23p)'/%3E%3Cg fill='url(%23g)' transform='translate(14 14) scale(.72)'%3E%3Cpath d='M50 6L96 32H4z'/%3E%3Crect x='8' y='36' width='84' height='8' rx='1.6'/%3E%3Crect x='12.5' y='48' width='11' height='28' rx='1.6'/%3E%3Crect x='33.8' y='48' width='11' height='28' rx='1.6'/%3E%3Crect x='55.2' y='48' width='11' height='28' rx='1.6'/%3E%3Crect x='76.5' y='48' width='11' height='28' rx='1.6'/%3E%3Crect x='8' y='80' width='84' height='6' rx='1.6'/%3E%3Crect x='2' y='88' width='96' height='7' rx='1.6'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- Installable: added to a phone's home screen it opens on its own, full
@@ -4404,8 +4404,6 @@ function save(){
 }
 
 
-// The stoa in pale purple marble: the page's own icon, so it is written once.
-const LOGO=document.querySelector('link[rel="icon"]').href;
 // What falls when a day turns purple.
 const LAVENDER="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 58V95' stroke='%233f8f57' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M50 88C36 86 30 76 29 66 41 68 49 76 50 88Z' fill='%234fae6b'/%3E%3Cpath d='M50 92C63 89 69 81 70 72 59 74 51 81 50 92Z' fill='%233f8f57'/%3E%3Cellipse cx='41' cy='58' rx='4.6' ry='7' transform='rotate(-38 41 58)' fill='%238b5cf6'/%3E%3Cellipse cx='59' cy='58' rx='4.6' ry='7' transform='rotate(38 59 58)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='57' rx='5' ry='7.6' transform='rotate(0 50 57)' fill='%23c4b5fd'/%3E%3Cellipse cx='39' cy='50' rx='4.6' ry='7' transform='rotate(-38 39 50)' fill='%237c3aed'/%3E%3Cellipse cx='61' cy='50' rx='4.6' ry='7' transform='rotate(38 61 50)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='49' rx='5' ry='7.6' transform='rotate(0 50 49)' fill='%23a78bfa'/%3E%3Cellipse cx='38.5' cy='42' rx='4.6' ry='7' transform='rotate(-38 38.5 42)' fill='%238b5cf6'/%3E%3Cellipse cx='61.5' cy='42' rx='4.6' ry='7' transform='rotate(38 61.5 42)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='41' rx='5' ry='7.6' transform='rotate(0 50 41)' fill='%23c4b5fd'/%3E%3Cellipse cx='39.5' cy='34' rx='4.6' ry='7' transform='rotate(-38 39.5 34)' fill='%237c3aed'/%3E%3Cellipse cx='60.5' cy='34' rx='4.6' ry='7' transform='rotate(38 60.5 34)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='33' rx='5' ry='7.6' transform='rotate(0 50 33)' fill='%23a78bfa'/%3E%3Cellipse cx='41.5' cy='26' rx='4.6' ry='7' transform='rotate(-38 41.5 26)' fill='%238b5cf6'/%3E%3Cellipse cx='58.5' cy='26' rx='4.6' ry='7' transform='rotate(38 58.5 26)' fill='%237c3aed'/%3E%3Cellipse cx='50' cy='25' rx='5' ry='7.6' transform='rotate(0 50 25)' fill='%23c4b5fd'/%3E%3Cellipse cx='44' cy='18' rx='4.6' ry='7' transform='rotate(-38 44 18)' fill='%237c3aed'/%3E%3Cellipse cx='56' cy='18' rx='4.6' ry='7' transform='rotate(38 56 18)' fill='%238b5cf6'/%3E%3Cellipse cx='50' cy='17' rx='5' ry='7.6' transform='rotate(0 50 17)' fill='%23a78bfa'/%3E%3Cellipse cx='50' cy='9' rx='5' ry='7.6' transform='rotate(0 50 9)' fill='%23c4b5fd'/%3E%3C/svg%3E";
 // The name in its two colours: Stay in the app's gold, Purple in purple.
@@ -8690,7 +8688,6 @@ const WR_WHO={
   zenon:{i:'🏛️',n:['Zenón','Zeno'],v:['El que empieza','The one who begins'],d:['Fundó la Stoa. Tú apenas vas comenzando.','He founded the Stoa. You are just starting.']}
 };
 const WR_COL={purple:'#a78bfa',green:'#34d399',yellow:'#f5c842',red:'#ef5b5b'};
-let _wrLogo=null;
 /* What each person keeps off their wrapped, remembered on this device so it is chosen once:
    treats = the numbers of the treats (never the names: everybody has them), top = the names of the tasks. */
 function wrHidden(k){try{return localStorage.getItem('st_wr_hide_'+k)==='1';}catch(e){return !!STATE['wrHide_'+k];}}
@@ -8818,7 +8815,7 @@ function wrSlides(D){
     g.wrap(W.d[e],540,1220,{size:54,weight:400,lh:74,max:820});
   });
   add('sum',['#120a26','#3a1d78'],'#efe9ff',g=>{
-    g.logo(540,335,170);
+    g.stoa(540,335,190,100);
     g.text(L('Mi ','My ')+nm+L(' en Stay Purple',' in Stay Purple'),540,510,{size:80,weight:800,color:'#f5c842'});
     g.text(num(D.n)+' '+(D.n===1?L('día registrado','day logged'):L('días registrados','days logged')),540,580,{size:46,weight:400,alpha:.85});
     // Every colour with its number: "123 green" alone read as if all the rest had been red.
@@ -8938,19 +8935,14 @@ function wrPaint(cv,s,T=Infinity,w=WR_W){
         c.beginPath();for(let j=0;j<q.length;j+=2)c[j?'lineTo':'moveTo'](q[j],q[j+1]);c.closePath();c.fill();c.restore();
       });
     },
-    logo(x,y,d){const z=back(clamp((T-when())/600));if(z<=0)return;d*=z;if(_wrLogo&&_wrLogo.naturalWidth)c.drawImage(_wrLogo,x-d/2,y-d/2,d,d);}
   };
   s.draw(g);
   if(s.id!=='intro'&&s.id!=='sum')g.text('Stay Purple',540,1575,{size:46,weight:700,alpha:.85,at:300});
 }
-// The font and the temple have to be in hand before anything is drawn, or the picture is made without them.
+// The font has to be in hand before anything is drawn, or the picture is made without them.
 function wrReady(){
-  const img=new Promise(ok=>{
-    if(_wrLogo&&_wrLogo.complete)return ok();
-    _wrLogo=new Image();_wrLogo.onload=_wrLogo.onerror=()=>ok();_wrLogo.src=LOGO.replace("width='100' height='100'","width='600' height='600'");
-  });
   const fonts=document.fonts?Promise.all([400,500,600,700,800].map(w=>document.fonts.load(w+' 60px Outfit','Aá1'))).catch(()=>{}):null;
-  return Promise.race([Promise.all([img,fonts]),new Promise(ok=>setTimeout(ok,2500))]);
+  return Promise.race([Promise.resolve(fonts),new Promise(ok=>setTimeout(ok,2500))]);
 }
 // The way in, on Stats. Three days are the least there is a story in.
 function wrDecember(){return todayKey().slice(5,7)==='12';}
