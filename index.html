@@ -2628,7 +2628,7 @@ en:{
  
   
  
-  'day-purple':'Today is a purple day ✨','day-purple-again':'Play it again',
+  'day-purple':'It\'s a purple day ✨','day-purple-again':'Play it again',
   'tut1-tick':'Did you do it? Check it off.',
   
   
@@ -3015,7 +3015,7 @@ es:{
  
   
  
-  'day-purple':'Hoy es un día morado ✨','day-purple-again':'Verlo otra vez',
+  'day-purple':'Hoy es día morado ✨','day-purple-again':'Verlo otra vez',
   'tut1-tick':'¿Ya lo hiciste? Táchala.',
   
   
@@ -12329,11 +12329,11 @@ function goOn(){
 document.addEventListener('visibilitychange',()=>document.hidden?holdStill():goOn());
 let _tickAt=0,_moodFrom=0,_moodT=0,_purpleT=0,_wasPurple=false;
 /* ── THE DAY'S STOA ──
-   In the order it goes up: a whole layer at a time and from the middle out, so that half-built it looks
-   like a temple rising and not like a ruin. Many small pieces, so that in an ordinary day every task
+   In the order it goes up: a whole layer at a time, so that half-built it looks like a temple rising and
+   not like a ruin. The columns go from the ends to the middle: a middle one taller than the rest was a rude finger. Many small pieces, so that in an ordinary day every task
    brings at least one. Each is [shade, corners]; the wrapped draws the same ones. */
 const STOA_GEO=(()=>{
-  const p=[],R=(c,x,y,w,h)=>p.push([c,[x,y,x+w,y,x+w,y+h,x,y+h]]),X=[50,34,66,18,82],col=(c,y,w,h)=>X.forEach((x,i)=>R(c==='ab'?(i%2?'b':'a'):c,x-w/2,y,w,h));
+  const p=[],R=(c,x,y,w,h)=>p.push([c,[x,y,x+w,y,x+w,y+h,x,y+h]]),X=[18,82,34,66,50],col=(c,y,w,h)=>X.forEach(x=>R(c==='ab'?(x<50?'b':'a'):c,x-w/2,y,w,h));
   [1,0,2].forEach(i=>R('d',2+i*32,81,32.3,8));
   [1,0,2].forEach(i=>R('c',9+i*27.3,74,27.7,7.3));
   col('a',70,12,4.3);[59,48,37].forEach(y=>col('ab',y,8,11.4));col('a',33.5,12,4);
