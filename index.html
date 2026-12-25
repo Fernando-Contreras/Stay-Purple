@@ -2409,26 +2409,53 @@ const CLOCK={
    the hours you lose are hours of scoring. Change it and both devices follow,
    because it rides along with the language and the theme.
 
-   Change it during the day. In the couple of hours where the two zones do not
-   even agree on the date, a change can only move the boundary forward, never
-   reopen a day already closed — see loadToday. */
-const TZ_HOME='America/Cancun';
-function appTZ(){return localStorage.getItem('st_tz')||TZ_HOME;}
+   In the couple of hours where the two zones do not agree on the date, moving
+   west opens again the day that was closed too soon — see reopenDay. */
+const TZ_HOME='America/Cancun';   // only for a device that cannot say where it is
+/* The zone goes with the moment it was chosen (st_tz_at), and the latest choice wins on every device.
+   It used to ride in today with no stamp: every new day was born without it, and a device that never
+   had one fell back to Cancún, closing the day hours early for anyone further west.
+   1 = nobody chose, it is where this device is; 2 = chosen before choices were stamped. */
+function appTZ(){
+  let z=localStorage.getItem('st_tz');
+  if(!z){z=deviceTZ();try{localStorage.setItem('st_tz',z);localStorage.setItem('st_tz_at','1');}catch(e){}}
+  return z;
+}
+function tzAt(){return +localStorage.getItem('st_tz_at')||2;}
 function setAppTZ(tz){
-  localStorage.setItem('st_tz',tz);
-  STATE.tz=tz;
-  STATE.today._tz=tz;      // rides to the other device with the other settings
+  keepTZ(tz,CLOCK.now());
   commitAndRefresh();
+}
+function keepTZ(tz,at){
+  try{new Date().toLocaleDateString('en-CA',{timeZone:tz});}catch(e){return;}   // not a zone this device knows
+  const moved=tz!==appTZ();
+  localStorage.setItem('st_tz',tz);localStorage.setItem('st_tz_at',String(at));
+  STATE.tz=tz;stampTZ(STATE.today);
+  if(moved){reopenDay();pushTZ();}
+}
+function stampTZ(day){day._tz=appTZ();day._tzAt=tzAt();return day;}
+// The zone another device sends. On a tie the cloud's stands, so two devices always end on the same one.
+function adoptTZ(R){
+  const tz=R&&R._tz,at=(R&&R._tzAt)||2;
+  if(tz&&(at>tzAt()||(at===tzAt()&&tz!==appTZ())))keepTZ(tz,at);
+}
+/* This device is somewhere else than the app's clock: asked, never changed alone, because the other
+   device may be the one that is right. "Leave it" is remembered for this pair of zones. */
+function tzMismatch(){
+  const dev=deviceTZ(),app=appTZ();
+  if(tzOffsetHours(dev)===tzOffsetHours(app))return null;
+  try{if(localStorage.getItem('st_tz_ok')===dev+'|'+app)return null;}catch(e){}
+  return{dev,app};
 }
 // What this device is actually set to — offered as one of the choices.
 function deviceTZ(){
   try{return Intl.DateTimeFormat().resolvedOptions().timeZone||TZ_HOME;}catch(e){return TZ_HOME;}
 }
-/* A zone written the way a person would say it, and how far it is from home
+/* A zone written the way a person would say it, and how far it is from the one in use
    right now — which is the part that actually answers "does my day move?" */
 function tzLabel(tz){
   const city=tz.split('/').pop().replace(/_/g,' ');
-  const off=tzOffsetHours(tz)-tzOffsetHours(TZ_HOME);
+  const off=tzOffsetHours(tz)-tzOffsetHours(appTZ());
   return off?`${city} (${off>0?'+':''}${off}h)`:city;
 }
 function tzOffsetHours(tz){
@@ -2533,8 +2560,8 @@ en:{
   'restore-help':'Pick a day. What it holds replaces what is here now.',
   'restore-warn':'Replace everything with the backup from {d}?','backup-none':'That backup could not be read.',
   'goal-edit':'Click to edit','goal-see':'View this goal','goal-done-when':'The day you actually finished it',
-  'tz-help':'Stay Purple runs one clock for every device, so both always agree on what day it is. Move it when you travel.',
-  'tz-warn':'Change it during the day, not around midnight: a day that has already closed does not reopen.',
+  'tz-help':'All your devices use the same time, so your day ends once. When you travel, change it here.',
+  'tz-bar':'It is {a} here, but your app says {b}','tz-bar-sub':'It changes on all your devices. Nothing is lost.','tz-bar-fix':'Use local time','tz-bar-keep':'Leave it','tz-warn':'Did a wrong time close your day early? Fix it here and the day comes back, with everything in it.',
   'tpl-grateful':'3 reasons why I am deeply grateful',
   'tpl-bad':'1 bad thing of today (feel free to complain):',
   'tpl-bad-act':'What are you going to do about it?',
@@ -2920,8 +2947,8 @@ es:{
   'restore-help':'Elige un día. Lo que tenga reemplaza lo que hay ahora.',
   'restore-warn':'¿Reemplazar todo con el respaldo del {d}?','backup-none':'No se pudo leer ese respaldo.',
   'goal-edit':'Haz click para reescribirla','goal-see':'Ver esta meta','goal-done-when':'El día en que realmente la terminaste',
-  'tz-help':'Stay Purple usa un solo reloj para todos tus dispositivos, así siempre coinciden en qué día es. Muévelo cuando viajes.',
-  'tz-warn':'Cámbialo de día, no cerca de la medianoche: un día que ya cerró no se vuelve a abrir.',
+  'tz-help':'Todos tus aparatos usan la misma hora, para que tu día termine una sola vez. Si viajas, cámbiala aquí.',
+  'tz-bar':'Aquí son las {a}, pero tu app marca {b}','tz-bar-sub':'Se cambia en todos tus aparatos. No pierdes nada.','tz-bar-fix':'Usar la de aquí','tz-bar-keep':'Dejarla así','tz-warn':'¿Una hora equivocada cerró tu día antes? Corrígela aquí y el día vuelve, con todo lo que tenía.',
   'tpl-grateful':'3 razones por las que estoy profundamente agradecido',
   'tpl-bad':'1 cosa mala de hoy (quéjate a gusto):',
   'tpl-bad-act':'¿Qué vas a hacer al respecto?',
@@ -4150,7 +4177,7 @@ let STATE={
   selected: [],
   bulkUndo: null,
   tzQuery: '',
-  tz: localStorage.getItem('st_tz')||'America/Cancun',
+  tz: appTZ(),
   /* The calendar and the panel beside it are two halves of one thing: the day
      you pick fills the panel, and histDay is the day whose numbers are open on
      top of it. All three live here because saving re-renders the whole app —
@@ -4174,6 +4201,67 @@ let STATE={
 };
 
 /* ═══ #1 FIX: loadToday checks for missed days, fills all gaps ═══ */
+/* The day just closed, whole, as it was in hand: the history keeps only its numbers. */
+const K_CLOSED='st_day_closed';
+// A day from the history, turned back into one that can go on being lived.
+function dayFromEntry(e){
+  const on=k=>(e.streaks||[]).some(x=>x.type===k&&x.active),W=e.workDuration||0,auto=Math.min(W,workAutoMin(e.date));
+  return{completed:e.completedTasks||0,target:e.totalTasks||0,morningCompleted:on('morning'),flagCompleted:on('flags'),...(e.flagAt?{flagAt:e.flagAt}:{}),
+    pomodoros:e.pomodoros||0,...(e.pomoBanked!==undefined?{pomoBanked:e.pomoBanked}:{}),...(e.pomoLive!==undefined?{pomoLive:e.pomoLive}:{}),
+    ...(e.vac?{vac:true,vacCost:e.vacCost||0,...(e.vacBase?{vacBase:e.vacBase,vacSame:!!e.vacSame}:{})}:{}),
+    penalties:(e.penalties||[]).map(p=>({id:p.id||uid(),type:p.type,count:p.count,
+      details:p.type==='drugs'?{substances:p.count}:p.type==='macanazo'?{isPositive:(p.points||0)>0}:{minutes:p.count}})),
+    sleep:{sleepDuration:e.sleepDuration||0,napDuration:e.napDuration||0,sleptEarly:!!e.sleptEarly,sleptLate:!!e.sleptLate},
+    work:{workDuration:W,auto,ents:W>auto?[{id:uid(),min:W-auto,at:e._ts||0}]:[]},
+    ...(e.pomoCfg?{_pomoCfg:e.pomoCfg}:{}),_date:e.date,_ts:e._ts||0};
+}
+/* What was logged in a day that had not really begun, added to the one still going. With `again` it is
+   another device's copy and may come more than once, so nothing is summed twice. */
+function foldDay(day,late,again){
+  const ids=new Set((day.penalties||[]).map(p=>p.id));
+  day.penalties=[...(day.penalties||[]),...(late.penalties||[]).filter(p=>p&&!(p.id&&ids.has(p.id)))];
+  const ds=day.sleep=day.sleep||{},ls=late.sleep||{};
+  ['sleepDuration','napDuration','sleptEarly','sleptLate'].forEach(k=>{if(!ds[k]&&ls[k])ds[k]=ls[k];});
+  const dw=day.work=day.work||{workDuration:0},lw=late.work||{},le=Array.isArray(lw.ents)?lw.ents:[];
+  if(le.length){
+    if(!Array.isArray(dw.ents))dw.ents=dw.workDuration>0?[{id:uid(),min:dw.workDuration,at:day._ts||0}]:[];
+    const has=new Set(dw.ents.map(e=>e.id));
+    dw.ents=[...dw.ents,...le.filter(e=>!has.has(e.id))];
+  }
+  if(again)Object.assign(day,mergePomoCounts(day,late));
+  else['pomodoros','pomoBanked','pomoLive'].forEach(k=>{if(late[k])day[k]=Math.round(((day[k]||0)+late[k])*1000)/1000;});
+  if(late.vac&&!day.vac)['vac','vacCost','vacBase','vacSame'].forEach(k=>{if(late[k]!==undefined)day[k]=late[k];});
+  day._ts=Math.max(day._ts||0,late._ts||0);
+  return day;
+}
+/* The clock says it is still the day before the one in hand: the zone was wrong and has been put right.
+   Saving then used to write the new, empty day over the full one already closed. Now that day comes back
+   whole, with whatever was logged since added to it. Further back than that is a broken clock: left alone. */
+function reopenDay(){
+  const T=STATE.today,tk=todayKey(),late=T&&T._date;
+  if(!late||late<=tk||late>dayAdd(tk,2))return false;
+  const e=(STATE.history||[]).find(h=>h.date===tk&&!h._gap),kept=S.get(K_CLOSED,null);
+  const was=kept&&kept._date===tk&&(!e||(kept._ts||0)>=(e._ts||0))?kept:e?dayFromEntry(e):null;
+  STATE.today=stampTZ(was?foldDay({...was},T):{...T});
+  STATE.today._date=tk;
+  if(was)['_view','_theme','_lang','_penType'].forEach(k=>{if(T[k]!==undefined)STATE.today[k]=T[k];});
+  // The day that had not begun leaves the history, and what was ticked or timed in it belongs to this one.
+  const n=STATE.history.length;
+  STATE.history=STATE.history.filter(h=>h.date<=tk);
+  SB.cloudDays=Math.max(0,SB.cloudDays-(n-STATE.history.length));   // not days lost: see would-shrink
+  const P=STATE.planner,moved=x=>x.date>tk;let touched=false;
+  ['log','timeLog'].forEach(k=>{if(Array.isArray(P[k])&&P[k].some(moved)){P[k]=P[k].map(x=>moved(x)?{...x,date:tk}:x);touched=true;}});
+  (P.reminders||[]).forEach(r=>{
+    const c=r.completedOn>tk,d=r.doneLog&&r.doneLog.d>tk;if(!c&&!d)return;
+    if(c)r.completedOn=tk;
+    if(d)r.doneLog={d:tk,n:Math.max(r.doneLog.n||0,(P.log||[]).filter(x=>x.srcId===r.id&&x.date===tk).length)};
+    r._ts=CLOCK.now();touched=true;
+  });
+  if(touched){P._ts=CLOCK.now();S.set(K.PLANNER,P);}
+  pomoRollDay();
+  S.set(K.TODAY,STATE.today);S.set(K.HIST,STATE.history);
+  return true;
+}
 function loadToday(){
   const t=S.get(K.TODAY,null);
   if(t){STATE.today={...STATE.today,...t};if(t._penType)STATE.penType=t._penType;
@@ -4181,7 +4269,7 @@ function loadToday(){
     // ignore, since nothing reads STATE.difficulty any more.
     if(t._lang){STATE.lang=t._lang;localStorage.setItem('st_lang',t._lang);}
     // Read before the date is worked out below — it decides what the date is.
-    if(t._tz){STATE.tz=t._tz;localStorage.setItem('st_tz',t._tz);}
+    adoptTZ({_tz:t._tz,_tzAt:t._tzAt});
     if(t._view&&typeof t._view==='object'){STATE.view={...STATE.view,...t._view};S.set('st_view',STATE.view);}
   }
   const tk=todayKey();
@@ -4190,12 +4278,10 @@ function loadToday(){
      EARLIER than the day in hand — the zone was moved west, or the device
      clock jumped back — rolling over would file the day in hand under a date
      still in the future and hand back an empty one in its place, losing
-     everything logged since midnight. The day in hand simply stands until the
+     everything logged since midnight. The day that was closed too soon is opened
+     again (see reopenDay); if it cannot be, the day in hand simply stands until the
      clock genuinely passes it. */
-  if(saved&&saved>tk){
-    if(!STATE.today._date)STATE.today._date=saved;
-    return;
-  }
+  if(saved&&saved>tk){reopenDay();return;}
   if(saved&&saved!==tk){
     /* Might have missed multiple days — fill each missing one as a -1000 gap.
        Anchored at noon, local. A bare 'YYYY-MM-DD' is read as UTC midnight,
@@ -4224,6 +4310,7 @@ function loadToday(){
       }
     }
     // reset today
+    S.set(K_CLOSED,STATE.today);
     STATE.today={completed:0,target:0,morningCompleted:false,flagCompleted:false,
       pomodoros:0,penalties:[],
       sleep:{sleepDuration:0,napDuration:0,sleptEarly:false,earlyBedStreak:STATE.today.sleep?.earlyBedStreak||0},
@@ -4310,8 +4397,9 @@ function save(){
      landing) used to stamp yesterday's numbers with today's date. Close yesterday first: what
      was on screen belongs to it. */
   closeDayIfOver();
+  reopenDay();
   const tk=todayKey();
-  STATE.today._date=tk;
+  STATE.today._date=tk;stampTZ(STATE.today);
   STATE.today._penType=STATE.penType;
   STATE.today._lang=STATE.lang;
   STATE.today._theme=STATE.theme;
@@ -4533,7 +4621,8 @@ function applyRemote(remote){
      would bring back what was just deleted. */
   if(B&&(remote.saved_at||0)<(B.at||0))return false;
   let changed=false,todayChanged=false;
-  const tk=todayKey();
+  // Before anything else, whose clock: it decides which day each copy is.
+  if(_isObj(remote.today)){const was=appTZ();adoptTZ(remote.today);if(was!==appTZ())changed=todayChanged=true;}
   const remoteSavedAt=remote.saved_at||0;
   const localSavedAt=STATE._lastSavedAt||0;
   const remoteIsNewer=remoteSavedAt>localSavedAt;
@@ -4556,9 +4645,15 @@ function applyRemote(remote){
       }
     } else {
       let merged;
-      if(Rdate&&Ldate&&Rdate>Ldate){
+      if(Rdate&&Ldate&&Rdate>Ldate&&Rdate>todayKey()&&R._tz!==appTZ()){
+        // Their clock is on the zone just left, already in tomorrow: what they logged belongs to today.
+        merged=foldDay(JSON.parse(JSON.stringify(L)),R,true);
+      }else if(Rdate&&Ldate&&Rdate>Ldate){
         // They are already on a later day; ours is kept in the history, and we move on with theirs.
-        merged={...L,...R};
+        S.set(K_CLOSED,L);
+        // Only the settings come along: yesterday's timer minutes or vacation used to leak into the new day.
+        merged={};['_view','_theme','_lang','_penType','_pomoCfg'].forEach(k=>{if(L[k]!==undefined)merged[k]=L[k];});
+        Object.assign(merged,R);
       } else {
         /* Same day: field by field. What only one device changed comes in;
            where both changed the same thing, the later edit of the day wins. */
@@ -4569,6 +4664,7 @@ function applyRemote(remote){
         // The pomodoro count is folded, not picked — see mergePomoCounts.
         Object.assign(merged,mergePomoCounts(L,R));
       }
+      stampTZ(merged);
       if(_sj(merged)!==_sj(L)){
         if(STATE._unsent)rescueSnapshot('before-remote');
         /* The settings ride in today. Applied only when theirs is what the
@@ -4576,7 +4672,6 @@ function applyRemote(remote){
            from before it. */
         if(merged._theme&&merged._theme!==L._theme&&merged._theme!==STATE.theme){STATE.theme=merged._theme;S.set(K.THEME,merged._theme);applyTheme();}
         if(merged._lang&&merged._lang!==L._lang&&merged._lang!==STATE.lang){STATE.lang=merged._lang;localStorage.setItem('st_lang',merged._lang);}
-        if(merged._tz&&merged._tz!==L._tz&&merged._tz!==appTZ()){STATE.tz=merged._tz;localStorage.setItem('st_tz',merged._tz);}
         if(_isObj(merged._view)&&_sj(merged._view)!==_sj(L._view)){STATE.view={...STATE.view,...merged._view};S.set('st_view',STATE.view);}
         if(merged._penType&&merged._penType!==L._penType)STATE.penType=merged._penType;
         STATE.today=merged;S.set(K.TODAY,STATE.today);changed=true;todayChanged=true;
@@ -4591,8 +4686,11 @@ function applyRemote(remote){
     const localMap=new Map((STATE.history||[]).map(d=>[d.date,d]));
     const bh=B&&B.hist;
     let hChanged=false;
+    // A day that has not begun (left by a device on another zone) is not one.
+    const last=[todayKey(),STATE.today._date||''].sort()[1];
     remote.history.forEach(re=>{
       if(!re||!re.date)return;
+      if(re.date>last){SB.cloudDays=Math.max(0,SB.cloudDays-1);return;}
       const le=localMap.get(re.date);
       let take=!le,both=null;
       if(le){
@@ -5774,6 +5872,7 @@ function closeDayIfOver(){
   const had=STATE.history.find(h=>h.date===closing);
   closed._ts=STATE.today._ts||(had&&had._ts)||0;
   if(!(had&&(had._ts||0)>closed._ts))upsertHist(closed,closing);
+  S.set(K_CLOSED,STATE.today);
   STATE.today={
     completed:0,target:0,morningCompleted:false,flagCompleted:false,
     pomodoros:0,penalties:[],
@@ -5783,6 +5882,7 @@ function closeDayIfOver(){
     work:{workDuration:0},_date:nd,_ts:0,
     _pomoCfg:STATE.today._pomoCfg||pomoCfgFrom(STATE.pomo)
   };
+  stampTZ(STATE.today);
   S.set(K.TODAY,STATE.today);
   S.set(K.HIST,STATE.history);
   return true;
@@ -5970,7 +6070,8 @@ function catchUpPomodoro(){
    not an edit: it is written down, it is not claimed, and it is not pushed. */
 function pomoRollDay(){
   const p=STATE.pomo,tk=todayKey();
-  if(p.day!==tk){p.day=tk;p.minutesToday=0;p.doneInCycle=0;S.set('st_pomo',p);}
+  // Back to a day already begun: its tally is what it had paid in, or the next legs would go unpaid.
+  if(p.day!==tk){p.minutesToday=p.day>tk&&STATE.today._date===tk?Math.round((STATE.today.pomoBanked||0)*POMO_UNIT):0;p.day=tk;p.doneInCycle=0;S.set('st_pomo',p);}
 }
 function pomoStart(){
   const p=STATE.pomo;
@@ -11919,7 +12020,7 @@ function renderReminderRow(r,tk,opts){
 /* What a backup file may hold: the data and the preferences, by name. A list of what goes in and not of
    what stays out, so a key added tomorrow (a session token, say) can never travel by being forgotten.
    The session lives in AUTH_TOKEN / REFRESH_TOKEN and stays on the device. */
-const BACKUP_KEYS=['st_hist','st_today','st_diary','st_planner','st_streak_ovr','st_theme','st_lang','st_tz','st_view',
+const BACKUP_KEYS=['st_hist','st_today','st_diary','st_planner','st_streak_ovr','st_theme','st_lang','st_tz','st_tz_at','st_view',
   'st_pomo','st_pomopage','st_milestones','st_flame','st_flagfx','st_tlrange','st_tlflags','st_caldaytags','st_chrange','st_wk_seen','st_tut_hint','st_title_hint','st_rescue','st_rescue_days','st_rescue_diary'];
 function downloadBackupJson(){
   const dump={};
@@ -11978,6 +12079,15 @@ async function enablePush(){
     }catch(e){console.warn('push test',e);}
     return true;
   }catch(e){console.warn('enablePush',e);alert(t('push-failed'));return false;}
+}
+// The server sends each alert by the zone kept with the device: it moves with the app's.
+async function pushTZ(){
+  if(!pushOn()||!pushSupported())return;
+  try{
+    const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if(!sub||!SB.init()||!await SB.ensureFresh())return;
+    await fetch(`${SB.url}/rest/v1/push_subs?endpoint=eq.${encodeURIComponent(sub.endpoint)}`,{method:'PATCH',headers:{...SB.headers(),'Prefer':'return=minimal'},body:JSON.stringify({tz:appTZ()})});
+  }catch(e){console.warn('pushTZ',e);}
 }
 async function disablePush(){
   try{
@@ -13522,7 +13632,7 @@ function renderApp(){
      should look; only the cursor gives it away. */
   hdr.innerHTML=`<div class="xxxl w8" id="stoic-title" style="letter-spacing:-.02em;cursor:pointer;user-select:none" title="${t('rules-title')}"><span id="day-stoa" aria-hidden="true"></span>${APP_NAME}</div>
     <div class="sm dim mt4">${capFirst(now.toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,weekday:'long',year:'numeric',month:'long',day:'numeric'}))}</div>
-    <div class="xs dimmer mt2 mo" id="clk" style="cursor:pointer" title="${t('tz-title')}">${now.toLocaleTimeString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'})}${tz!==TZ_HOME?' · '+tz.split('/').pop().replace(/_/g,' '):''}</div>`;
+    <div class="xs dimmer mt2 mo" id="clk" style="cursor:pointer" title="${t('tz-title')}">${now.toLocaleTimeString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'})}${tz!==deviceTZ()?' · '+tz.split('/').pop().replace(/_/g,' '):''}</div>`;
 
   /* One press opens the rules, as it always has. Three fast ones, for the author,
      open the debug panel instead — which means the first press has to wait a
@@ -13589,6 +13699,19 @@ function renderApp(){
 
 
 
+  const off=!TUT.run&&tzMismatch();
+  if(off){
+    const hm=z=>new Date(CLOCK.now()).toLocaleTimeString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:z,hour:'numeric',minute:'2-digit'});
+    const zb=dv('card2 sm');zb.dataset.tut='tz-bar';
+    zb.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--cy);padding:8px 12px;margin:6px 0 14px';
+    const zm=dv('');zm.style.cssText='flex:1 1 260px';
+    zm.appendChild(dv('w6','🕐 '+t('tz-bar').replace('{a}',hm(off.dev)).replace('{b}',hm(off.app))));
+    zm.appendChild(dv('xs dimmer',t('tz-bar-sub')));
+    zb.appendChild(zm);
+    zb.appendChild(bt('btn-ac btn-sm',t('tz-bar-fix'),()=>setAppTZ(off.dev)));
+    zb.appendChild(bt('btn-ghost btn-sm',t('tz-bar-keep'),()=>{try{localStorage.setItem('st_tz_ok',off.dev+'|'+off.app);}catch(e){}render();}));
+    wrap.appendChild(zb);
+  }
   /* Work that is only on this device, said plainly and with the reason: the small line above was easy to
      read as "fine" for hours. */
   if(cloudOn&&STATE._unsent){
@@ -17521,6 +17644,7 @@ function wipeEverything(){
   STATE.diary={};
   STATE.streakOverrides={};
   STATE.planner={reminders:[],goals:[],log:[],bin:[],collapsed:{},_ts:CLOCK.now()};
+  localStorage.removeItem(K_CLOSED);
   STATE.pomo={focus:25,brk:5,longBrk:15,cycle:4,running:false,phase:'focus',startedAt:0,elapsed:0,doneInCycle:0,minutesToday:0,day:''};
   STATE.calSel=null;STATE.calYM=null;STATE.scoreYM=null;STATE.histDay=null;STATE.diaryFold={};
   STATE.selected=[];STATE.selecting=false;STATE.bulkUndo=null;
@@ -18286,6 +18410,7 @@ function checkDayRollover(){
   if(nd===_lastDay)return;
   const oldDay=_lastDay;
   _lastDay=nd;
+  if(nd<oldDay){if(reopenDay())save();render();return;}   // the clock was put right: the day goes on
   /* The score tab's big number follows whichever month you last browsed
      to, which used to mean literally forever: nothing ever moved it off
      September once the page had been open since September, so October
