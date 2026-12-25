@@ -1212,7 +1212,7 @@ const tutHolds=r=>{
   if(!(run&&run.ctx&&!run.replay&&run.stages[0]===1&&!run.known.has(r.id)))return false;
   return true;
 };
-const tutText=s=>t(s.altIf&&s.altIf()?s.altText:s.text);
+const tutText=s=>s.id==='next1'&&!helpOn()?t('tut1-next-old'):t(s.altIf&&s.altIf()?s.altText:s.text);
 // A day has to be open for its note to be there.
 const tutCalDay=()=>{if(!STATE.calSel){STATE.calSel=todayKey();render();}};
 // The day the history editor opens on: a day already over is what it is for, and today is still running.
@@ -1244,7 +1244,7 @@ const TUT_STAGES={
     {id:'end',  tab:'plan', target:'[data-tut="day-card"]', text:'tut1-end', manual:true, look:true,
                 // More than one task written and not all of them done: the day is not purple yet.
                 altIf:()=>!isPurpleDay(), altText:'tut1-notyet'},
-    {id:'next1', tab:'plan', target:'[data-help="day"]', manual:true, look:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
+    {id:'next1', tab:'plan', target:()=>document.querySelector('[data-help="day"]')||document.querySelector('#stoic-title'), manual:true, look:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
   ],
 };
 const TUT={run:null,timer:null,L:null,pill:null,typed:{}};
@@ -1885,7 +1885,10 @@ function tutReplay(){
 }
 /* The small ? of a place: a tap explains it, right there and without closing or emptying anything.
    Someone new gets a dot on the ones not opened yet; an older account only the ?. */
+// Only for the first ten days logged: after that they are in the way, and every tour is still in 🎓.
+function helpOn(){return (STATE.history||[]).filter(h=>!h._gap).length<=10;}
 function helpBtn(id){
+  if(!helpOn())return document.createDocumentFragment();
   const o=STATE.planner&&STATE.planner.onboard;
   const b=bt('help-q'+(o&&!(o.tours&&o.tours[id])?' new':''),'?',e=>{
     e.stopPropagation();
@@ -2664,7 +2667,7 @@ en:{
   
  
   'tut1-end':'All done: your day is purple! 🟣\nThe more you finish, the better the color.',
-  'tut1-next':'That is all 💜\nNot sure about something? Tap its ?',
+  'tut1-next-old':'That is all 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'That is all 💜\nNot sure about something? Tap its ?',
   'tr-dcol':'Your color depends on how much you finish:\n🔴 less than half · 🟡 half\n🟢 almost all (85%) · 🟣 all\nA better color gives more points.','tr-dflag':'What matters most today? Give it the 🏁🏆🏁 tag: it becomes your Goal of the day.','tr-dtime':'Tap ⏱ on a task to time it. When you stop it, the task is done.','tr-points':'Your points: everything you do adds up here.',
   'tr-streak':'Streaks: days in a row doing something. The blue fire counts days without red. A red day resets it to zero.',
   'tr-sleep':'Write how long you slept, like 7h30m. Sleep adds points. A late night costs points.',
@@ -3051,7 +3054,7 @@ es:{
   
  
   'tut1-end':'¡Todo hecho: tu día es morado! 🟣\nEntre más terminas, mejor es tu color.',
-  'tut1-next':'Eso es todo 💜\n¿Algo no se entiende? Toca su ?',
+  'tut1-next-old':'Eso es todo 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Eso es todo 💜\n¿Algo no se entiende? Toca su ?',
   'tr-dcol':'Tu color depende de cuánto terminas:\n🔴 menos de la mitad · 🟡 la mitad\n🟢 casi todo (85%) · 🟣 todo\nMejor color, más puntos.','tr-dflag':'¿Qué es lo más importante hoy? Ponle el tag 🏁🏆🏁: es tu Meta del día.','tr-dtime':'Toca ⏱ en una tarea para medir tu tiempo. Al pararlo, queda hecha.','tr-points':'Tus puntos: todo lo que haces suma aquí.',
   'tr-streak':'Rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
   'tr-sleep':'Apunta cuánto dormiste, como 7h30m. Dormir suma puntos; desvelarte los quita.',

@@ -40,6 +40,8 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 
 ## Tours
 
+Los ? solo salen los primeros 10 días registrados. Después, los tours se abren desde 🎓.
+
 | Tour | Dónde está su ? | Pasos (ids) |
 |---|---|---|
 | Tu día `day` | En Plan, junto a «Recordatorios» | dCol (colores), dFlag (🏁🏆🏁), dTime (⏱) |
