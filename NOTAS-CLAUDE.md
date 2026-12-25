@@ -191,3 +191,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Manita bajo el nombre (`title-hint`): a los nuevos (menos de 7 días en el historial) les dice que ahí están idioma, modo claro y reglas, hagan o salten el tutorial. Se va al tocar el nombre una vez.
 - En inglés, «racha» es **streak**, nunca «run».
 - Inglés, correcciones de una tester nativa (2026-12-24): en botones «View», no «See»; «at a glance», no «in 1 minute».
+- Calendario de Diario (Juan, 2026-12-25): junto al 📓 sale la stoa de cada día, con la misma regla que la del título (`stoaOf`): morado = completa y morada (aunque se llegue desde 85% por la medalla 🏅 o por vacación); lo demás, las piezas que tocan según hechas/total.

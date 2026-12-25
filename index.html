@@ -378,6 +378,9 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 .cal-flag-ring{position:absolute;inset:0;border-radius:6px;border:2px solid gold;box-shadow:inset 0 0 8px rgba(255,200,0,.3),0 0 8px rgba(255,200,0,.4);pointer-events:none;z-index:2}
 .cal-flag-ico{position:absolute;top:1px;right:2px;font-size:14px;z-index:3;line-height:1}
 .cal-note{font-size:11px;line-height:1;margin-top:2px;pointer-events:none}   /* in the flow, under the points: the corners are the medal's and the flag's */
+.cal-stoa{display:inline-block;width:1.5em;height:1.35em;margin:0 .15em;vertical-align:-.2em}
+.cal-stoa.whole{--sa:#ddd6fe;--sb:#b9a5fb;--sc:#8b5cf6;--sd:#6d3fe0}
+body.light:not(.purple-day) .cal-stoa.whole{--sa:#a78bfa;--sb:#8b5cf6;--sc:#7c3aed;--sd:#5b21b6}
 .cal-medal{position:absolute;top:1px;left:2px;font-size:12px;z-index:3;line-height:1;filter:drop-shadow(0 0 4px rgba(255,255,255,.25))}
 /* A phone's cell is about 40px wide: taller cells, so the corner marks get a strip of their own above the number. */
 @media(max-width:480px){.cal-medal{font-size:9px;top:2px;left:1px}.cal-flag-ico{font-size:9px;top:2px;right:1px}.cal-c{aspect-ratio:.62;padding-top:9px}.cal-note{font-size:9px;margin-top:1px}}
@@ -2645,7 +2648,7 @@ en:{
   'tr-balance':'Your balance: what you earn against what you spend.',
   'tr-tl':'Where your time went. Tap a task to view each entry and fix it.',
   'tr-stats':'Records, charts and streaks.\nYour Wrapped too: your month or year as a video to share.',
-  'tr-month':'Every day keeps its color. Tap one to view it.',
+  'tr-month':'Every day keeps its color and the stoa you built. Tap one to view it.',
   'tr-diary':'Every day has a note. Write it here. It saves when you tap outside.',
   'tr-hist':'Forgot to log a day? Fix it with Edit History.',
   'tr-nlp':'Type the date in the name and the app understands it: "Call mom tomorrow 5pm".',
@@ -3032,7 +3035,7 @@ es:{
   'tr-balance':'Tu balanza: lo que suma contra lo que resta.',
   'tr-tl':'En qué se fue tu tiempo. Toca una tarea para ver cada vez, y ahí corregirla.',
   'tr-stats':'Récords, gráficas y rachas.\nTambién tu wrapped: tu mes o tu año en video, para compartir.',
-  'tr-month':'Cada día se queda pintado de su color. Toca uno para verlo.',
+  'tr-month':'Cada día guarda su color y la stoa que construiste. Toca uno para verlo.',
   'tr-diary':'Cada día tiene su nota. Se escribe aquí y se guarda al salir.',
   'tr-hist':'¿Olvidaste registrar un día? Editar Historial lo arregla.',
   'tr-nlp':'Escribe la fecha en el nombre y la app la entiende: «Llamar a mamá mañana 5pm».',
@@ -12346,8 +12349,12 @@ const stoaSvg=(from,to,again)=>`<svg class="stoa-svg${again?' again':''}" viewBo
 let _stoa={day:'',shown:0,aim:0},_ptr={x:0,y:0,at:0},_stoaFloatT=0;
 document.addEventListener('pointerdown',e=>{_ptr={x:e.clientX,y:e.clientY,at:Date.now()};},{capture:true,passive:true});
 function stoaLit(){
-  const d=STATE.today||{},done=d.completed||0,goal=d.target||0;
-  if(isPurpleDay())return STOA_PARTS.length;
+  const d=STATE.today||{};
+  return stoaOf(isPurpleDay(),d.completed||0,d.target||0);
+}
+// How much of its stoa a day built: today's by the name, and every day's in the calendar.
+function stoaOf(purple,done,goal){
+  if(purple)return STOA_PARTS.length;
   // The last piece waits for the purple: whole means purple, and nothing else does.
   return goal>0&&done>0?Math.max(1,Math.min(STOA_PARTS.length-1,Math.floor(done/goal*STOA_PARTS.length))):0;
 }
@@ -14636,11 +14643,16 @@ function renderCalendar(onPick){
         const val=isToday?liveToday.total:CALC.liveScore(entry,STATE.history);
         const pts=sp('cal-pts',String(val));pts.style.color=bg.txt;cell.appendChild(pts);
       }
-      // 📓 and 🏖️ share one line, so the second never drops below the cell.
+      // The stoa, 📓 and 🏖️ share one line, so none drops below the cell.
       const hasD=(STATE.diary[key]||'').trim(),hasV=isToday?STATE.today.vac:(entry&&entry.vac);
-      if(hasD||hasV){
+      const dn=isToday?STATE.today.completed||0:(entry&&entry.completedTasks)||0,gl=isToday?STATE.today.target||0:(entry&&entry.totalTasks)||0;
+      const built=stoaOf(status==='purple',dn,gl);
+      if(built||hasD||hasV){
         const nr=sp('cal-note',(hasD?'📓':'')+(hasV?'🏖️':''));
-        nr.title=[hasD?t('diary-has'):'',hasV?t('vac-lbl'):''].filter(Boolean).join(' · ');
+        if(built){
+          const st=sp('cal-stoa'+(status==='purple'?' whole':''),'');st.innerHTML=stoaSvg(0,built);nr.prepend(st);
+        }
+        nr.title=[built?'🏛️ '+dn+'/'+gl:'',hasD?t('diary-has'):'',hasV?t('vac-lbl'):''].filter(Boolean).join(' · ');
         nr.style.whiteSpace='nowrap';cell.appendChild(nr);
       }
       cell.onclick=()=>{STATE.calSel=key===STATE.calSel?null:key;build();if(onPick)onPick();};
@@ -17304,7 +17316,7 @@ function renderRules(onClose){
   const top=es?[
     ['👋 Stay Purple en 1 minuto',['1️⃣ Escribe lo que vas a hacer hoy.','2️⃣ Táchalo cuando lo termines. <b>Ganas puntos.</b>','3️⃣ ¿Te diste un gusto? Anótalo en Recompensas. <b>Gastas puntos.</b>','4️⃣ Mira tu color del día.','5️⃣ Vuelve mañana.','Los gustos no son malos. ¡Para eso son los puntos! 😊']],
     ['🧭 ¿Dónde está todo?',['📋 <b>Plan:</b> tus tareas y metas.','🏆 <b>Puntaje:</b> tus puntos, tu sueño, tu trabajo y tus gustos.','📊 <b>Estadísticas:</b> cómo vas.','📓 <b>Diario:</b> escribe lo que quieras.']],
-    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','Cada tarea pone una pieza de tu stoa y enciende el nombre. 🏛️','¿Día morado? La app se pinta de morado un minuto. Toca tu stoa completa para repetirlo. 💜','¿Pones tú el número en Puntaje? Se queda, si es mayor que tus tareas hechas.']],
+    ['🎨 Tu color de hoy',['Depende de cuántas tareas terminas:','🟣 todas · 🟢 casi todas (85%)','🟡 la mitad · 🔴 menos de la mitad','Cada tarea pone una pieza de tu stoa y enciende el nombre. En Diario se guarda la stoa de cada día. 🏛️','¿Día morado? La app se pinta de morado un minuto. Toca tu stoa completa para repetirlo. 💜','¿Pones tú el número en Puntaje? Se queda, si es mayor que tus tareas hechas.']],
     ['💰 Ganas puntos',[`✅ Terminar una tarea ${n('+'+TASK_PTS)}`,`🍅 Un pomodoro (25 minutos concentrado) ${n('+'+POM_PTS)}`,`💼 Trabajar ${n('+1')} por minuto`,`😴 Dormir ${n('+1')} por minuto`,`🌅 Rutina de la mañana ${n('+25')}`,`🏁 Todas tus metas del día ${n('+100')}`]],
     ['🤤 Gastas puntos',[...rw,'🌙 Desvelarte también resta.']],
     ['🔥 Rachas',['Una racha son días seguidos haciendo algo.','Entre más larga, más puntos te da.','Con los gustos es igual: cada día seguido cuesta más.']],
@@ -17312,7 +17324,7 @@ function renderRules(onClose){
   ]:[
     ['👋 Stay Purple at a glance',['1️⃣ Write down what you will do today.','2️⃣ Check it off when it is done. <b>You earn points.</b>','3️⃣ Had a treat? Log it under Rewards. <b>You spend points.</b>','4️⃣ See your color for the day.','5️⃣ Come back tomorrow.','Treats are not bad. That is what points are for! 😊']],
     ['🧭 Where is everything?',['📋 <b>Plan:</b> your tasks and goals.','🏆 <b>Score:</b> your points, sleep, work and treats.','📊 <b>Stats:</b> how you are doing.','📓 <b>Diary:</b> write anything you like.']],
-    ['🎨 Your color today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task adds a piece to your stoa and lights up the name. 🏛️','Purple day? The app turns purple for a minute. Tap your finished stoa to see it again. 💜','Did you type the number yourself in Score? It stays if it is higher than your finished tasks.']],
+    ['🎨 Your color today',['It depends on how many tasks you finish:','🟣 all of them · 🟢 almost all (85%)','🟡 half · 🔴 less than half','Every task adds a piece to your stoa and lights up the name. Your diary keeps the stoa of each day. 🏛️','Purple day? The app turns purple for a minute. Tap your finished stoa to see it again. 💜','Did you type the number yourself in Score? It stays if it is higher than your finished tasks.']],
     ['💰 You earn points',[`✅ Finish a task ${n('+'+TASK_PTS)}`,`🍅 One pomodoro (25 minutes of focus) ${n('+'+POM_PTS)}`,`💼 Work ${n('+1')} per minute`,`😴 Sleep ${n('+1')} per minute`,`🌅 Morning routine ${n('+25')}`,`🏁 All your goals of the day ${n('+100')}`]],
     ['🤤 You spend points',[...rw,'🌙 Staying up late costs points too.']],
     ['🔥 Streaks',['A streak is days in a row doing something.','The longer it is, the more points you get.','Treats work the same way: each day in a row costs more.']],

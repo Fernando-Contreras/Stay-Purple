@@ -12,7 +12,7 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 - La última burbuja de cualquier tour dice «Entendido».
 - La bienvenida (`hi`), la última burbuja (`next1`) y los tours no traen Pausar. `next1` tampoco trae Saltar.
 - Durante la parte 1 solo se ve el Plan: Puntaje, Estadísticas, Diario, pomodoro y lo demás aparecen al terminarla o saltarla (`FEATURE_STAGE`). Las Metas sí se ven. Si alguien la pausa y vuelve otro día, se abre todo.
-- Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario.
+- Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario. En el calendario, cada día guarda la stoa que construiste (morado = completa).
 - Solo la parte 1 se lanza sola (cuenta nueva o invitado). Al terminar o saltarla queda todo abierto.
 - **Ningún tour sale solo** (2026-12-24, un tester dijo que era mucho texto). Cada lugar tiene un **?** chiquito (`helpBtn(id)`): al tocarlo sale su explicación ahí mismo, sin cerrar ni borrar nada. Un puntito marca los que alguien nuevo no ha abierto; las cuentas viejas ven el ? sin puntito.
 - **Plan sencillo para los nuevos** (`onboard.simple`): solo el día y la lista. Metas, pomodoro, cronómetro, calendario, avisos, filtros, vistas y buscador están en «Ver más» (`onboard.more`, se recuerda). Mientras está cerrado no se esconden tareas por su hora. Las cuentas que ya existían no tienen `simple` y ven todo como siempre.
