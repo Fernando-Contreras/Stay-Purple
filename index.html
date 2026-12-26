@@ -5317,13 +5317,14 @@ function viewOrder(){
      which is ascending, where priority ran descending on a bigger number
      meaning louder. Sorting by the raw field would have put quadrant 4 —
      the one you are meant to drop — at the top of every list. */
+  const hour=(a,b)=>(a.time||'99').localeCompare(b.time||'99');
   return{
-    'date-asc':(a,b)=>a.due===b.due?((a.time||'99').localeCompare(b.time||'99')||quadRank(a)-quadRank(b)):a.due.localeCompare(b.due),
+    'date-asc':(a,b)=>a.due===b.due?(hour(a,b)||quadRank(a)-quadRank(b)):a.due.localeCompare(b.due),
     'date-desc':(a,b)=>a.due===b.due?((b.time||'').localeCompare(a.time||'')||quadRank(a)-quadRank(b)):b.due.localeCompare(a.due),
-    'prio':(a,b)=>quadRank(a)-quadRank(b)||a.due.localeCompare(b.due),
+    'prio':(a,b)=>quadRank(a)-quadRank(b)||a.due.localeCompare(b.due)||hour(a,b),
     // numeric:true so hand-numbered titles read 1, 2, 10 rather than 1, 10, 2,
     // and sensitivity:'base' so accents and case do not split the order.
-    'alpha':(a,b)=>(a.title||'').localeCompare(b.title||'',undefined,{numeric:true,sensitivity:'base'}),
+    'alpha':(a,b)=>(a.title||'').localeCompare(b.title||'',undefined,{numeric:true,sensitivity:'base'})||a.due.localeCompare(b.due)||hour(a,b),
   }[STATE.view.sort]||((a,b)=>a.due.localeCompare(b.due));
 }
 function subtasksOf(id){return reminders().filter(r=>r.parent===id);}
