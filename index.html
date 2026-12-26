@@ -5294,6 +5294,21 @@ function plannerTodayStats(){
 /* Subtasks are ordinary reminders that point at a parent, capped at two levels.
    They ride on the parent's date so they always sit with it in the same group,
    and ticking a parent ticks everything under it, the way Apple's do. */
+// The order picked on the list, for everything that lists tasks: the list itself and a task's own window.
+function viewOrder(){
+  /* Quadrant 1 leads, and the unassigned trail: the sort runs on quadRank,
+     which is ascending, where priority ran descending on a bigger number
+     meaning louder. Sorting by the raw field would have put quadrant 4 —
+     the one you are meant to drop — at the top of every list. */
+  return{
+    'date-asc':(a,b)=>a.due===b.due?(quadRank(a)-quadRank(b)||(a.time||'99').localeCompare(b.time||'99')):a.due.localeCompare(b.due),
+    'date-desc':(a,b)=>a.due===b.due?(quadRank(a)-quadRank(b)||(b.time||'').localeCompare(a.time||'')):b.due.localeCompare(a.due),
+    'prio':(a,b)=>quadRank(a)-quadRank(b)||a.due.localeCompare(b.due),
+    // numeric:true so hand-numbered titles read 1, 2, 10 rather than 1, 10, 2,
+    // and sensitivity:'base' so accents and case do not split the order.
+    'alpha':(a,b)=>(a.title||'').localeCompare(b.title||'',undefined,{numeric:true,sensitivity:'base'}),
+  }[STATE.view.sort]||((a,b)=>a.due.localeCompare(b.due));
+}
 function subtasksOf(id){return reminders().filter(r=>r.parent===id);}
 /* The subtasks still worth showing: a non-repeating one finished on an earlier
    day is done with and drops out — both from the family window and from the
@@ -8184,18 +8199,7 @@ function renderPlanner(){
      does — so a matching subtask is never stranded out of reach — and only
      the subtasks that pass are drawn beneath it. */
   // The chosen order applies to subtasks as well, sorted within their parent.
-  /* Quadrant 1 leads, and the unassigned trail: the sort runs on quadRank,
-     which is ascending, where priority ran descending on a bigger number
-     meaning louder. Sorting by the raw field would have put quadrant 4 —
-     the one you are meant to drop — at the top of every list. */
-  const order={
-    'date-asc':(a,b)=>a.due===b.due?(quadRank(a)-quadRank(b)||(a.time||'99').localeCompare(b.time||'99')):a.due.localeCompare(b.due),
-    'date-desc':(a,b)=>a.due===b.due?(quadRank(a)-quadRank(b)||(b.time||'').localeCompare(a.time||'')):b.due.localeCompare(a.due),
-    'prio':(a,b)=>quadRank(a)-quadRank(b)||a.due.localeCompare(b.due),
-    // numeric:true so hand-numbered titles read 1, 2, 10 rather than 1, 10, 2,
-    // and sensitivity:'base' so accents and case do not split the order.
-    'alpha':(a,b)=>(a.title||'').localeCompare(b.title||'',undefined,{numeric:true,sensitivity:'base'}),
-  }[V.sort]||((a,b)=>a.due.localeCompare(b.due));
+  const order=viewOrder();
   const F=STATE.view.tags||[];
   /* A timed reminder due today keeps quiet until its hour is actually close.
      Only today's own — a peeked or far-future day still shows its full
@@ -17879,8 +17883,10 @@ function renderTaskTreeModal(id){
        row only strikes through what was ticked *today* it came back looking
        untouched, asking to be ticked again every day. Ones ticked today stay,
        struck through, so a family still reads right for the rest of the day. */
-    const kids=liveSubtasksOf(r.id,tk).sort((a,b)=>a.due.localeCompare(b.due));
-    const doneN=kids.filter(k=>k.done||k.completedOn===tk).length;
+    // In the order picked on the list, with what is already ticked today at the end.
+    const isDone=k=>!!(k.done||k.completedOn===tk),order=viewOrder();
+    const kids=liveSubtasksOf(r.id,tk).sort((a,b)=>isDone(a)-isDone(b)||order(a,b));
+    const doneN=kids.filter(isDone).length;
     const hd=dv('rowb mb12');
     const lft=dv('row gap6');
     // A task with no subtasks is not a family; it is just this task, in full.
