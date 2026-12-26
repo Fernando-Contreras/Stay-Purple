@@ -107,4 +107,4 @@ Los textos de cada paso salen de las claves `tr-*`, `tut2-*`, `tut3-*`, `tour-*`
 ## Repaso del 2026-12-24
 - Los tours bajaron a menos de la mitad de pasos, una idea por burbuja. Nadie tiene que crear nada para aprender.
 - `goalMore` menciona 🪄 «Ponme una»; `statsIn`, el wrapped; `half` y `end`, la stoa junto al nombre. El cuadrante 4 dice «suéltala» en todos lados (antes, a veces «postérgala»).
-- El nombre es dorado y «Purple» se enciende morado un momento con cada tarea o pomodoro (`nameLit`).
+- El nombre es dorado y «Purple» late tres veces en morado con cada tarea o pomodoro (`nameLit`).

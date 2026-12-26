@@ -167,6 +167,10 @@ body.light{--card:#fff;--sa:#b9b6c3;--sb:#a09dab;--sc:#85828f;--sd:#6a6775}
 body.purple-day,body.light.purple-day{--card:rgba(29,20,58,.72);--stay:#a78bfa;--sa:#ddd6fe;--sb:#b9a5fb;--sc:#8b5cf6;--sd:#6d3fe0;--bl:var(--cp);--bo:var(--cp);--mood:1}
 body:is(.lit,.purple-day){--purp:#a78bfa}
 body.light.lit:not(.purple-day){--purp:#7c3aed}
+/* Three beats of purple, half a second each, and gold again (nameLit). The word
+   fades, not <body>: fading it from there restyles the whole page on every frame. */
+body.beat:not(.mood-shift){transition:none}
+body.beat .nm-purple{transition:color .14s ease}
 .nm-stay{color:var(--stay)}
 .nm-purple{color:var(--purp)}
 .mood-off{opacity:calc(1 - var(--mood,0))}
@@ -12541,9 +12545,20 @@ function purpleMoment(){
   purpleTint(true,true);lavRain();
   unawake(_purpleT);_purpleT=awake(()=>purpleTint(false,true),PURPLE_MS,true);
 }
-/* "Purple", lit for a moment. */
+/* "Purple" beats three times. Doing something again meanwhile starts the three over. */
 let _litT=0,_litSig=null;
-function nameLit(){document.body.classList.add('lit');unawake(_litT);_litT=awake(()=>document.body.classList.remove('lit'),2600);}
+function nameLit(){
+  const c=document.body.classList;
+  unawake(_litT);c.add('beat');
+  // With motion turned off it lights once and stays a moment.
+  if(balStill()){c.add('lit');_litT=awake(()=>c.remove('lit','beat'),1500);return;}
+  const step=n=>{
+    if(n>5){c.remove('lit','beat');return;}
+    c.toggle('lit',n%2===0);
+    _litT=awake(()=>step(n+1),n%2?200:300);
+  };
+  step(0);
+}
 function purpleAgain(){purpleMoment();stoaPaint(true);}
 /* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
    app in front of you: not for what was already so when it opened, nor for what arrives in the first
@@ -12551,7 +12566,7 @@ function purpleAgain(){purpleMoment();stoaPaint(true);}
 function dayMood(){
   barStuck();
   // Before coming in the name is lit, and it goes gold as the app opens.
-  if(!STATE.authed){document.body.classList.add('lit');_litSig=null;_moodFrom=0;_wasPurple=false;_stoa={day:'',shown:0,aim:0};unawake(_purpleT);purpleTint(false);return;}
+  if(!STATE.authed){unawake(_litT);document.body.classList.remove('beat');document.body.classList.add('lit');_litSig=null;_moodFrom=0;_wasPurple=false;_stoa={day:'',shown:0,aim:0};unawake(_purpleT);purpleTint(false);return;}
   if(document.hidden){stoaPaint();return;}
   if(!_moodFrom)_moodFrom=Date.now();
   const live=Date.now()-_tickAt<3000||Date.now()-_moodFrom>8000,on=isPurpleDay(),was=_wasPurple,lit=stoaLit();
