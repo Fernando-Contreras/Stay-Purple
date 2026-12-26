@@ -2575,7 +2575,7 @@ en:{
   'tpl-weekly-left':'{n} weekly goals left to complete.','tpl-weekly-left-1':'1 weekly goal left to complete.',
   'tpl-weekly-done':"You've completed all your weekly goals.",
   'tpl-weekly-plan':'Plan for doing so:',
-  'tpl-worked':'What worked today:','tpl-failed':'What did not work, and why:','tpl-dream':'I dreamed (optional):','sum-btn':'Copy the summary of this day','sum-title':'Day summary','sum-copy':'Copy','sum-copied':'Copied ✓','sum-copy-fail':'Could not copy: select it by hand',
+  'tpl-worked':'What worked today:','tpl-failed':'What did not work, and why:','tpl-dream':'I dreamed (optional):','sum-btn':'Copy the summary of this day','sum-title':'Day summary','sum-copy':'Copy','sum-copied-note':'Copied ✓ With your diary','sum-copied':'Copied ✓','sum-copy-fail':'Could not copy: select it by hand',
   'tpl-feel':'I feel / why:','tpl-feel-why':'Why?:',
   'tpl-cool':'Something cool I did:','tpl-improve':'Something I change tomorrow:',
   'tpl-summary':'Day summary (free):',
@@ -2962,7 +2962,7 @@ es:{
   'tpl-weekly-left':'Quedan {n} metas semanales por completar.','tpl-weekly-left-1':'Queda 1 meta semanal por completar.',
   'tpl-weekly-done':'Ya completaste todas tus metas semanales.',
   'tpl-weekly-plan':'Plan para lograrlo:',
-  'tpl-worked':'Qué funcionó hoy:','tpl-failed':'Qué no funcionó y por qué:','tpl-dream':'Soñé (opcional):','sum-btn':'Copiar el resumen del día','sum-title':'Resumen del día','sum-copy':'Copiar','sum-copied':'Copiado ✓','sum-copy-fail':'No se pudo copiar: selecciónalo a mano',
+  'tpl-worked':'Qué funcionó hoy:','tpl-failed':'Qué no funcionó y por qué:','tpl-dream':'Soñé (opcional):','sum-btn':'Copiar el resumen del día','sum-title':'Resumen del día','sum-copy':'Copiar','sum-copied-note':'Copiado ✓ Con tu diario','sum-copied':'Copiado ✓','sum-copy-fail':'No se pudo copiar: selecciónalo a mano',
   'tpl-feel':'Me siento / por qué:','tpl-feel-why':'¿Por qué?:',
   'tpl-cool':'Algo chido que hice:','tpl-improve':'Algo que cambio mañana:',
   'tpl-summary':'Resumen del día (libre):',
@@ -14907,14 +14907,27 @@ function copyText(text){
   if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text).then(()=>true,()=>fallback());
   return Promise.resolve(fallback());
 }
-/* The 📝: pressing it copies the day's summary, and while the pointer is over it
+/* The day as one text: its title, the summary and the whole note. A note open in the editor is read
+   as it stands there, unless nothing was typed: an untouched template is not a note. */
+function dayNote(key){
+  const ta=document.querySelector('.diary-area[data-dirty="1"]');
+  const v=ta&&ta.dataset.day===key?diaryValue(ta.parentElement):(STATE.diary||{})[key];
+  return{title:noteTitle(v).trim(),body:noteBody(v).trim()};
+}
+function dayCopyText(key,peek){
+  const n=dayNote(key);
+  if(peek&&n.body.length>220)n.body=n.body.slice(0,220).trim()+'…';
+  const sum=daySummaryText(key)||(n.title||n.body?key:'');
+  return[n.title,sum,n.body].filter(Boolean).join('\n\n');
+}
+/* The 📝: pressing it copies the day (summary, title and note), and while the pointer is over it
    (or a finger is held on it) a little card shows what is being copied. Let go and
    it is gone — there is no window to close. */
 let _sumTip=null;
 function sumTipHide(){if(_sumTip){_sumTip.remove();_sumTip=null;}}
 function sumTipShow(btn,key){
   sumTipHide();
-  const txt=daySummaryText(key);if(!txt)return;
+  const txt=dayCopyText(key,true);if(!txt)return;
   const tp=dv('');
   tp.style.cssText='position:fixed;z-index:200;max-width:min(340px,calc(100vw - 16px));white-space:pre-wrap;line-height:1.55;font-size:13px;'
     +'background:var(--sur);color:var(--t1);border:1px solid var(--b2);border-radius:12px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.45);pointer-events:none';
@@ -14924,9 +14937,10 @@ function sumTipShow(btn,key){
   tp.style.top=(r.bottom+8+h>window.innerHeight?Math.max(8,r.top-h-8):r.bottom+8)+'px';
 }
 function openDaySummary(key){
-  const txt=daySummaryText(key);
+  const txt=dayCopyText(key),n=dayNote(key);
   if(!txt){flashToast(t('no-data'));return;}
-  copyText(txt).then(ok=>flashToast(ok?t('sum-copied'):t('sum-copy-fail')));
+  // Said out loud when the note goes along: it is private, and this gets pasted somewhere.
+  copyText(txt).then(ok=>flashToast(t(!ok?'sum-copy-fail':n.title||n.body?'sum-copied-note':'sum-copied')));
 }
 function bindSummaryButton(btn,key){
   btn.onclick=()=>openDaySummary(key);
@@ -14960,7 +14974,7 @@ function renderDayPanel(){
     const eb=bt('btn-ghost btn-sm',t('edit-hist'),()=>{STATE.histDay=key;render();});
     eb.style.whiteSpace='nowrap';eb.dataset.tut='hist-edit';
     const acts=dv('row gap6');acts.style.marginLeft='auto';
-    if(key===todayKey()||histMap().get(key)){
+    if(key===todayKey()||histMap().get(key)||(STATE.diary||{})[key]){
       const sb_=bt('btn-ghost btn-sm','📝',()=>{});
       sb_.dataset.tut='day-summary';bindSummaryButton(sb_,key);acts.appendChild(sb_);
     }
