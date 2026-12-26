@@ -204,6 +204,8 @@ body.calm .glow::before,body.calm .glow::after{animation-play-state:paused}
 .glow::before,.glow::after{content:'';position:absolute;width:120vmax;height:120vmax;border-radius:50%;will-change:transform}
 .glow::before{left:-45vmax;top:-60vmax;background:radial-gradient(closest-side,rgba(139,92,246,.38),rgba(139,92,246,.14) 50%,transparent);animation:glowa 26s ease-in-out infinite alternate}
 .glow::after{right:-50vmax;bottom:-65vmax;background:radial-gradient(closest-side,rgba(192,132,252,.28),rgba(124,58,237,.12) 50%,transparent);animation:glowb 32s ease-in-out infinite alternate}
+.flash-p{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(139,92,246,.12) 30%,rgba(139,92,246,.55));animation:flashp 1.1s ease-out}
+@keyframes flashp{25%{opacity:1}100%{opacity:0}}
 @keyframes glowa{to{transform:translate(48vmax,14vmax)}}
 @keyframes glowb{to{transform:translate(-40vmax,-18vmax)}}
 @media(prefers-reduced-motion:reduce){.glow::before,.glow::after{animation:none}body,body.mood-shift,body.mood-shift .glow{transition:none}}
@@ -1282,6 +1284,8 @@ const TUT_STAGES={
                 altIf:()=>!isPurpleDay(), altText:'tut1-notyet'},
     // Logging one moves on by itself; Next is there for whoever wants none now.
     {id:'rew',  tab:'score', opens:['tabScore','rewards'], target:'[data-tut="rew-card"]', text:'tut1-rew', manual:true, soft:true, auto:()=>STATE.today.penalties.length},
+    // Whether one was logged or not: where to come back for it.
+    {id:'where', tab:'score', opens:['tabScore','rewards'], target:'[data-tut="tab-score"]', text:'tut1-where', manual:true, look:true},
     {id:'next1', tab:'plan', target:()=>document.querySelector('[data-help="day"]')||document.querySelector('#stoic-title'), manual:true, look:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
   ],
 };
@@ -1800,11 +1804,11 @@ function tutTick(){
   // On a big screen the tab bar sticks to the top, and what sits under it is lit but not seen.
   const bar=document.querySelector('.tabbar');
   const barB=bar&&!document.querySelector('.ovl')&&getComputedStyle(bar).position==='sticky'?bar.getBoundingClientRect():null;
-  const safe=barB&&barB.top<=1?barB.bottom-oy+8:0;
+  const safe=barB&&barB.top<=1&&!bar.contains(el)?barB.bottom-oy+8:0;
   // On a phone the tab bar is fixed at the bottom: what sits under it is hidden too, and a finger
   // aimed there lands on a tab and leaves the step. Such a target is scrolled up like one off screen.
   const barF=bar&&!document.querySelector('.ovl')&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
-  const low=barF&&barF.top-oy>vh/2?barF.top-oy-8:vh;
+  const low=barF&&barF.top-oy>vh/2&&!bar.contains(el)?barF.top-oy-8:vh;
   // A few tries: a tab change puts its own scroll back right after this one.
   // A target taller than the screen is fine once its top is in view: chasing its bottom made the page
   // pull up and down whenever the colour (and with it the card's height) changed.
@@ -2704,7 +2708,7 @@ en:{
   
  
   'day-purple':'It\'s a purple day ✨','day-purple-again':'Play it again',
-  'tut1-time':'Do just 2 minutes of the most important part.\nTap ⏱ to start.','tut1-rew':'Give yourself a reward for starting 🎁\n💊 Sugar, junk food, coffee, alcohol or other drugs.\n🌐 Social media, endless scrolling.\n💦 Alone or with whoever you like.\nLog it here. It costs points.','tut1-tick':'Go do it! This will wait here.\n2 minutes is enough. Then come back and check it off: the timer stops by itself.',
+  'tut1-time':'Do just 2 minutes of the most important part.\nTap ⏱ to start.','tut1-where':'Your rewards live here, in 🏆 Score.\nCome back whenever you want one.','tut1-rew':'Give yourself a reward for starting 🎁\n💊 Sugar, junk food, coffee, alcohol or other drugs.\n🌐 Social media, endless scrolling.\n💦 Alone or with whoever you like.\nLog it here. It costs points.','tut1-tick':'Go do it! This will wait here.\n2 minutes is enough. Then come back and check it off: the timer stops by itself.',
   
   
  
@@ -3091,7 +3095,7 @@ es:{
   
  
   'day-purple':'Hoy es día morado ✨','day-purple-again':'Verlo otra vez',
-  'tut1-time':'Haz solo 2 minutos de lo más importante.\nToca ⏱ para empezar.','tut1-rew':'Date una recompensa por haber empezado 🎁\n💊 Azúcar, comida chatarra, café, alcohol u otras drogas.\n🌐 Redes sociales, scroll sin fin.\n💦 A solas o con quien tú quieras.\nRegístrala aquí. Se paga con puntos.','tut1-tick':'¡Ve y hazlo! Aquí te espero.\nCon 2 minutos ya cumpliste. Luego regresa y táchalo: el cronómetro se detiene solo.',
+  'tut1-time':'Haz solo 2 minutos de lo más importante.\nToca ⏱ para empezar.','tut1-where':'Tus recompensas viven aquí, en 🏆 Puntaje.\nRegresa cuando se te antoje una.','tut1-rew':'Date una recompensa por haber empezado 🎁\n💊 Azúcar, comida chatarra, café, alcohol u otras drogas.\n🌐 Redes sociales, scroll sin fin.\n💦 A solas o con quien tú quieras.\nRegístrala aquí. Se paga con puntos.','tut1-tick':'¡Ve y hazlo! Aquí te espero.\nCon 2 minutos ya cumpliste. Luego regresa y táchalo: el cronómetro se detiene solo.',
   
   
  
@@ -12655,6 +12659,13 @@ function nameLit(opening){
   };
   wait();
 }
+// Each task done: the edges of the screen glow purple for a second. The whole app in purple is only for the purple day.
+function purpleFlash(){
+  if(balStill()||document.body.classList.contains('purple-day'))return;
+  document.querySelectorAll('.flash-p').forEach(x=>x.remove());
+  const e=document.createElement('div');e.className='flash-p';e.setAttribute('aria-hidden','true');
+  document.body.appendChild(e);awake(()=>e.remove(),1200);
+}
 function purpleAgain(){purpleMoment();stoaPaint(true);}
 /* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
    app in front of you: not for what was already so when it opened, nor for what arrives in the first
@@ -12672,7 +12683,9 @@ function dayMood(){
   if(!flying)stoaPaint();
   _wasPurple=on;
   const td=STATE.today||{},sig=todayKey()+'|'+((td.completed||0)+(td.pomodoros||0)),n0=_litSig&&_litSig.startsWith(todayKey())?+_litSig.split('|')[1]:null;
-  if(_litSig===null||(n0!==null&&live&&+sig.split('|')[1]>n0))flying?awake(nameLit,STOA_FLY_MS):nameLit(_litSig===null);
+  const did=n0!==null&&live&&+sig.split('|')[1]>n0;
+  if(_litSig===null||did)flying?awake(nameLit,STOA_FLY_MS):nameLit(_litSig===null);
+  if(did&&!on)awake(purpleFlash,flying?STOA_FLY_MS:0);
   _litSig=sig;
   if(on&&!was){
     if(live)awake(purpleMoment,flying?STOA_FLY_MS:0);

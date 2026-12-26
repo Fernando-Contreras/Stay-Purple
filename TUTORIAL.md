@@ -11,7 +11,7 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 - Con las reglas abiertas («Stay Purple») el tutorial se esconde; regresa al cerrarlas.
 - La última burbuja de cualquier tour dice «Entendido».
 - La bienvenida (`hi`), la última burbuja (`next1`) y los tours no traen Pausar. `next1` tampoco trae Saltar.
-- Durante la parte 1 solo se ve el Plan (y Puntaje en el paso `rew`): Puntaje, Estadísticas, Diario, pomodoro y lo demás aparecen al terminarla o saltarla (`FEATURE_STAGE`). Las Metas sí se ven. Si alguien la pausa y vuelve otro día, se abre todo.
+- Durante la parte 1 solo se ve el Plan (y Puntaje en los pasos `rew` y `where`): Puntaje, Estadísticas, Diario, pomodoro y lo demás aparecen al terminarla o saltarla (`FEATURE_STAGE`). Las Metas sí se ven. Si alguien la pausa y vuelve otro día, se abre todo.
 - Pestañas: Plan · Puntaje · Estadísticas · Diario. El calendario del mes, la nota de cada día y Editar Historial viven en Diario. En el calendario, cada día guarda la stoa que construiste (morado = completa).
 - Solo la parte 1 se lanza sola (cuenta nueva o invitado). Al terminar o saltarla queda todo abierto.
 - **Ningún tour sale solo** (2026-12-24, un tester dijo que era mucho texto). Cada lugar tiene un **?** chiquito (`helpBtn(id)`): al tocarlo sale su explicación ahí mismo, sin cerrar ni borrar nada. Un puntito marca los que alguien nuevo no ha abierto; las cuentas viejas ven el ? sin puntito.
@@ -28,7 +28,7 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 - **Repasar desde el 🎓 solo es leer** (`run.replay`): nada se puede tocar ni escribir, así que no crea ni cuenta nada. La primera burbuja lo dice y el título lleva «👀 Repaso». Los pasos que solo piden tocar algo (`act`) no salen. En Cuadrantes se muestran las cuatro cajas mientras se lee y luego vuelve la vista de antes.
 - Los tours de verdad tampoco crean nada, salvo la meta si se toca «Crear». Al terminar no redibujan: lo que la persona ya había escrito en el formulario se queda.
 
-## Parte 1 · Lo esencial (7 pasos)
+## Parte 1 · Lo esencial (8 pasos)
 
 Idea de Juan (2026-12-26): empezar de verdad algo postergado, 2 minutos, y premiarse por haber empezado.
 
@@ -40,6 +40,7 @@ Idea de Juan (2026-12-26): empezar de verdad algo postergado, 2 minutos, y premi
 | `tick` | tachar | ¡Ve y hazlo! Aquí te espero. ⏎ Con 2 minutos ya cumpliste. Luego regresa y táchalo: el cronómetro se detiene solo. *(se puede cerrar la app: al volver sigue aquí)* |
 | `end` | Siguiente | ¡Súper! Tu día es morado 🟣 ⏎ Es todo por hoy. Lo difícil era empezar. |
 | `rew` | registrar o Siguiente | Date una recompensa por haber empezado 🎁 y qué es 💊, 🌐 y 💦. *(abre Puntaje, solo con las recompensas: `opens`)* |
+| `where` | Siguiente | Tus recompensas viven aquí, en 🏆 Puntaje. ⏎ Regresa cuando se te antoje una. *(señala la pestaña)* |
 | `next1` | ¡Listo! | Explora el resto cuando quieras 💜 ⏎ ¿Dudas con una sección? Toca su ? *(señala el ? de Plan)* |
 
 ## Tours
