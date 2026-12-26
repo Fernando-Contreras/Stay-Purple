@@ -12590,17 +12590,25 @@ function purpleMoment(){
 }
 /* "Purple" beats three times. Doing something again meanwhile starts the three over. */
 let _litT=0,_litSig=null;
-function nameLit(){
+function nameLit(opening){
   const c=document.body.classList;
   unawake(_litT);c.add('beat');
   // With motion turned off it lights once and stays a moment.
   if(balStill()){c.add('lit');_litT=awake(()=>c.remove('lit','beat'),1500);return;}
+  /* A moment of gold first, once the page is painted and "Syncing…" is gone: the first of the three
+     used to go by underneath, and only two were seen. If it shows up halfway, the three start over. */
+  const veiled=()=>!!document.getElementById('sync-veil');let tries=0;
+  const wait=()=>{
+    c.remove('lit');
+    _litT=veiled()&&++tries<60?awake(wait,250):awake(()=>step(0),opening?400:120);
+  };
   const step=n=>{
     if(n>5){c.remove('lit','beat');return;}
+    if(veiled()&&tries<60){wait();return;}
     c.toggle('lit',n%2===0);
     _litT=awake(()=>step(n+1),n%2?200:300);
   };
-  step(0);
+  wait();
 }
 function purpleAgain(){purpleMoment();stoaPaint(true);}
 /* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
@@ -12619,7 +12627,7 @@ function dayMood(){
   if(!flying)stoaPaint();
   _wasPurple=on;
   const td=STATE.today||{},sig=todayKey()+'|'+((td.completed||0)+(td.pomodoros||0)),n0=_litSig&&_litSig.startsWith(todayKey())?+_litSig.split('|')[1]:null;
-  if(_litSig===null||(n0!==null&&live&&+sig.split('|')[1]>n0))flying?awake(nameLit,STOA_FLY_MS):nameLit();
+  if(_litSig===null||(n0!==null&&live&&+sig.split('|')[1]>n0))flying?awake(nameLit,STOA_FLY_MS):nameLit(_litSig===null);
   _litSig=sig;
   if(on&&!was&&live)awake(purpleMoment,flying?STOA_FLY_MS:0);
   if(!on&&was){unawake(_purpleT);purpleTint(false,live);}
