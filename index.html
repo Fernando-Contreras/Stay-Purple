@@ -9318,6 +9318,7 @@ function renderGoals(){
    STATE — a glance at your history opened for a second has no business
    syncing to the other device or surviving a reload. */
 let _goalDoneOpen={};
+const _goalMoved=new Set();
 function buildGoals(redraw){
   const wrap=dv('');
   const tk=todayKey();
@@ -9327,13 +9328,10 @@ function buildGoals(redraw){
   const grid=dv('g3');
   GOAL_KINDS.forEach(kind=>{
     const card=dv('card');
-    /* What counts toward the cap — open goals, plus a done one still inside the
-       period it was closed in — is not the same as what gets shown where. A
-       goal ticked off does not jump straight into the folded archive: it stays
-       right here, struck through, next to the open ones, for exactly as long
-       as goalsOf still counts it — which is to say, until the period it was
-       closed in actually rolls over. Only then does it drop into the "done"
-       toggle below, newest first, never hidden for good. */
+    /* A goal ticked off stays right here, struck through, for the day it was
+       finished, and the next day it drops into the "done" toggle below, newest
+       first, never hidden for good. goalsOf keeps counting it until its own
+       window ends: that is for the 3/8 counters, not for this list. */
     const capCount=goalsInProgress(kind);   // only the ones still in progress take a place
     const list=goals().filter(g=>g.kind===kind)
       .sort((a,b)=>(!!a.doneOn-!!b.doneOn)||(a.doneOn&&b.doneOn?b.doneOn.localeCompare(a.doneOn):0));
@@ -9347,9 +9345,10 @@ function buildGoals(redraw){
     card.appendChild(dv('xs dim mb10',
       `${GOAL_BASE[kind].toLocaleString()} × ${left} ${left===1?t('goal-day'):t('goal-days')} = <span class="ac w6">${(GOAL_BASE[kind]*left).toLocaleString()}</span>`));
 
-    const stillLive=new Set(goalsOf(kind).map(g=>g.id));
-    const openList=list.filter(g=>stillLive.has(g.id));
-    const doneList=list.filter(g=>!stillLive.has(g.id));
+    // One whose date is being moved with the arrows does not jump away under the finger.
+    const here=g=>!g.doneOn||g.doneOn===tk||_goalMoved.has(g.id);
+    const openList=list.filter(here);
+    const doneList=list.filter(g=>!here(g));
     if(!openList.length&&!doneList.length)card.appendChild(dv('xs dimmer ctr','—'));
     const box=dv('s6');
     // Built once, used for both the open rows below and the finished ones
@@ -9407,7 +9406,7 @@ function buildGoals(redraw){
           const d=new Date(g.doneOn+'T12:00:00');d.setDate(d.getDate()+n);
           const v=isoDate(d);
           if(v<floor||v>tk)return;
-          g.doneOn=v;g.points=goalPoints(g);g._ts=CLOCK.now();savePlanner();redraw();
+          _goalMoved.add(g.id);g.doneOn=v;g.points=goalPoints(g);g._ts=CLOCK.now();savePlanner();redraw();
         };
         const dr=dv('row gap4 mt2');dr.style.alignItems='center';
         dr.appendChild(sp('xs cg',`+${goalPoints(g).toLocaleString()} ·`));

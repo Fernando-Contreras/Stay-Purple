@@ -199,3 +199,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Si la zona se corrige y el día en mano queda en «mañana», `reopenDay` reabre el día cerrado (copia completa en `st_day_closed`, o el historial) y le suma lo registrado después. Nunca volver a escribir `today._date=tk` sobre un día de fecha futura sin pasar por ahí: borraba el día completo.
 - Al recibir un día más nuevo de otro aparato, de lo local solo pasan los ajustes: antes se colaban 🍅 y vacación de ayer.
 - `tzMismatch` pregunta en la barra de arriba; nunca cambia la zona solo.
+- Metas cumplidas (Juan, 2026-12-25): tachadas en la lista solo el día en que se cumplen; al siguiente pasan a «Terminadas». `goalsOf` las sigue contando hasta que acaba su plazo (contadores 3/8).
