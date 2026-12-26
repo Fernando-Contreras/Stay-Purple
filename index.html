@@ -458,6 +458,8 @@ body.light:not(.purple-day) .cal-stoa.whole{--sa:#a78bfa;--sb:#8b5cf6;--sc:#7c3a
 .tut-bub{position:fixed;pointer-events:auto;background:var(--sur3);color:var(--t1);border:1px solid var(--acb);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .tut-c{position:fixed;pointer-events:auto}
 .tut-tx{font-size:14px;line-height:1.45;white-space:pre-line}
+/* Room to scroll the rewards clear of the bubble that explains them. */
+body:has([data-step="rew"]){padding-bottom:300px}
 .tut-prog{height:4px;border-radius:4px;background:var(--b2);margin:-2px 0 10px;overflow:hidden}
 .tut-prog>div{height:100%;background:var(--ac);border-radius:4px;transition:width .3s}
 .tut-hd{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);margin-bottom:6px}
@@ -1175,7 +1177,13 @@ function onboardStage(){
   if(!noPastDays())return 99;
   return parseInt(o.stage)||99;
 }
-function featureOn(id){const need=FEATURE_STAGE[id];return need==null||onboardStage()>=need;}
+function featureOn(id){const need=FEATURE_STAGE[id];return need==null||onboardStage()>=need||tutOpens(id);}
+// A step of the first part may need a place that is still closed: open while the step lasts.
+function tutOpens(id){
+  const run=TUT.run;if(!run||run.replay||run.tour)return false;
+  const s=run.peek!=null?run.steps[run.peek]:tutActive(run);
+  return!!(s&&s.opens&&s.opens.includes(id));
+}
 function gate(el,feat){if(el)el.dataset.feat=feat;return el;}
 function applyFeatureGates(root){
   if(onboardStage()>=99)return;     // nothing is locked: leave the page alone
@@ -1257,17 +1265,21 @@ const tutGoalForm=()=>{
 };
 const tutGoalShut=()=>{_gaOpen.week=false;_gaType.week=null;render();};
 const TUT_STAGES={
-  /* Five bubbles and one real task: write it, tick it, and the day turns purple. Everything else
-     (tags, timers, colours, goals) waits behind the ? of its own place. */
+  /* One real thing, put off for days: write it, do two minutes of it with its own ⏱, tick it (which
+     stops the ⏱), and the day turns purple. Then a reward for having started. Everything else waits
+     behind the ? of its own place. It can be left halfway to go and do it: it waits at `tick`. */
   1:[
     {id:'hi',   tab:'plan', manual:true, btn:'tut-start', lang:true, text:'tut1-hi', done:c=>c.count()>0,
                 enter:()=>window.scrollTo(0,0)},
     // Writing and adding are one step: the light is on the name, and Add is right there to press.
     {id:'type', win:'showAddForm', target:'[data-tut="add-title"]', soft:true, enter:tutExample('tut1-ex1'), text:'tut1-type', done:c=>c.count()>=1},
+    {id:'time', act:true, tab:'plan', target:c=>c.nextTimer(), text:'tut1-time', latch:true, done:c=>c.timing()||c.doneN()>=1},
     {id:'tick', act:true, tab:'plan', target:c=>c.nextOpen(), text:'tut1-tick', latch:true, done:c=>c.doneN()>=1},
     {id:'end',  tab:'plan', target:'[data-tut="day-card"]', text:'tut1-end', manual:true, look:true,
                 // More than one task written and not all of them done: the day is not purple yet.
                 altIf:()=>!isPurpleDay(), altText:'tut1-notyet'},
+    // Logging one moves on by itself; Next is there for whoever wants none now.
+    {id:'rew',  tab:'score', opens:['tabScore','rewards'], target:'[data-tut="rew-card"]', text:'tut1-rew', manual:true, soft:true, auto:()=>STATE.today.penalties.length},
     {id:'next1', tab:'plan', target:()=>document.querySelector('[data-help="day"]')||document.querySelector('#stoic-title'), manual:true, look:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
   ],
 };
@@ -1354,15 +1366,18 @@ function tutCtx(run){
   // The same rule the day's colour uses (plannerTodayStats): ticked today and not waiting again today.
   const isDone=m=>{const tk=todayKey();const openNow=!m.done&&m.due&&m.due<=tk;
     return (doneCount(m,tk)>0||m.completedOn===tk||!!m.done)&&!openNow;};
+  const nextTask=()=>{
+    const open=mineAll().filter(r=>!isDone(r));
+    // The one already being timed is the one to tick.
+    return open.find(r=>tmOf(r.id))||open.find(r=>!r.flagged)||open[0];
+  };
   return{mineAll,count:()=>mineAll().length,
     newGoals:()=>goals().filter(g=>!run.known.has(g.id)).length,
     doneN:()=>mineAll().filter(isDone).length,
     // The plain task before the day's goal, so the colour climbs in the order the bubbles say.
-    nextOpen:()=>{
-      const open=mineAll().filter(r=>!isDone(r));
-      const m=open.find(r=>!r.flagged)||open[0];
-      return m&&document.querySelector('[data-tut-rem="'+m.id+'"]');
-    }};
+    nextOpen:()=>{const m=nextTask();return m&&document.querySelector('[data-tut-rem="'+m.id+'"]');},
+    nextTimer:()=>{const m=nextTask();return m&&document.querySelector('[data-tut-tm="'+m.id+'"]');},
+    timing:()=>mineAll().some(r=>tmOf(r.id))};
 }
 // A 'latch' step stays done once it has been: going to Score was the step, and coming
 // back from it (the next one) must not bring it back.
@@ -1597,6 +1612,7 @@ function tutEl(run,s){return s.target?(typeof s.target==='function'?s.target(run
 function tutPaint(step){
   const run=TUT.run,b=TUT.L.bub;
   b.replaceChildren();
+  TUT.L.dataset.step=step?step.id:'';
   const tx=document.createElement('div');tx.className='tut-tx';
   const row=document.createElement('div');row.className='tut-bt';
   const btn=(cls,label,fn)=>{const x=document.createElement('button');x.className=cls;x.textContent=label;x.onclick=fn;row.appendChild(x);};
@@ -2668,9 +2684,9 @@ en:{
   'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-skipped':'Done. Not sure about something? Tap its ?','tut-replay':'Tutorial','tut-replay-note':'This is a replay: you only read. Nothing is created.','tut-done-replay':'Done. Replay it under "Stay Purple".','tut-done-real':'Done. Replay it under "Stay Purple".','tut-paused':'Paused. Come back from "Stay Purple".','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Keep going','tut-later-toast':'See you tomorrow. Cannot wait? Tap "Stay Purple", then 🎓.','tut-wait':'There is more in Stay Purple: tomorrow, or now.','tut-wait-all':'Show everything',
   'help-tip':'What is this?','plan-more':'See more: goals, pomodoro, calendar…','plan-less':'See less','tut-p1':'The essentials','tutm-title':'Tutorial','tutm-sub':'Pick what you want explained.','tutm-see':'View','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-day':'In Plan, at the top','tutm-score':'In Score','tutm-vac':'In Score, 🏖️ button','tour-vac':'Vacation','tour-vac-note':'Vacation: you pay points and the day goes up one color.\nYour good streaks are safe, and rewards cost their base price.\nYou can only buy it with points you already have.','tutm-pomo':'In Plan','tutm-sw':'In Plan, under the Pomodoro','tutm-stats':'In Stats','tutm-goals':'In Plan: 📅 📈 🏆','tutm-diary':'In Diary','tutm-week':'In Plan, 📊 button','tutm-quad':'In your list, ✜ button','tutm-form':'When you add a task with ＋','tutm-cal':'In your list, 🕒 button','tutm-tags':'In Plan, above your tasks','tutm-select':'In your list, ☑ button','tutm-list':'In Plan, above your tasks','tutm-busy':'Finish or pause the tutorial that is open first.','tour-quad-1':'Your tasks in four boxes:\n🚨1️⃣ do it now · 👑2️⃣ schedule it\n🤖3️⃣ delegate it · 🤏🏼4️⃣ drop it\nTo move one, change its tag with ✏️.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
-  'tut1-notyet':'You are getting there!\nFinish them all and your day turns purple 🟣','tut1-hi':'Welcome to Stay Purple 💜\nYou have a list, and your day has a color.\nIt takes one minute.',
+  'tut1-notyet':'You are getting there!\nFinish them all and your day turns purple 🟣','tut1-hi':'Welcome to Stay Purple 💜\nLet us start that thing you keep putting off.\nJust 2 minutes.',
   
-  'tut1-type':'Write something you will do today, then tap "Add".','tut1-ex1':'Drink a glass of water 💧',
+  'tut1-type':'What do you keep putting off?\n📦 tidy up, ✉️ reply, 📞 book it…\nWrite it, then tap "Add".','tut1-ex1':'📦 Tidy the closet',
   
   
   
@@ -2686,12 +2702,12 @@ en:{
   
  
   'day-purple':'It\'s a purple day ✨','day-purple-again':'Play it again',
-  'tut1-tick':'Did you do it? Check it off.',
+  'tut1-time':'Do just 2 minutes of the most important part.\nTap ⏱ to start.','tut1-rew':'Give yourself a reward for starting 🎁\n💊 Sugar, junk food, coffee, alcohol or other drugs.\n🌐 Social media, endless scrolling.\n💦 Alone or with whoever you like.\nLog it here. It costs points.','tut1-tick':'Go do it! This will wait here.\n2 minutes is enough. Then come back and check it off: the timer stops by itself.',
   
   
  
-  'tut1-end':'All done: your day is purple! 🟣\nThe more you finish, the better the color.',
-  'tut1-next-old':'That is all 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'That is all 💜\nNot sure about something? Tap its ?',
+  'tut1-end':'Great! Your day is purple 🟣\nThat is all for today. Starting was the hard part.',
+  'tut1-next-old':'That is all 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'Explore the rest whenever you like 💜\nNot sure about a section? Tap its ?',
   'tr-dcol':'Your color depends on how much you finish:\n🔴 less than half · 🟡 half\n🟢 almost all (85%) · 🟣 all\nA better color gives more points.','tr-dflag':'What matters most today? Give it the 🏁🏆🏁 tag: it becomes your Goal of the day.','tr-dtime':'Tap ⏱ on a task to time it. When you stop it, the task is done.','tr-points':'Your points: everything you do adds up here.',
   'tr-streak':'Streaks: days in a row doing something. The blue fire counts days without red. A red day resets it to zero.',
   'tr-sleep':'Write how long you slept, like 7h30m. Sleep adds points. A late night costs points.',
@@ -3055,9 +3071,9 @@ es:{
   'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-skipped':'Listo. ¿Algo no se entiende? Toca su ?','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: solo lees. No se crea nada.','tut-done-replay':'Listo. Puedes repetirlo en «Stay Purple».','tut-done-real':'Listo. Puedes repetirlo en «Stay Purple».','tut-paused':'En pausa. Vuelve desde «Stay Purple».','tut-prev':'← Atrás','tut-got-it':'Entendido',
   'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca «Stay Purple» y 🎓.','tut-wait':'Hay más en Stay Purple: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
   'help-tip':'¿Qué es esto?','plan-more':'Ver más: metas, pomodoro, calendario…','plan-less':'Ver menos','tut-p1':'Lo esencial','tutm-title':'Tutorial','tutm-sub':'Elige qué quieres que te explique.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-day':'En Plan, arriba','tutm-score':'En Puntaje','tutm-vac':'En Puntaje, botón 🏖️','tour-vac':'Vacación','tour-vac-note':'Vacación: pagas puntos y el día sube un color.\nTus rachas buenas no se pierden y las recompensas van a precio base.\nSolo la compras con puntos que ya tienes.','tutm-pomo':'En Plan','tutm-sw':'En Plan, debajo del Pomodoro','tutm-stats':'En Estadísticas','tutm-goals':'En Plan: 📅 📈 🏆','tutm-diary':'En Diario','tutm-week':'En Plan, botón 📊','tutm-quad':'En tu lista, botón ✜','tutm-form':'Al agregar una tarea con ＋','tutm-cal':'En tu lista, botón 🕒','tutm-tags':'En Plan, arriba de tus tareas','tutm-select':'En tu lista, botón ☑','tutm-list':'En Plan, arriba de tus tareas','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tour-quad-1':'Tus tareas en cuatro cajas:\n🚨1️⃣ hazla ya · 👑2️⃣ agéndala\n🤖3️⃣ delégala · 🤏🏼4️⃣ suéltala\nPara mover una, cámbiale el tag con ✏️.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
-  'tut1-notyet':'¡Ahí vas!\nTermínalas todas y tu día se pinta de morado 🟣','tut1-hi':'Te damos la bienvenida a Stay Purple 💜\nTienes una lista, y tu día tiene un color.\nToma un minuto.',
+  'tut1-notyet':'¡Ahí vas!\nTermínalas todas y tu día se pinta de morado 🟣','tut1-hi':'Te damos la bienvenida a Stay Purple 💜\nVamos a empezar eso que llevas días postergando.\nSolo 2 minutos.',
   
-  'tut1-type':'Escribe algo que vas a hacer hoy y toca «Agregar».','tut1-ex1':'Tomar un vaso de agua 💧',
+  'tut1-type':'¿Qué llevas días postergando?\n📦 ordenar, ✉️ contestar, 📞 hacer una cita…\nEscríbelo y toca «Agregar».','tut1-ex1':'📦 Ordenar el clóset',
   
   
   
@@ -3073,12 +3089,12 @@ es:{
   
  
   'day-purple':'Hoy es día morado ✨','day-purple-again':'Verlo otra vez',
-  'tut1-tick':'¿Ya lo hiciste? Táchala.',
+  'tut1-time':'Haz solo 2 minutos de lo más importante.\nToca ⏱ para empezar.','tut1-rew':'Date una recompensa por haber empezado 🎁\n💊 Azúcar, comida chatarra, café, alcohol u otras drogas.\n🌐 Redes sociales, scroll sin fin.\n💦 A solas o con quien tú quieras.\nRegístrala aquí. Se paga con puntos.','tut1-tick':'¡Ve y hazlo! Aquí te espero.\nCon 2 minutos ya cumpliste. Luego regresa y táchalo: el cronómetro se detiene solo.',
   
   
  
-  'tut1-end':'¡Todo hecho: tu día es morado! 🟣\nEntre más terminas, mejor es tu color.',
-  'tut1-next-old':'Eso es todo 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Eso es todo 💜\n¿Algo no se entiende? Toca su ?',
+  'tut1-end':'¡Súper! Tu día es morado 🟣\nEs todo por hoy. Lo difícil era empezar.',
+  'tut1-next-old':'Eso es todo 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Explora el resto cuando quieras 💜\n¿Dudas con una sección? Toca su ?',
   'tr-dcol':'Tu color depende de cuánto terminas:\n🔴 menos de la mitad · 🟡 la mitad\n🟢 casi todo (85%) · 🟣 todo\nMejor color, más puntos.','tr-dflag':'¿Qué es lo más importante hoy? Ponle el tag 🏁🏆🏁: es tu Meta del día.','tr-dtime':'Toca ⏱ en una tarea para medir tu tiempo. Al pararlo, queda hecha.','tr-points':'Tus puntos: todo lo que haces suma aquí.',
   'tr-streak':'Rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
   'tr-sleep':'Apunta cuánto dormiste, como 7h30m. Dormir suma puntos; desvelarte los quita.',
@@ -5296,13 +5312,14 @@ function plannerTodayStats(){
    and ticking a parent ticks everything under it, the way Apple's do. */
 // The order picked on the list, for everything that lists tasks: the list itself and a task's own window.
 function viewOrder(){
-  /* Quadrant 1 leads, and the unassigned trail: the sort runs on quadRank,
+  /* By date, the hour decides within a day (no hour goes last) and the quadrant only breaks a tie.
+     Quadrant 1 leads, and the unassigned trail: the sort runs on quadRank,
      which is ascending, where priority ran descending on a bigger number
      meaning louder. Sorting by the raw field would have put quadrant 4 —
      the one you are meant to drop — at the top of every list. */
   return{
-    'date-asc':(a,b)=>a.due===b.due?(quadRank(a)-quadRank(b)||(a.time||'99').localeCompare(b.time||'99')):a.due.localeCompare(b.due),
-    'date-desc':(a,b)=>a.due===b.due?(quadRank(a)-quadRank(b)||(b.time||'').localeCompare(a.time||'')):b.due.localeCompare(a.due),
+    'date-asc':(a,b)=>a.due===b.due?((a.time||'99').localeCompare(b.time||'99')||quadRank(a)-quadRank(b)):a.due.localeCompare(b.due),
+    'date-desc':(a,b)=>a.due===b.due?((b.time||'').localeCompare(a.time||'')||quadRank(a)-quadRank(b)):b.due.localeCompare(a.due),
     'prio':(a,b)=>quadRank(a)-quadRank(b)||a.due.localeCompare(b.due),
     // numeric:true so hand-numbered titles read 1, 2, 10 rather than 1, 10, 2,
     // and sensitivity:'base' so accents and case do not split the order.
