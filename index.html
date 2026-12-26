@@ -2798,8 +2798,8 @@ en:{
   'rem-goal-for':'🎯 Helps with','rem-goal-none':'— No goal —',
   'wkgoal-none':'No goal scheduled',
   'nlp-use':'use as date and time (Enter)',
-  'push-title-on':'Task alerts are on for this device. Press to turn off.',
-  'push-title-off':'Turn on alerts for tasks with a time (this device)',
+  'clk-note':'As of {t} · still counting','push-title-on':'Alerts are on for this device: tasks with a time, and the stopwatch. Press to turn off.',
+  'push-title-off':'Turn on alerts: tasks with a time, and the stopwatch (this device)',
   'push-on':'Alerts are on. A test notification should arrive in a few seconds — if it does, a task with a time will notify you at that minute, even with the app closed.',
   'push-unsupported':'This browser cannot receive alerts. On iPhone, add Stay Purple to the Home Screen (Share → Add to Home Screen) and open it from there.',
   'push-needlogin':'Sign in first — alerts need your account.',
@@ -3185,8 +3185,8 @@ es:{
   'rem-goal-for':'🎯 Al servicio de','rem-goal-none':'— Sin meta —',
   'wkgoal-none':'Sin meta programada',
   'nlp-use':'usar como fecha y hora (Enter)',
-  'push-title-on':'Los avisos de tareas están prendidos en este aparato. Presiona para apagarlos.',
-  'push-title-off':'Prender avisos para las tareas con hora (este aparato)',
+  'clk-note':'Así ibas a las {t} · sigue contando','push-title-on':'Avisos prendidos en este aparato: tareas con hora y cronómetro. Presiona para apagarlos.',
+  'push-title-off':'Prender avisos: tareas con hora y cronómetro (este aparato)',
   'push-on':'Avisos prendidos. En unos segundos debe llegarte una notificación de prueba — si llega, una tarea con hora te avisará en ese minuto, aunque la app esté cerrada.',
   'push-unsupported':'Este navegador no puede recibir avisos. En iPhone, agrega Stay Purple a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí.',
   'push-needlogin':'Inicia sesión primero — los avisos necesitan tu cuenta.',
@@ -6424,6 +6424,32 @@ function keepAudioAwake(){
   const ctx=_ac;
   if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
 }
+/* ── The running clock, on the lock screen ──
+   A web page cannot tick there, so leaving the phone with a clock going shows what it read at that
+   moment, and coming back takes it away. Goes with the 🔔, and only on a phone: on a computer every
+   change of tab would show one. One at a time: old ones are closed first, because iOS does not
+   always replace by tag. */
+const CLOCK_TAG='stay-clock';
+let _swReg=null,_clkQ=Promise.resolve();
+if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(g=>{_swReg=g;clockNoteOff();}).catch(()=>{});   // kept at hand: leaving gives no time to look for it
+function clockNoteText(){
+  if(!workClockOn())return null;
+  const m=tmList().find(x=>x.running),r=m&&tmTask(m);
+  const at=new Date(CLOCK.now()).toLocaleTimeString(STATE.lang==='es'?'es-MX':'en-US',{timeZone:appTZ(),hour:'numeric',minute:'2-digit'});
+  return{title:'⏱ '+fmtHMS(Math.floor((m?tmMs(m):swMs())/1000))+(r?' · '+clip(r.title,60):''),body:t('clk-note').replace('{t}',at)};
+}
+async function clockNoteClear(){(await _swReg.getNotifications({tag:CLOCK_TAG})).forEach(n=>n.close());}
+function clockNoteOn(){
+  if(!_swReg||!pushOn()||!('Notification' in window)||Notification.permission!=='granted'||!matchMedia('(pointer:coarse)').matches)return;
+  const n=clockNoteText();if(!n)return;
+  _clkQ=_clkQ.then(async()=>{
+    await clockNoteClear().catch(()=>{});
+    if(!document.hidden)return;   // already back
+    await _swReg.showNotification(n.title,{body:n.body,tag:CLOCK_TAG,silent:true,icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',data:{url:'./'}});
+  }).catch(()=>{});
+}
+function clockNoteOff(){if(_swReg&&!document.hidden)_clkQ=_clkQ.then(clockNoteClear).catch(()=>{});}
+document.addEventListener('visibilitychange',()=>document.hidden?clockNoteOn():clockNoteOff());
 /* Asked at the moment you start a timer: a press, which is the only time the
    question is allowed to be asked, and the moment the answer starts mattering.
    Nothing in the app had ever asked before, so Notification.permission was
