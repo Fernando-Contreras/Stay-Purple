@@ -102,7 +102,7 @@ Los textos de cada paso salen de las claves `tr-*`, `tut2-*`, `tut3-*`, `tour-*`
 
 ## Las dos varitas 🪄 (2026-12-24)
 - Calendario del día: «🪄 Acomodar» llena el día completo (también hoy, no solo lo que queda), a la hora en que sueles hacer cada tarea y con lo que sueles tardar. Sin tareas sueltas, el botón dice «🪄 De otra forma» y reparte el día otra vez. Nunca mueve las horas puestas a mano ni las tareas que se repiten cada ciertas horas.
-- Metas: «🪄 Ponme una» escribe la meta automática que tienes más cerca. Otro toque, otra meta. Se puede deshacer en el aviso. No pone dos que sean el mismo esfuerzo (pomodoros y trabajo; metas del día y días sin rojo).
+- Metas: «🪄 Ponme una» escribe la meta automática que tienes más cerca. Otro toque, otra meta. Se puede deshacer en el aviso. No pone dos que sean el mismo esfuerzo (pomodoros y trabajo; metas del día y días sin rojo). En las semanales también propone darle más tiempo que de costumbre a tus tareas 🏁 que se repiten.
 
 ## Repaso del 2026-12-24
 - Los tours bajaron a menos de la mitad de pasos, una idea por burbuja. Nadie tiene que crear nada para aprender.

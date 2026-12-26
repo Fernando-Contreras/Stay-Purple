@@ -200,3 +200,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Al recibir un día más nuevo de otro aparato, de lo local solo pasan los ajustes: antes se colaban 🍅 y vacación de ayer.
 - `tzMismatch` pregunta en la barra de arriba; nunca cambia la zona solo.
 - Metas cumplidas (Juan, 2026-12-25): tachadas en la lista solo el día en que se cumplen; al siguiente pasan a «Terminadas». `goalsOf` las sigue contando hasta que acaba su plazo (contadores 3/8).
+- Varita de metas, más tiempo que de costumbre (Juan, 2026-12-25): solo semanal. `gaWeekHours` = promedio por semana de las últimas 4 (sin hoy; 2 días con tiempo mínimo). Cada tarea 🏁 que se repite tiene su idea (+10%, a la media hora de arriba); de las demás, solo la de más tiempo. Las 🏁 se alternan con los hábitos. `auto.w0` guarda el promedio para enseñarlo en la meta.
