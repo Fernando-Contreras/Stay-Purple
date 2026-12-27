@@ -243,3 +243,9 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 
 ## Ciudad: se probó y se quitó (2026-12-27)
 - Hubo una plana (e55f4d4) y una en 3D (7fac98a). A Juan no le gustó ninguna. No volver a ponerla sin modelos hechos por un artista.
+
+## Círculo de amigos (2026-12-27, idea de Jo)
+- Para prenderlo: correr `supabase/circle.sql` en el SQL Editor (tablas y permisos) y subir la función `circle-push` (avisos; usa los mismos secretos que `stoic-push`). Sin el SQL la app recibe 404 y no muestra nada; sin la función todo sirve menos los avisos.
+- Nadie lee las tablas directo: solo las funciones `circle_*`, que sacan quién pregunta de la sesión. Nunca mandar nombres de tareas, recompensas ni diario.
+- Un día en rojo todavía en curso se comparte gris (`none`), a propósito: sin pena ni competencia. Un círculo por persona, 8 máximo.
+- Las cuentas borradas se llevan lo suyo solas (`on delete cascade`).

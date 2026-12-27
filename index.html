@@ -1565,10 +1565,10 @@ function tutMarkDone(stages){
   tutSaveOnboard();
 }
 // Whatever a step left open, so the next thing is not behind it.
-const TUT_WINDOWS=['showGoals','showWeek','showCal','showStatsDetail','showRewards','showVac','showShop','histDay'];
+const TUT_WINDOWS=['showGoals','showWeek','showCal','showStatsDetail','showRewards','showVac','showShop','showCircle','histDay'];
 // The page each is drawn on. Opened from the other one it stays open unseen, and turns up
 // on top of whatever comes next when the page changes.
-const TUT_WIN_TAB={showGoals:'plan',showWeek:'plan',showCal:'plan',showStatsDetail:'stats',showRewards:'score',showVac:'score',showShop:'score',histDay:'diary'};
+const TUT_WIN_TAB={showGoals:'plan',showWeek:'plan',showCal:'plan',showStatsDetail:'stats',showRewards:'score',showVac:'score',showShop:'score',showCircle:'stats',histDay:'diary'};
 function tutCloseAll(){
   _addFormDirty=null;
   STATE.showAddForm=false;STATE.editingRem=null;STATE.selecting=false;STATE.addPrefill=null;STATE.calDay=null;STATE.swPick=false;
@@ -2999,7 +2999,7 @@ en:{
   'goal-earned':'earned from goals','goal-daily':'Goals to crush','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals of the day yet.',
   'cap-note':'Your positive streaks pay by square root — 100 days is ×{n} — so they never stop growing. Reward streaks too: ×{p} at 7 days, and still growing.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','kids-done':'✓ {t}: you finished its subtasks.','cnt-lbl':'Count up to','cnt-how-day':'At {n} it checks itself off. Tomorrow it starts from zero.','cnt-how-rep':'At {n} it checks itself off. Next time it starts from zero.','cnt-how':'At {n} it checks itself off.','cnt-unit':'of what? glasses','cnt-less':'One less','cnt-more':'Add','cnt-type':'Type how many','cnt-ask':'How many so far?','cnt-add':'How many do you want to add?','shop-title':'🛍️ Shop','shop-have':'your points. Buying spends them. The month still shows what you earned.','shop-buy':'Buy · {n}','shop-short':'{n} to go','shop-ok':'Buy {w} for {n} points?','shop-wants':'🎁 Treat list','shop-wants-sub':'Something you really want, at the price you choose. Get enough points and it is yours.','shop-want-ph':'What do you want? 🎧 Headphones','shop-price-ph':'Price in points','shop-s':'Small','shop-m':'Medium','shop-l':'Big','shop-sizes':'Small is about a week of your points. Medium, a month. Big, three months.','shop-save':'Save','shop-cancel':'Cancel','shop-add':'+ Add something you want','shop-got':'Bought ({n})','shop-yours':'🛍️ It is yours! You earned it.','shop-ice':'🧊 Freeze a streak','shop-ice-sub':'Buy it before you need it. If you miss a day, it saves that streak once, by itself. It costs 100 for each day of the streak.','shop-run':'{n} days','shop-run-1':'1 day','ice-last':'saved on {d}','ice-on':'🧊 Protected','ice-got':'🧊 Done. That streak is protected.','ice-none':'When you have a streak going, you can protect it here.','ice-saved':'🧊 Your ice saved your streak: {s}','shop-looks':'🎨 Looks','shop-looks-sub':'Buy it once and it is yours.','look-rain':'Purple day rain','look-stoa':'Your stoa','look-sound':'Sound when you check off','look-try':'Try it','look-on':'✓ In use','look-use':'Use','look-rain-base':'Lavender','look-rain-sakura':'Cherry blossom','look-rain-snow':'Snow','look-rain-leaf':'Autumn','look-stoa-base':'Marble','look-stoa-gold':'Gold','look-stoa-night':'Night','look-sound-base':'Classic','look-sound-drop':'Water drop','look-sound-wood':'Wood','look-sound-box':'Music box',
+  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','kids-done':'✓ {t}: you finished its subtasks.','cnt-lbl':'Count up to','cnt-how-day':'At {n} it checks itself off. Tomorrow it starts from zero.','cnt-how-rep':'At {n} it checks itself off. Next time it starts from zero.','cnt-how':'At {n} it checks itself off.','cnt-unit':'of what? glasses','cnt-less':'One less','cnt-more':'Add','cnt-type':'Type how many','cnt-ask':'How many so far?','cnt-add':'How many do you want to add?','cir-guest':'💜 You were invited to a circle of friends. You need an account to join.','cir-title':'Your circle','cir-start':'Start','cir-open':'Open','cir-you':'you','cir-why':'Invite up to 7 friends. You see how each other is doing and cheer.','cir-alone':'It is just you for now. Tap Open to invite someone.','cir-private':'Friends only see your name, color, tasks done and streak. Never your tasks, rewards or diary.','cir-invited':'You were invited to a circle of friends 💜','cir-login':'💜 You were invited to a circle of friends. Create your account or sign in to join.','cir-name':'Your name for friends','cir-join':'Join','cir-no':'No, thanks','cir-create':'Create my circle','cir-have':'Got an invite? Paste it here:','cir-paste':'Link or code','cir-invite':'📤 Invite a friend','cir-msg':'Join my circle on Stay Purple 💜','cir-copied':'Invite copied ✓','cir-rename':'Change my name','cir-leave':'Leave the circle','cir-leave-ask':'Leave the circle? Your friends will stop seeing how you are doing.','cir-rm':'Remove from the circle','cir-rm-ask':'Remove {n} from the circle? The old invite will stop working.','cir-cheer':'Cheer','cir-none':'Nothing shared yet','cir-purple':'Purple day! 💜','cir-full':'That circle is full (8 people).','cir-nocode':'That invite does not work. Ask for a new one.','cir-already':'You are already in a circle. Leave it first.','cir-noname':'Write your name first.','cir-offline':'It did not work. Check your internet and try again.','shop-title':'🛍️ Shop','shop-have':'your points. Buying spends them. The month still shows what you earned.','shop-buy':'Buy · {n}','shop-short':'{n} to go','shop-ok':'Buy {w} for {n} points?','shop-wants':'🎁 Treat list','shop-wants-sub':'Something you really want, at the price you choose. Get enough points and it is yours.','shop-want-ph':'What do you want? 🎧 Headphones','shop-price-ph':'Price in points','shop-s':'Small','shop-m':'Medium','shop-l':'Big','shop-sizes':'Small is about a week of your points. Medium, a month. Big, three months.','shop-save':'Save','shop-cancel':'Cancel','shop-add':'+ Add something you want','shop-got':'Bought ({n})','shop-yours':'🛍️ It is yours! You earned it.','shop-ice':'🧊 Freeze a streak','shop-ice-sub':'Buy it before you need it. If you miss a day, it saves that streak once, by itself. It costs 100 for each day of the streak.','shop-run':'{n} days','shop-run-1':'1 day','ice-last':'saved on {d}','ice-on':'🧊 Protected','ice-got':'🧊 Done. That streak is protected.','ice-none':'When you have a streak going, you can protect it here.','ice-saved':'🧊 Your ice saved your streak: {s}','shop-looks':'🎨 Looks','shop-looks-sub':'Buy it once and it is yours.','look-rain':'Purple day rain','look-stoa':'Your stoa','look-sound':'Sound when you check off','look-try':'Try it','look-on':'✓ In use','look-use':'Use','look-rain-base':'Lavender','look-rain-sakura':'Cherry blossom','look-rain-snow':'Snow','look-rain-leaf':'Autumn','look-stoa-base':'Marble','look-stoa-gold':'Gold','look-stoa-night':'Night','look-sound-base':'Classic','look-sound-drop':'Water drop','look-sound-wood':'Wood','look-sound-box':'Music box',
   'vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Vacation','vac-what':'Pay points and the day goes up one color: never red. Your good streaks are safe. Rewards cost their base price.','vac-2d':'2 days ago','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough: you have {n} points in total.','vac-rule':'Only bought with points you already have. Each day in a row costs 50% more. It adds what your streaks get back and part of what you save on rewards. It never gives you points for your treats. Bought on the day itself, the streaks are not charged. For older days: Edit history.','vac-ok':'🏖️ Vacation for {d}: it costs {n} points. Buy it?','vac-s-base':'Base','vac-s-rescue':'Streaks','vac-s-extra':'Rewards','vac-r-base':'Vacation price','vac-r-rescue':'Streaks it saves','vac-r-extra':'Part of what you save on rewards','vac-r-total':'Total','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks match.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day color',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
@@ -3391,7 +3391,7 @@ es:{
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
   'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa también: ×{p} a los 7 días, y siguen subiendo.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
-  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','kids-done':'✓ {t}: terminaste sus subtareas.','cnt-lbl':'Contar hasta','cnt-how-day':'Al llegar a {n} se tacha sola. Mañana vuelve y empieza de cero.','cnt-how-rep':'Al llegar a {n} se tacha sola. La próxima vez empieza de cero.','cnt-how':'Al llegar a {n} se tacha sola.','cnt-unit':'¿de qué? vasos','cnt-less':'Uno menos','cnt-more':'Sumar','cnt-type':'Escribir cuántos','cnt-ask':'¿Cuánto llevas?','cnt-add':'¿Cuánto quieres sumar?','shop-title':'🛍️ Tienda','shop-have':'tus puntos. Al comprar, bajan. El mes sigue diciendo lo que ganaste.','shop-buy':'Comprar · {n}','shop-short':'Te faltan {n}','shop-ok':'¿Comprar {w} por {n} puntos?','shop-wants':'🎁 Antojos','shop-wants-sub':'Algo que quieres de verdad, al precio que tú le pongas. Junta los puntos y es tuyo.','shop-want-ph':'¿Qué se te antoja? 🎧 Audífonos','shop-price-ph':'Precio en puntos','shop-s':'Chico','shop-m':'Mediano','shop-l':'Grande','shop-sizes':'Chico es como una semana de tus puntos. Mediano, un mes. Grande, tres meses.','shop-save':'Guardar','shop-cancel':'Cancelar','shop-add':'+ Agregar un antojo','shop-got':'Comprados ({n})','shop-yours':'🛍️ ¡Es tuyo! Te lo ganaste.','shop-ice':'🧊 Congelar una racha','shop-ice-sub':'Cómpralo antes de necesitarlo. Si fallas un día, salva esa racha una vez, solito. Cuesta 100 por cada día de la racha.','shop-run':'{n} días','shop-run-1':'1 día','ice-last':'te salvó el {d}','ice-on':'🧊 Protegida','ice-got':'🧊 Listo. Esa racha está protegida.','ice-none':'Cuando tengas una racha, aquí la puedes proteger.','ice-saved':'🧊 Tu hielo salvó tu racha: {s}','shop-looks':'🎨 Para tu app','shop-looks-sub':'Se compra una vez y es tuyo.','look-rain':'Lluvia del día morado','look-stoa':'Tu stoa','look-sound':'Sonido al tachar','look-try':'Probar','look-on':'✓ En uso','look-use':'Usar','look-rain-base':'Lavanda','look-rain-sakura':'Flor de cerezo','look-rain-snow':'Nieve','look-rain-leaf':'Otoño','look-stoa-base':'Mármol','look-stoa-gold':'Oro','look-stoa-night':'Noche','look-sound-base':'Clásico','look-sound-drop':'Gotita','look-sound-wood':'Madera','look-sound-box':'Cajita de música',
+  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','kids-done':'✓ {t}: terminaste sus subtareas.','cnt-lbl':'Contar hasta','cnt-how-day':'Al llegar a {n} se tacha sola. Mañana vuelve y empieza de cero.','cnt-how-rep':'Al llegar a {n} se tacha sola. La próxima vez empieza de cero.','cnt-how':'Al llegar a {n} se tacha sola.','cnt-unit':'¿de qué? vasos','cnt-less':'Uno menos','cnt-more':'Sumar','cnt-type':'Escribir cuántos','cnt-ask':'¿Cuánto llevas?','cnt-add':'¿Cuánto quieres sumar?','cir-guest':'💜 Te invitaron a un círculo de amigos. Necesitas una cuenta para unirte.','cir-title':'Tu círculo','cir-start':'Empezar','cir-open':'Abrir','cir-you':'tú','cir-why':'Invita hasta 7 amigos. Ven cómo va cada quien y se echan porras.','cir-alone':'Por ahora solo estás tú. Toca Abrir para invitar a alguien.','cir-private':'Tus amigos solo ven tu nombre, color, tareas hechas y racha. Nunca tus tareas, recompensas ni diario.','cir-invited':'Te invitaron a un círculo de amigos 💜','cir-login':'💜 Te invitaron a un círculo de amigos. Crea tu cuenta o entra para unirte.','cir-name':'Tu nombre para tus amigos','cir-join':'Unirme','cir-no':'No, gracias','cir-create':'Crear mi círculo','cir-have':'¿Te invitaron? Pega aquí la invitación:','cir-paste':'Enlace o código','cir-invite':'📤 Invitar a alguien','cir-msg':'Únete a mi círculo en Stay Purple 💜','cir-copied':'Invitación copiada ✓','cir-rename':'Cambiar mi nombre','cir-leave':'Salir del círculo','cir-leave-ask':'¿Salir del círculo? Tus amigos dejarán de ver cómo vas.','cir-rm':'Sacar del círculo','cir-rm-ask':'¿Sacar a {n} del círculo? La invitación anterior dejará de servir.','cir-cheer':'Echar porras','cir-none':'Todavía no comparte nada','cir-purple':'¡Día morado! 💜','cir-full':'Ese círculo ya está lleno (8 personas).','cir-nocode':'Esa invitación no sirve. Pide una nueva.','cir-already':'Ya estás en un círculo. Primero sal de ese.','cir-noname':'Primero escribe tu nombre.','cir-offline':'No se pudo. Revisa tu internet e intenta otra vez.','shop-title':'🛍️ Tienda','shop-have':'tus puntos. Al comprar, bajan. El mes sigue diciendo lo que ganaste.','shop-buy':'Comprar · {n}','shop-short':'Te faltan {n}','shop-ok':'¿Comprar {w} por {n} puntos?','shop-wants':'🎁 Antojos','shop-wants-sub':'Algo que quieres de verdad, al precio que tú le pongas. Junta los puntos y es tuyo.','shop-want-ph':'¿Qué se te antoja? 🎧 Audífonos','shop-price-ph':'Precio en puntos','shop-s':'Chico','shop-m':'Mediano','shop-l':'Grande','shop-sizes':'Chico es como una semana de tus puntos. Mediano, un mes. Grande, tres meses.','shop-save':'Guardar','shop-cancel':'Cancelar','shop-add':'+ Agregar un antojo','shop-got':'Comprados ({n})','shop-yours':'🛍️ ¡Es tuyo! Te lo ganaste.','shop-ice':'🧊 Congelar una racha','shop-ice-sub':'Cómpralo antes de necesitarlo. Si fallas un día, salva esa racha una vez, solito. Cuesta 100 por cada día de la racha.','shop-run':'{n} días','shop-run-1':'1 día','ice-last':'te salvó el {d}','ice-on':'🧊 Protegida','ice-got':'🧊 Listo. Esa racha está protegida.','ice-none':'Cuando tengas una racha, aquí la puedes proteger.','ice-saved':'🧊 Tu hielo salvó tu racha: {s}','shop-looks':'🎨 Para tu app','shop-looks-sub':'Se compra una vez y es tuyo.','look-rain':'Lluvia del día morado','look-stoa':'Tu stoa','look-sound':'Sonido al tachar','look-try':'Probar','look-on':'✓ En uso','look-use':'Usar','look-rain-base':'Lavanda','look-rain-sakura':'Flor de cerezo','look-rain-snow':'Nieve','look-rain-leaf':'Otoño','look-stoa-base':'Mármol','look-stoa-gold':'Oro','look-stoa-night':'Noche','look-sound-base':'Clásico','look-sound-drop':'Gotita','look-sound-wood':'Madera','look-sound-box':'Cajita de música',
   'vac-lbl':'🏖️ Vacación','src-vac':'Vacación','vac-title':'🏖️ Vacación','vac-what':'Paga puntos y el día sube un color: nunca es rojo. Tus rachas buenas no se pierden. Recompensas a precio base.','vac-2d':'Antier','vac-today':'Hoy','vac-yday':'Ayer','vac-buy':'Comprar · {n}','vac-undo':'Quitar','vac-have':'🏖️ Comprado · {n}','vac-short':'No te alcanza: tienes {n} puntos en total.','vac-rule':'Solo se compra con puntos que ya tienes. Cada día seguido cuesta 50% más. Se suma lo que salvan tus rachas y parte de lo que ahorras en recompensas. Nunca te regala puntos por tus gustos. Si la compras el mismo día, no pagas lo de las rachas. Para días más atrás: Editar historial.','vac-ok':'🏖️ Vacación para {d}: cuesta {n} puntos. ¿La compras?','vac-s-base':'Base','vac-s-rescue':'Rachas','vac-s-extra':'Recompensas','vac-r-base':'Precio de la vacación','vac-r-rescue':'Rachas que te salva','vac-r-extra':'Parte de lo que ahorras en recompensas','vac-r-total':'Total','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
   'src-rewards':'Recompensas','src-late':'Trasnoches','src-gaps':'Días sin registrar','src-none':'Registra unos días primero.',
   'goal-nudge':'Tus metas más grandes son tu brújula',
@@ -5061,7 +5061,7 @@ function isEditing(){
      unfinished action held entirely on screen — a redraw underneath it is the
      same interruption an overlay blinking out would be. */
   return ['taskTree','histDay','restoreList','showTZ','showRules','showSyncPanel','showGoals','showFlags',
-          'showAddForm','showRewards','selecting','showWeek','showTagMgr','showCal','swPick','swMove','showDelAcct','showDebug','showVac','showShop','showWrapped']
+          'showAddForm','showRewards','selecting','showWeek','showTagMgr','showCal','swPick','swMove','showDelAcct','showDebug','showVac','showShop','showCircle','showWrapped']
     .some(k=>STATE[k]);
 }
 /* The sync itself never waits — only the redraw does. What the cloud brought
@@ -13084,7 +13084,7 @@ function dayMood(){
   }
   if(!on&&was){unawake(_purpleT);purpleTint(false,live);}
 }
-function render(){drawPage();dayMood();}
+function render(){drawPage();dayMood();Circle.tick();}
 function drawPage(){
   document.documentElement.lang=STATE.lang==='es'?'es':'en';
   // What fell off the scale belongs to the Stats tab: it is swept up on leaving.
@@ -13765,6 +13765,7 @@ function renderLogin(){
     n.textContent=STATE.authNotice;
     card.appendChild(n);
   }
+  if(circleInvite()){const n=dv('card2 mt12 sm',t('cir-login'));n.style.cssText='border:1px solid var(--ac);padding:10px 12px';card.appendChild(n);}
   /* Trying it comes first: somebody sent here by a link wants to see it before giving an email, and this
      used to be under the whole form, off a phone's screen. What it costs is said right there: nothing is
      kept anywhere but this browser. */
@@ -14269,6 +14270,7 @@ function renderApp(){
   if(STATE.showRules)wrap.appendChild(renderRulesModal());
   if(STATE.showVac)wrap.appendChild(renderVacModal());
   if(STATE.showShop)wrap.appendChild(renderShopModal());
+  if(STATE.showCircle&&!Circle.off)wrap.appendChild(renderCircleModal());
   if(STATE.showWrapped)wrap.appendChild(renderWrappedModal());
   if(STATE.showDelAcct)wrap.appendChild(renderDelAcctModal());
   if(STATE.showDebug&&debugAllowed())wrap.appendChild(renderDebugModal());
@@ -14847,6 +14849,138 @@ function rainPic(id){const r=LOOKS.rain.find(x=>x.id===id);return r&&r.ic?emojiP
 
 const _want={id:'',title:'',price:'',open:false};
 let _wantsOld=false;
+/* ── The circle ──
+   Up to eight friends who see each other's color, tasks done and streak, and cheer. Everything goes through the
+   functions of supabase/circle.sql, which know who is asking; nothing with a name of a task ever leaves here.
+   Until that file is run on the server they answer 404 and nothing of this is shown. */
+const CHEERS=['💜','👏','🔥'];
+const Circle={
+  data:null,off:false,at:0,busy:false,err:'',
+  ready(){return !PRAC&&STATE.authed&&!this.off&&SB.init();},
+  async call(fn,args){
+    if(!this.ready()||!await SB.ensureFresh())throw new Error('offline');
+    let r;try{r=await fetch(`${SB.url}/rest/v1/rpc/circle_${fn}`,{method:'POST',headers:SB.headers(),body:JSON.stringify(args||{})});}catch(e){throw new Error('offline');}
+    const j=await r.json().catch(()=>null);
+    if(r.status===404){this.off=true;throw new Error('off');}
+    if(!r.ok)throw new Error((j&&j.message)||'offline');
+    this.at=Date.now();return this.data=j;
+  },
+  async load(){if(this.busy||!this.ready())return;this.busy=true;const was=JSON.stringify(this.data);try{await this.call('state');}catch(e){}this.busy=false;if(JSON.stringify(this.data)!==was)this.show();},
+  // Never under someone's fingers: a name being typed stays.
+  show(){if((STATE.tab==='stats'||STATE.showCircle)&&!isEditing())render();else if(STATE.showCircle&&!this.typing())render();},
+  typing(){const a=document.activeElement;return !!a&&/INPUT|TEXTAREA/.test(a.tagName);},
+  async act(fn,args){
+    if(this.busy)return false;this.busy=true;this.err='';let ok=true;
+    try{await this.call(fn,args);}catch(e){ok=false;this.err=e.message;}
+    this.busy=false;render();return ok;
+  },
+  // The notices are the server's to send; if that is not set up yet, the circle works without them.
+  ping(){SB.ensureFresh().then(()=>fetch(`${SB.url}/functions/v1/circle-push`,{method:'POST',headers:SB.headers()})).catch(()=>{});},
+  today(){
+    const d=STATE.today||{},st=CALC.status(d.target>0?Math.round((d.completed||0)/d.target*100):0,d.flagCompleted||false,d.vac);
+    const good=s=>s==='green'||s==='purple',h=histMap();let n=good(st)?1:0;
+    for(let k=dayAdd(todayKey(),-1);h.has(k)&&good(h.get(k).status);k=dayAdd(k,-1))n++;
+    // A day under way is not a red day: it just has not got there yet.
+    return{p_day:todayKey(),p_color:st==='red'?'none':st,p_done:d.completed||0,p_total:d.target||0,p_streak:n,p_lang:STATE.lang};
+  },
+  // Called on every draw; sends only what changed, a few seconds after the last change.
+  tick(){
+    if(!this.data||!this.data.in||!this.ready())return;
+    const sig=JSON.stringify(this.today());if(sig===this.sent||sig===this.wait)return;
+    this.wait=sig;clearTimeout(this.tm);
+    this.tm=setTimeout(async()=>{
+      this.wait='';if(!this.ready()||!this.data||!this.data.in)return;const a=this.today();
+      try{await this.call('share',a);this.sent=JSON.stringify(a);if(a.p_color==='purple')this.ping();this.show();}catch(e){}
+    },this.sent?6000:500);
+  }
+};
+const circleCode=s=>{const m=/[?&]circle=([0-9a-f]+)/i.exec(s)||/^\s*([0-9a-f]{12})\s*$/i.exec(s);return m?m[1].toLowerCase():'';};
+const circleInvite=v=>{try{if(v===undefined)return localStorage.getItem('st_circle_code')||'';if(v)localStorage.setItem('st_circle_code',v);else localStorage.removeItem('st_circle_code');}catch(e){}return'';};
+(()=>{const c=circleCode(location.search);if(!c)return;circleInvite(c);history.replaceState(null,'',location.pathname+location.hash);})();
+/* Looked at once on coming in, then only while Stats or its window is on screen: a few bytes a minute. */
+let _circleSeen=false;
+setInterval(()=>{
+  if(document.hidden||!_booted||PRAC||(TUT.run&&!TUT.run.paused))return;
+  if(STATE.authed&&guestChosen()&&circleInvite()&&!_circleSeen){_circleSeen=true;flashToast(t('cir-guest'),'OK',()=>{});return;}
+  if(!Circle.ready())return;
+  if(!_circleSeen){
+    _circleSeen=true;
+    Circle.load().then(()=>{const c=circleInvite();if(!c||!Circle.data)return;if(Circle.data.in){circleInvite('');return;}if(!document.querySelector('.ovl')&&!isEditing()){STATE.showCircle=true;render();}});
+  }else if((STATE.tab==='stats'||STATE.showCircle)&&Date.now()-Circle.at>60000)Circle.load();
+},1500);
+const circleErr=e=>t({'full':'cir-full','no-circle':'cir-nocode','already':'cir-already','no-name':'cir-noname'}[e]||'cir-offline');
+function circleRow(m){
+  const w=dv('');w.dataset.friend=m.id;w.style.cssText='background:var(--sur2);border:1px solid var(--b1);border-radius:12px;padding:10px 12px';
+  const top=dv('row gap8');top.style.alignItems='center';
+  const dot=sp('','');const today=m.day===todayKey(),col={purple:'#8b5cf6',green:'#22c55e',yellow:'#eab308'}[m.color];
+  dot.style.cssText='flex:0 0 14px;height:14px;border-radius:50%;background:'+(col||'var(--b3)')+(m.color==='purple'?';box-shadow:0 0 10px #8b5cf6':'');
+  const nm=dv('f1 w6');nm.style.cssText='min-width:0;overflow-wrap:anywhere';nm.textContent=m.name+(m.me?' ('+t('cir-you')+')':'');
+  top.appendChild(dot);top.appendChild(nm);
+  if(m.day){const s=sp('sm mo dim','');s.style.whiteSpace='nowrap';s.textContent=`${m.done}/${m.total}`+(m.streak>1?` · 🔥 ${m.streak}`:'');top.appendChild(s);}
+  w.appendChild(top);
+  const say=!m.day?t('cir-none'):m.color==='purple'?t('cir-purple'):'';
+  const old=m.day&&!today?capFirst(new Date(m.day+'T12:00:00').toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{weekday:'long'})):'';
+  if(say||old){const l=dv('xs dim mt4');l.textContent=[old,say].filter(Boolean).join(' · ');w.appendChild(l);}
+  const b=dv('row gap6 mt6');b.style.cssText+=';flex-wrap:wrap;align-items:center';
+  if(!m.me&&m.day)CHEERS.forEach(e=>{
+    const on=m.mine===e,x=bt('btn-ghost btn-sm',e,async()=>{hapticTap(12);if(await Circle.act('cheer',{p_member:m.id,p_emoji:on?'':e})&&!on)Circle.ping();});
+    x.setAttribute('aria-pressed',String(on));x.title=t('cir-cheer');if(on)x.style.cssText+=';background:var(--acd);border-color:var(--ac)';b.appendChild(x);
+  });
+  const got=(m.cheers||[]).filter(c=>m.me);
+  if(got.length){const l=sp('sm','');l.textContent=got.map(c=>c.emoji+' '+c.name).join('  ');b.appendChild(l);}
+  if(b.childNodes.length)w.appendChild(b);
+  return w;
+}
+function circleCard(){
+  const d=Circle.data;if(!d||Circle.off)return null;
+  const c=dv('card2 mt10');c.dataset.tut='circle-card';
+  const h=dv('rowb'),open=()=>{Circle.err='';STATE.showCircle=true;render();};h.appendChild(sp('md w7','👥 '+t('cir-title')));
+  h.appendChild(bt(d.in?'btn-ghost btn-xs':'btn-ac btn-xs',t(d.in?'cir-open':'cir-start'),open));c.appendChild(h);
+  if(!d.in){c.appendChild(dv('xs dim mt4',t('cir-why')));return c;}
+  const l=dv('s6 mt8');d.members.forEach(m=>l.appendChild(circleRow(m)));c.appendChild(l);
+  if(d.members.length<2)c.appendChild(dv('xs dim mt6',t('cir-alone')));
+  return c;
+}
+const _cir={name:'',code:''};
+async function circleShareLink(){
+  const url=location.origin+location.pathname+'?circle='+Circle.data.code,text=t('cir-msg');
+  if(navigator.share){try{await navigator.share({text,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  if(await copyText(text+' '+url))flashToast(t('cir-copied'));
+}
+function renderCircleModal(){
+  const close=()=>{STATE.showCircle=false;Circle.err='';render();};
+  const ov=dv('fi');ov.classList.add('ovl');closeOnBackdrop(ov,close);
+  const card=dv('card');card.style.cssText='max-width:460px;width:100%;margin:auto';card.dataset.tut='circle-win';ov.appendChild(card);
+  const hd=dv('rowb mb6');hd.appendChild(sp('ctit','👥 '+t('cir-title')));hd.appendChild(bt('btn-icon','✕',close));card.appendChild(hd);
+  const d=Circle.data;
+  const err=()=>{if(Circle.err)card.appendChild(dv('sm ng mt8',circleErr(Circle.err)));};
+  const field=(k,ph,max)=>{const i=ip('text','','',ph);i.value=_cir[k];i.maxLength=max;i.style.width='100%';i.oninput=()=>{_cir[k]=i.value;};return i;};
+  const wide=(cls,txt,go)=>{const b=bt(cls,txt,go);b.style.width='100%';return b;};
+  if(!d||!d.in){
+    const inv=circleInvite();
+    card.appendChild(dv('sm',t(inv?'cir-invited':'cir-why')));
+    card.appendChild(dv('xs dim mt6 mb10','🔒 '+t('cir-private')));
+    const n=field('name',t('cir-name'),24);n.dataset.cir='name';card.appendChild(n);
+    const need=()=>{if(_cir.name.trim())return true;Circle.err='no-name';render();return false;};
+    const join=async c=>{if(!need())return;if(!c){Circle.err='no-circle';return render();}const ok=await Circle.act('join',{p_code:c,p_name:_cir.name,p_lang:STATE.lang});if(ok||Circle.err==='no-circle'||Circle.err==='full'){circleInvite('');if(!ok)render();}};
+    if(inv){card.appendChild(wide('btn-ac mt8',t('cir-join'),()=>join(inv)));err();card.appendChild(wide('btn-ghost btn-sm mt8',t('cir-no'),()=>{circleInvite('');close();}));return ov;}
+    card.appendChild(wide('btn-ac mt8',t('cir-create'),()=>{if(need())Circle.act('create',{p_name:_cir.name,p_lang:STATE.lang});}));
+    card.appendChild(hr());card.appendChild(dv('xs dim mb6',t('cir-have')));
+    const r=dv('row gap8'),c=field('code',t('cir-paste'),200);c.dataset.cir='code';r.appendChild(c);r.appendChild(bt('btn-ghost btn-sm',t('cir-join'),()=>join(circleCode(_cir.code))));card.appendChild(r);err();
+    return ov;
+  }
+  const l=dv('s6');d.members.forEach(m=>{
+    const w=circleRow(m);
+    if(d.owner&&!m.me){const x=bt('btn-icon','🗑',()=>{if(confirm(t('cir-rm-ask').replace('{n}',()=>m.name)))Circle.act('remove',{p_member:m.id});});x.title=t('cir-rm');w.firstChild.appendChild(x);}
+    l.appendChild(w);
+  });card.appendChild(l);
+  if(d.members.length<8)card.appendChild(wide('btn-ac mt12',t('cir-invite'),circleShareLink));
+  err();card.appendChild(dv('xs dim mt8','🔒 '+t('cir-private')));card.appendChild(hr());
+  const me=d.members.find(m=>m.me)||{name:''},b=dv('row gap8');b.style.flexWrap='wrap';
+  b.appendChild(bt('btn-ghost btn-sm','✏️ '+t('cir-rename'),()=>{const v=prompt(t('cir-name'),me.name);if(v&&v.trim())Circle.act('rename',{p_name:v});}));
+  b.appendChild(bt('btn-ghost btn-sm',t('cir-leave'),async()=>{if(!confirm(t('cir-leave-ask')))return;clearTimeout(Circle.tm);if(await Circle.act('leave'))Circle.sent=Circle.wait='';}));
+  card.appendChild(b);return ov;
+}
 function renderShopModal(){
   const close=()=>{STATE.showShop=false;render();};
   const ov=dv('fi');ov.classList.add('ovl');closeOnBackdrop(ov,close);
@@ -17676,6 +17810,7 @@ function renderStats(total,sc){
   const headline=dv('card mt12');
   headline.appendChild(renderBalance(sc));
   headline.appendChild(topRow);
+  const cir=circleCard();if(cir)headline.appendChild(cir);
   _statsTop=headline;
 
   // Everything from here down is the DETAIL: every tile, every run, every
