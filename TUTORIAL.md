@@ -40,7 +40,7 @@ Idea de Juan (2026-12-26): empezar de verdad algo postergado, 2 minutos, y premi
 | `time` | tocar ⏱ | Haz solo 2 minutos de lo más importante. ⏎ Toca ⏱ para empezar. |
 | `tick` | tachar | ¡Ve y hazlo! Aquí te espero. ⏎ Con 2 minutos ya cumpliste. Luego regresa y táchalo: el cronómetro se detiene solo. *(se puede cerrar la app: al volver sigue aquí)* |
 | `end` | Siguiente | ¡Súper! Tu día es morado 🟣 ⏎ Es todo por hoy. Lo difícil era empezar. |
-| `rew` | registrar o Siguiente | Date una recompensa por haber empezado 🎁 y qué es 💊, 🌐 y 💦. *(abre Puntaje, solo con las recompensas: `opens`)* |
+| `rew` | registrar o Siguiente | Date una recompensa por haber empezado 🎁 y qué es ☕, 🌐 y 💦. *(abre Puntaje, solo con las recompensas: `opens`)* |
 | `where` | Siguiente | Tus recompensas viven aquí, en 🏆 Puntaje. ⏎ Regresa cuando se te antoje una. *(señala la pestaña)* |
 | `next1` | ¡Listo! | Explora el resto cuando quieras 💜 ⏎ ¿Dudas con una sección? Toca su ? *(señala el ? de Plan)* |
 
