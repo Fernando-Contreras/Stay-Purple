@@ -48,3 +48,9 @@ create extension if not exists pg_net;
 --       'x-cron-secret', '<CRON_SECRET>')
 --   );
 -- $$);
+
+-- pg_cron writes one row per run and never deletes them (about 1 MB a day). Running since 2026-12-26: every
+-- night at 09:00 UTC only the last 7 days are kept.
+-- select cron.schedule('limpiar-bitacora-cron', '0 9 * * *', $$
+--   delete from cron.job_run_details where start_time < now() - interval '7 days'
+-- $$);
