@@ -9374,7 +9374,7 @@ function renderWrappedModal(){
       end();if(!ov.isConnected)return;
       setPlay(false);
       if(r.dropped){show();return;}
-      if(parts.length)video=new File(parts,name,{type:'video/mp4'});
+      if(parts.length){video=new File(parts,name,{type:'video/mp4'});hapticBeat();}
       buttons();
       if(!video){noVid=true;buttons();say(t('wr-vid-no'),5000);}
       else if(canShare(video)){say('');share(video,true);}
@@ -9382,7 +9382,7 @@ function renderWrappedModal(){
     };
     r.start();setPlay(true);show();
   };
-  const go=n=>{const i=STATE.wrIdx+n;if(rec||i<0||i>=slides.length)return;STATE.wrIdx=i;show();};
+  const go=n=>{const i=STATE.wrIdx+n;if(rec||i<0||i>=slides.length)return;STATE.wrIdx=i;hapticTap(15);show();};
   /* The picture as wide as a phone's screen, its middle (where the words are, y 250–1580)
      centred between the controls. On a wide screen, whole and as tall as fits. */
   function fit(){
@@ -11250,7 +11250,7 @@ function calHold(el,e){
     el._calTouch=true;
     h.timer=setTimeout(()=>{
       h.armed=true;el._calArmed=true;el.classList.add('cal-held');
-      try{if(navigator.vibrate)navigator.vibrate(15);}catch(_){}
+      hapticTap(15);
     },CAL_HOLD_MS);
   }
   return h;
@@ -12827,6 +12827,8 @@ function stoaFly(from,to){
 const STOA_FLY_MS=950,PURPLE_MS=60000;
 function lavRain(){
   if(balStill())return;
+  // The first drops are felt, uneven like rain; a second shower on top of one adds none.
+  if(!document.querySelector('.lav-rain'))[250,520,700,1040,1260,1680,2150].forEach(ms=>awake(()=>hapticTap(12),ms));
   // Each call adds its own shower to the ones still falling; the limit is for an old phone.
   if(document.querySelectorAll('.lav-rain').length>=8)return;
   const n=110,box=document.createElement('div');box.className='lav-rain';box.setAttribute('aria-hidden','true');
@@ -12888,6 +12890,8 @@ function hapticTap(ms){
     document.head.appendChild(l);l.click();l.remove();
   }catch(_){}
 }
+// Two in a row, for something won or something ready.
+function hapticBeat(){hapticTap(35);awake(()=>hapticTap(60),240);}
 function purpleFlash(){
   if(balStill()||document.body.classList.contains('purple-day'))return;
   document.querySelectorAll('.flash-p').forEach(x=>x.remove());
@@ -13457,7 +13461,7 @@ function showGoalDone(g,tries){
   }
   ov.appendChild(card);
   document.body.appendChild(ov);
-  sndPlay('goal',g.kind);
+  sndPlay('goal',g.kind);hapticBeat();
   const close=()=>{if(!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>ov.remove(),620);};
   ov.onclick=close;
   setTimeout(close,fx.ms);
@@ -13481,7 +13485,7 @@ function showMilestone(m){
   }
   ov.appendChild(card);
   document.body.appendChild(ov);
-  sndPlay('medal',Math.max(0,MILESTONES.indexOf(tier)));
+  sndPlay('medal',Math.max(0,MILESTONES.indexOf(tier)));hapticBeat();
   // It leaves on its own; a click only asks it to leave sooner.
   const close=()=>{if(!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>ov.remove(),620);};
   ov.onclick=close;
@@ -16679,7 +16683,7 @@ function balanceData(sc){
    Kept outside the card, which is rebuilt whenever the app redraws. */
 const BAL_ROWS=[5,4,3,2],BAL_REST_MS=8000;
 const BAL_SLOTS=BAL_ROWS.flatMap((w,row)=>Array.from({length:w},(_,i)=>({row,x:(i-(w-1)/2)*12,y:43-row*8})));
-const BAL={n:{},pan:{},out:new Set(),backT:0,view:null};
+const BAL={n:{},pan:{},out:new Set(),backT:0,view:null,tapAt:0};
 const balStill=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function balSweep(){
   clearTimeout(BAL.backT);
@@ -16726,6 +16730,8 @@ function balDrop(icon,id,from){
     vy+=1500*dt;o.x+=vx*dt;o.y+=vy*dt;o.rot+=spin*dt;
     if(o.x<0){o.x=0;vx=-vx;}else if(o.x>wallR()){o.x=wallR();vx=-vx;}
     if(o.y>=floor){o.y=floor;
+      // Felt as it lands; two landing together are one.
+      if(!hits&&now-BAL.tapAt>70){BAL.tapAt=now;hapticTap(12);}
       if(++hits>=3||vy<140){o.put();clearInterval(o.timer);return;}
       vy=-vy*.38;vx*=.6;spin*=.5;}
     o.put();
@@ -16847,7 +16853,7 @@ function renderBalance(sc){
   const still=()=>{
     clearInterval(swing);hush();
     if(balStill()){swingTo(b.deg);return;}
-    leveling=true;
+    leveling=true;[400,750].forEach(ms=>setTimeout(()=>{if(box.isConnected)hapticTap(30);},ms));   // with the two rings
     const t0=Date.now(),LASTS=2600,ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     swing=setInterval(()=>{
       const ms=Date.now()-t0;
@@ -16890,6 +16896,7 @@ function renderBalance(sc){
     /* Pressed on the pivot there is no real "side": a pixel either way decided it, and in practice it
        always went the same way. So on the hub itself the side is a coin toss. */
     const onHub=m&&Math.hypot(ev.clientX-(m.a*cx+m.e),ev.clientY-(m.d*cy+m.f))<=m.a*10;
+    hapticTap(25);
     rock(onHub?(Math.random()<.5?-1:1):ev.clientX<mid.left+mid.width/2?-1:1);
     if(balStill())return;
     ICONS.forEach(icon=>{
