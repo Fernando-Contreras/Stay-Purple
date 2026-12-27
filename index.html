@@ -216,7 +216,7 @@ body.calm .glow::before,body.calm .glow::after{animation-play-state:paused}
 .pick-f{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pick-f button{flex:1 1 90px;min-height:44px}
 .flash-p{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(139,92,246,0) 45%,rgba(139,92,246,.38));animation:flashp 2s .12s ease-in-out}
-@keyframes flashp{15%{opacity:1}28%{opacity:.4}42%{opacity:.8}100%{opacity:0}}
+@keyframes flashp{15%{opacity:1}24%{opacity:.4}33%{opacity:.8}100%{opacity:0}}
 @keyframes glowa{to{transform:translate(48vmax,14vmax)}}
 @keyframes glowb{to{transform:translate(-40vmax,-18vmax)}}
 @media(prefers-reduced-motion:reduce){.glow::before,.glow::after{animation:none}body,body.mood-shift,body.mood-shift .glow{transition:none}}
@@ -12871,7 +12871,7 @@ function nameLit(opening){
     if(n>3){c.remove('lit','beat');return;}
     if(veiled()&&tries<60){wait();return;}
     c.toggle('lit',n%2===0);
-    _litT=awake(()=>step(n+1),[300,220,520,0][n]);
+    _litT=awake(()=>step(n+1),[240,120,500,0][n]);
   };
   wait();
 }
@@ -12893,7 +12893,7 @@ function purpleFlash(){
   document.querySelectorAll('.flash-p').forEach(x=>x.remove());
   const e=document.createElement('div');e.className='flash-p';e.setAttribute('aria-hidden','true');
   document.body.appendChild(e);awake(()=>e.remove(),2250);
-  awake(()=>hapticTap(35),200);awake(()=>hapticTap(60),720);   // and the hand feels the same two beats
+  awake(()=>hapticTap(35),200);awake(()=>hapticTap(60),560);   // and the hand feels the same two beats
 }
 function purpleAgain(){purpleMoment();stoaPaint(true);}
 /* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
@@ -12913,8 +12913,9 @@ function dayMood(){
   _wasPurple=on;
   const td=STATE.today||{},sig=todayKey()+'|'+((td.completed||0)+(td.pomodoros||0)),n0=_litSig&&_litSig.startsWith(todayKey())?+_litSig.split('|')[1]:null;
   const did=n0!==null&&live&&+sig.split('|')[1]>n0;
-  if(_litSig===null||did)flying?awake(nameLit,STOA_FLY_MS):nameLit(_litSig===null);
-  if(did&&!on)awake(purpleFlash,flying?STOA_FLY_MS:0);
+  // The heart beats while the piece flies to the stoa, not after it lands.
+  if(_litSig===null||did)nameLit(_litSig===null);
+  if(did&&!on)purpleFlash();
   _litSig=sig;
   if(on&&!was){
     if(live)awake(purpleMoment,flying?STOA_FLY_MS:0);
