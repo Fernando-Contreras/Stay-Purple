@@ -216,3 +216,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - El latido va al mismo tiempo que la pieza que vuela a la stoa, no después; entre un latido y otro, 0.36 s (Juan, 2026-12-27).
 - Vibra también en: lluvia de lavandas (goteo), balanza (toque, cada pieza al caer, los dos anillos del centro), medalla y meta cumplida (`hapticBeat`), cambiar de imagen y video listo en el Wrapped, y al levantar una tarea del calendario. No poner en cada botón: pierde chiste.
 - Metas (del día o largas) vibran con 3 pares de latidos, `hapticBeat(3)`. Tachar dentro de una ventana dispara la stoa, el latido y las tarjetas en ese momento (`_tickFx`), no al cerrarla.
+- Metas: una sola varita para las tres listas (`gaWand`), arriba; escoge semana, trimestre o año al azar. Día morado: en Plan dice «Ya hiciste todo lo de hoy» (o «Con esto basta» si quedan tareas) y 🎁 lleva a Recompensas.
