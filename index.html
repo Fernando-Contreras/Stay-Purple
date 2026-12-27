@@ -204,6 +204,17 @@ body.calm .glow::before,body.calm .glow::after{animation-play-state:paused}
 .glow::before,.glow::after{content:'';position:absolute;width:120vmax;height:120vmax;border-radius:50%;will-change:transform}
 .glow::before{left:-45vmax;top:-60vmax;background:radial-gradient(closest-side,rgba(139,92,246,.38),rgba(139,92,246,.14) 50%,transparent);animation:glowa 26s ease-in-out infinite alternate}
 .glow::after{right:-50vmax;bottom:-65vmax;background:radial-gradient(closest-side,rgba(192,132,252,.28),rgba(124,58,237,.12) 50%,transparent);animation:glowb 32s ease-in-out infinite alternate}
+.ovl.pick-ov{z-index:96}
+.pick{max-width:380px;width:100%;margin:auto}
+.pick-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;text-align:center}
+.pick-top button{flex:0 0 48px;height:44px;font-size:20px;padding:0}
+.pick-now{font-size:28px;font-weight:700;color:var(--ac);white-space:nowrap}
+.pick-g{display:grid;gap:5px;margin-top:4px}
+.pick-g.two{grid-template-columns:1fr 1fr}.pick-g.six{grid-template-columns:repeat(6,minmax(0,1fr))}.pick-g.seven{grid-template-columns:repeat(7,minmax(0,1fr))}
+.pick-c{min-height:40px;padding:0;border:1px solid var(--b2);border-radius:9px;background:var(--sur2);color:var(--t1);font-size:16px}
+.pick-c.now{border-color:var(--ac)}.pick-c.on{background:var(--ac);color:#111;font-weight:700}.pick-c:disabled{opacity:.3}
+.pick-f{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pick-f button{flex:1 1 90px;min-height:44px}
 .flash-p{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(139,92,246,.12) 30%,rgba(139,92,246,.55));animation:flashp 1.1s ease-out}
 @keyframes flashp{25%{opacity:1}100%{opacity:0}}
 @keyframes glowa{to{transform:translate(48vmax,14vmax)}}
@@ -2688,6 +2699,7 @@ en:{
   'set-streaks-t':'⚡ Set Historical Streaks','clear-ovr':'Clear all overrides',
   'set-streaks-info':'Set your real streak counts here — useful if you were tracking manually before using this app.','set-streaks-note':'Leave blank to use the calculated value. Press Enter to save. Enter 0 to clear an override.',
   'sync-title':'☁ Cloud Sync — Supabase','logged-in':'✅ Logged in — sync is active.',
+  'pick-clear':'Clear','pick-ok':'OK','pick-h':'Hour','pick-m':'Minutes',
   'pull-cloud':'Download from cloud','push-cloud':'Save to cloud',
   'add-later':'📅 It will show up on {d}.','add-later-rep':'📅 It starts on {d}.\n{r}','add-saved':'Saved for {d} ✓','log-out':'Log out',
   'email-lbl':'Email','pass-lbl':'Password','log-in':'Log In','sign-up':'Sign Up',
@@ -3076,6 +3088,7 @@ es:{
   'set-streaks-t':'⚡ Ajustar Rachas','clear-ovr':'Limpiar ajustes',
   'set-streaks-info':'Ajusta tus rachas reales aquí — útil si venías registrando manualmente antes de usar la app.','set-streaks-note':'Deja en blanco para usar el valor calculado. Presiona Enter para guardar. Pon 0 para quitar el ajuste.',
   'sync-title':'☁ Sincronización — Supabase','logged-in':'✅ Sesión activa — sincronizando.',
+  'pick-clear':'Quitar','pick-ok':'Listo','pick-h':'Hora','pick-m':'Minutos',
   'pull-cloud':'Descargar de la nube','push-cloud':'Guardar en la nube',
   'add-later':'📅 Te va a salir el {d}.','add-later-rep':'📅 Empieza el {d}.\n{r}','add-saved':'Guardado para el {d} ✓','log-out':'Cerrar sesión',
   'email-lbl':'Correo','pass-lbl':'Contraseña','log-in':'Iniciar sesión','sign-up':'Registrarse',
@@ -5038,7 +5051,71 @@ function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=nu
 function dv(c,h){return el('div',c,h)}
 // A button's label is always plain text: many carry a task, tag or goal someone typed.
 function bt(c,t,f){const b=el('button',c);if(t!=null)b.textContent=t;b.onclick=f;return b}
-function ip(t,c,v,p){const i=document.createElement('input');i.type=t;i.className=c;i.value=v??'';if(p)i.placeholder=p;return i}
+function ip(t,c,v,p){const i=document.createElement('input');i.type=t;i.className=c;i.value=v??'';if(p)i.placeholder=p;if(OWN_PICK&&(t==='date'||t==='time')){i.readOnly=true;i.onclick=()=>openPick(i);}return i}
+/* Android's own clock and calendar cut their last button off when the phone's text is large ("S" was all a
+   tester saw of "Set"), and nobody can tell that window is not ours. There a read-only box opens none of
+   them, and this one takes its place: it leaves the value in the box and says so, as the native one does. */
+const OWN_PICK=/Android/i.test(navigator.userAgent);
+function openPick(inp){
+  if(inp.disabled||document.querySelector('.pick-ov'))return;
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();   // the keyboard would cover it
+  const es=STATE.lang==='es',isTime=inp.type==='time',p2=n=>String(n).padStart(2,'0');
+  const ov=dv('ovl pick-ov'),panel=dv('card pick');ov.appendChild(panel);
+  const close=()=>ov.remove();
+  ov._close=close;ov.onclick=e=>{if(e.target===ov)close();};
+  const give=v=>{close();inp.value=v;['input','change'].forEach(n=>inp.dispatchEvent(new Event(n,{bubbles:true})));};
+  const cell=(l,on,fn)=>{const b=bt('pick-c'+(on?' on':''),l,fn);b.setAttribute('aria-pressed',on?'true':'false');return b;};
+  let body;
+  const foot=ok=>{
+    const f=dv('pick-f');
+    f.appendChild(bt('btn-ghost',t('pick-clear'),()=>give('')));
+    f.appendChild(bt('btn-ghost',t('cancel'),close));
+    if(ok)f.appendChild(bt('btn-ac',t('pick-ok'),ok));
+    return f;
+  };
+  if(isTime){
+    let[h,m]=(inp.value||p2((new Date(CLOCK.now()).getHours()+1)%24)+':00').split(':').map(Number);
+    const step=n=>{const x=(h*60+m+n+1440)%1440;h=Math.floor(x/60);m=x%60;draw();};
+    body=()=>{
+      const pm=h>=12,top=dv('pick-top');
+      top.appendChild(bt('btn-ghost','−',()=>step(-1)));
+      top.appendChild(sp('pick-now mo',(h%12||12)+':'+p2(m)+' '+(es?(pm?'p.m.':'a.m.'):(pm?'PM':'AM'))));
+      top.appendChild(bt('btn-ghost','+',()=>step(1)));
+      panel.appendChild(top);
+      const ap=dv('pick-g two');
+      [[es?'a.m.':'AM',false],[es?'p.m.':'PM',true]].forEach(([l,v])=>ap.appendChild(cell(l,pm===v,()=>{h=h%12+(v?12:0);draw();})));
+      panel.appendChild(ap);
+      panel.appendChild(dv('xs dimmer mt8',t('pick-h')));
+      const g=dv('pick-g six');for(let i=1;i<=12;i++)g.appendChild(cell(String(i),(h%12||12)===i,()=>{h=i%12+(h>=12?12:0);draw();}));panel.appendChild(g);
+      panel.appendChild(dv('xs dimmer mt8',t('pick-m')));
+      const q=dv('pick-g six');for(let i=0;i<60;i+=5)q.appendChild(cell(p2(i),m===i,()=>{m=i;draw();}));panel.appendChild(q);
+      panel.appendChild(foot(()=>give(p2(h)+':'+p2(m))));
+    };
+  }else{
+    let[y,mo]=(inp.value||todayKey()).split('-').map(Number);
+    const go=n=>{const d=new Date(y,mo-1+n,1);y=d.getFullYear();mo=d.getMonth()+1;draw();};
+    body=()=>{
+      const top=dv('pick-top');
+      const arrow=(l,n)=>{const b=bt('btn-ghost',l,()=>go(n));b.setAttribute('aria-label',l);return b;};
+      top.appendChild(arrow('‹',-1));
+      top.appendChild(sp('w7',capFirst(new Date(y,mo-1,1,12).toLocaleDateString(es?'es-MX':'en-US',{month:'long',year:'numeric'}))));
+      top.appendChild(arrow('›',1));
+      panel.appendChild(top);
+      const g=dv('pick-g seven'),wn=weekdayNames();
+      for(let i=1;i<=7;i++)g.appendChild(dv('xs dimmer ctr',wn[i%7]));
+      for(let i=(new Date(y,mo-1,1).getDay()+6)%7;i>0;i--)g.appendChild(dv(''));
+      for(let d=1,n=new Date(y,mo,0).getDate();d<=n;d++){
+        const k=y+'-'+p2(mo)+'-'+p2(d),b=cell(String(d),k===inp.value,()=>give(k));
+        if(k===todayKey())b.classList.add('now');
+        if((inp.min&&k<inp.min)||(inp.max&&k>inp.max))b.disabled=true;
+        g.appendChild(b);
+      }
+      panel.appendChild(g);panel.appendChild(foot());
+    };
+  }
+  const draw=()=>{panel.replaceChildren();body();};
+  draw();document.body.appendChild(ov);
+}
 function sk(c,opts,v){const s=document.createElement('select');s.className=c;opts.forEach(([ov,l])=>{const o=document.createElement('option');o.value=ov;o.textContent=l;if(ov===v)o.selected=true;s.appendChild(o);});return s}
 function sp(c,t){const s=el('span',c);if(t!==undefined)s.textContent=t;return s}
 /* Closing an overlay by pressing the page behind it, without closing it when

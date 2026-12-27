@@ -204,3 +204,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Cronómetro en la pantalla bloqueada (`clockNoteOn/Off`): al salir de la app en un teléfono con 🔔 prendida, una notificación dice cuánto llevaba. No avanza (una página web no puede); se quita al volver.
 - Portada (`#splash`, dentro de `#root`): sale desde el primer instante y el primer `render()` la quita. Las de `icons/splash/` son las de arranque del iPhone, una por tamaño de pantalla; si cambia el logo o el nombre, hay que rehacerlas.
 - Destello (Juan, 2026-12-26): con cada tarea o pomodoro las orillas brillan en morado un segundo (`purpleFlash`), además del parpadeo de «Purple». Toda la app morada es solo para el día morado.
+- Fecha y hora en Android (Jo, 2026-12-27): la ventana del sistema corta sus botones con letra grande. Ahí `ip('date')` e `ip('time')` abren la nuestra (`openPick`); en iPhone y compu sigue la del sistema. Crear siempre estos campos con `ip()`.
