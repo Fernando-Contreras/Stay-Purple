@@ -212,3 +212,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Supabase (2026-12-26): la bitácora de pg_cron (cron.job_run_details) crecía 1 MB al día sin borrarse. Con permiso de Juan se borró lo de más de 7 días y quedó la tarea nocturna limpiar-bitacora-cron (ver supabase/push.sql). Los respaldos diarios (stoic_backups) no se borran nunca.
 - **Práctica del tutorial** (2026-12-26): mientras `PRAC` existe, `STATE` es una copia y lo real espera en `PRAC.real`. `S.set` no escribe las llaves de `PRAC_KEYS` y `SB` no sube, no baja ni respalda. Si agregas una parte nueva de datos a `STATE` o un guardado directo con `localStorage`/`SB`, súmalo a `PRAC_PARTS`/`PRAC_KEYS`. Se entra con `pracIn` y se sale con `pracOut`.
 - Juan no quiere botón de «empezar de cero» (2026-12-26).
+- Latido (Juan, 2026-12-27): «Purple» y las orillas laten DOS veces, juntos, como un corazón (pum-pum). Ya no son tres. Se le dice latido, no parpadeo.

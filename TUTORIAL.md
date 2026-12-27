@@ -113,6 +113,6 @@ Los textos de cada paso salen de las claves `tr-*`, `tut2-*`, `tut3-*`, `tour-*`
 ## Repaso del 2026-12-24
 - Los tours bajaron a menos de la mitad de pasos, una idea por burbuja. Nadie tiene que crear nada para aprender.
 - `goalMore` menciona 🪄 «Ponme una»; `statsIn`, el wrapped; `half` y `end`, la stoa junto al nombre. El cuadrante 4 dice «suéltala» en todos lados (antes, a veces «postérgala»).
-- El nombre es dorado y «Purple» late tres veces en morado con cada tarea o pomodoro (`nameLit`).
+- El nombre es dorado y «Purple» late dos veces, como un corazón, en morado con cada tarea o pomodoro (`nameLit`).
 
 **Dejar listas tareas para otro día** (2026-12-27, duda de Jo): no va en el tutorial. Al elegir una fecha futura, el formulario dice ahí mismo cuándo sale y cada cuánto se repite (`add-later`), y al agregarla sale «Guardado para el…». El ? del formulario (`fRep`) también lo cuenta.
