@@ -5966,7 +5966,12 @@ function toggleReminder(id,forceDone){
   setDone(r,tk,on);
   _tickAt=on?Date.now():0;
   savePlanner();
+  /* Inside a window only the window is drawn again, and the piece of the stoa, the beat and the day's card
+     waited for it to close. They belong to the tick, wherever it was made. */
+  clearTimeout(_tickFx);
+  _tickFx=setTimeout(()=>{if(STATE.authed&&document.querySelector('.ovl')){checkMilestone();checkDayFlame();dayMood();}},0);
 }
+let _tickFx=0;
 /* Put a finished reminder back on the list. toggleReminder cannot do this: it
    asks whether the thing was ticked TODAY, so on something closed last week it
    reads as "not done yet" and marks it done all over again. */
@@ -12891,13 +12896,18 @@ function hapticTap(ms){
   }catch(_){}
 }
 // Two in a row, for something won or something ready.
-function hapticBeat(){hapticTap(35);awake(()=>hapticTap(60),240);}
+// Finishing a goal is three of those, and the tick's own beat keeps quiet meanwhile.
+let _beatTill=0;
+function hapticBeat(pairs=1){
+  if(pairs>1)_beatTill=Date.now()+pairs*800;
+  for(let i=0;i<pairs;i++){awake(()=>hapticTap(35),i*800);awake(()=>hapticTap(60),i*800+240);}
+}
 function purpleFlash(){
   if(balStill()||document.body.classList.contains('purple-day'))return;
   document.querySelectorAll('.flash-p').forEach(x=>x.remove());
   const e=document.createElement('div');e.className='flash-p';e.setAttribute('aria-hidden','true');
   document.body.appendChild(e);awake(()=>e.remove(),2250);
-  awake(()=>hapticTap(35),200);awake(()=>hapticTap(60),560);   // and the hand feels the same two beats
+  if(Date.now()>=_beatTill){awake(()=>hapticTap(35),200);awake(()=>hapticTap(60),560);}   // and the hand feels the same two beats
 }
 function purpleAgain(){purpleMoment();stoaPaint(true);}
 /* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
@@ -13419,7 +13429,7 @@ function showDayFlame(o){
   }
   ov.appendChild(card);
   document.body.appendChild(ov);
-  if(candle)sndPlay('flame',n);else sndPlay('flag');
+  if(candle)sndPlay('flame',n);else{sndPlay('flag');hapticBeat(3);}
   const close=()=>{if(!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>ov.remove(),620);};
   ov.onclick=close;
   setTimeout(close,flag?3200:2800);
@@ -13461,7 +13471,7 @@ function showGoalDone(g,tries){
   }
   ov.appendChild(card);
   document.body.appendChild(ov);
-  sndPlay('goal',g.kind);hapticBeat();
+  sndPlay('goal',g.kind);hapticBeat(3);
   const close=()=>{if(!ov.isConnected)return;ov.classList.add('out');setTimeout(()=>ov.remove(),620);};
   ov.onclick=close;
   setTimeout(close,fx.ms);
