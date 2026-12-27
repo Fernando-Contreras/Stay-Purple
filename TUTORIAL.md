@@ -25,7 +25,8 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 - Tour de Metas (2026-12-24, idea de Juan): 3 pasos y nada que escribir. `goalAdd` trae la meta ya llena y automática («6 días sin rojo»; si a la semana le queda 1 día, «Dormir 7 h»): solo se puede tocar «Crear», o Siguiente para no crearla. `tutGoalForm` la vuelve a llenar si la pantalla se redibuja. Con las 5 metas de la semana llenas, ese paso se salta. Luego `goalLink` (el ＋ que liga tareas; se salta si no hay metas), `goalMore` (Manual y 🪄) y `goalHow` (los cuadritos del Plan).
 - «Saltar» no pregunta nada: un toque y ya.
 - Las partes 2 y 3 largas ya no existen (2026-12-24): los pasos de cada tour están escritos en `TOURS`.
-- **Repasar desde el 🎓 solo es leer** (`run.replay`): nada se puede tocar ni escribir, así que no crea ni cuenta nada. La primera burbuja lo dice y el título lleva «👀 Repaso». Los pasos que solo piden tocar algo (`act`) no salen. En Cuadrantes se muestran las cuatro cajas mientras se lee y luego vuelve la vista de antes.
+- **La parte 1 desde el 🎓 se hace de verdad** (`run.redo`, 2026-12-27), también en cuentas viejas: se escribe, se cronometra y se tacha una tarea. Mientras corre, el Plan se ve sin filtros, buscador ni secciones cerradas (`tutPlain`) y al acabar o pausar vuelve como estaba. Si se cierra la app sigue en el mismo paso ese día (`st_tut_redo`, solo en ese aparato).
+- **Repasar los tours desde el 🎓 solo es leer** (`run.replay`): nada se puede tocar ni escribir, así que no crea ni cuenta nada. La primera burbuja lo dice y el título lleva «👀 Repaso». Los pasos que solo piden tocar algo (`act`) no salen. En Cuadrantes se muestran las cuatro cajas mientras se lee y luego vuelve la vista de antes.
 - Los tours de verdad tampoco crean nada, salvo la meta si se toca «Crear». Al terminar no redibujan: lo que la persona ya había escrito en el formulario se queda.
 
 ## Parte 1 · Lo esencial (8 pasos)

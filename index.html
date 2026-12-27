@@ -1228,6 +1228,7 @@ function applyFeatureGates(root){
    (the hand shows the gesture, 'l' or 'r'), keep (run on every tick while the step lasts), show
    (run when the step is gone back to), clear (what the bubble must not sit on when a
    tall target leaves it no room beside it).
+   The first part is the exception to "only read": from the 🎓 it is done for real again (run.redo).
    A step that asks for something moves on when it is done, without a Next. One thing
    lit at a time, always the next thing to press.
 
@@ -1397,6 +1398,7 @@ function tutDone(run,s){
 // Marks a step as got through, and keeps that for after a reload unless it is a replay.
 function tutAck(run,s){
   run.ack[s.id]=true;
+  if(run.redo){tutRedoSave(run);return;}
   const r=!run.replay&&!s.temp&&STATE.planner.onboard&&STATE.planner.onboard.run;
   if(r){
     r.ack[s.id]=true;
@@ -1430,6 +1432,28 @@ function tutBuild(){
   document.body.appendChild(pill);
   TUT.pill=pill;
 }
+/* The first part done over by an account that already has its own things: just as real (a task is written,
+   timed and ticked), never read-only. Kept on this device for the day, since it sends you off to do
+   something and the phone may close the app meanwhile. */
+const TUT_REDO='st_tut_redo';let _redoLooked=false;
+function tutRedoSave(run){try{localStorage.setItem(TUT_REDO,JSON.stringify({day:todayKey(),known:[...run.known],ack:run.ack}));}catch(e){}}
+function tutRedoKept(){
+  try{const k=JSON.parse(localStorage.getItem(TUT_REDO)||'null');if(k&&k.day===todayKey()&&Array.isArray(k.known))return k;localStorage.removeItem(TUT_REDO);}catch(e){}
+  return null;
+}
+/* Filters, a search, another view or a folded list would hide the task just written: while it runs the
+   Plan is plain, and then it is given back as it was. Never saved. */
+const TUT_PLAIN={scope:'today',layout:'list',closedOpen:false,peek:0};
+function tutPlain(run){
+  const V=STATE.view;
+  const off=Object.keys(TUT_PLAIN).some(k=>(V[k]||(k==='layout'?'list':TUT_PLAIN[k]))!==TUT_PLAIN[k])||(V.tags||[]).length||STATE.remQ||STATE.selecting;
+  if(!off)return;
+  // A copy: today's record points at the real one (saveView), and would carry this one to the cloud.
+  if(!run.view)run.view=V;
+  STATE.view={...V,...TUT_PLAIN,tags:[]};STATE.remQ='';STATE.selecting=false;STATE.selected=[];
+  render();
+}
+function tutPlainBack(run){if(run&&run.view){STATE.view=run.view;run.view=null;}}
 function tutStart(stages,opts){
   opts=opts||{};
   tutStop();
@@ -1440,12 +1464,13 @@ function tutStart(stages,opts){
   // What already exists does not count as made in this run. The first part starts from
   // nothing, so there it stays empty; a later one has the earlier ones' tasks.
   const o=opts.replay?null:STATE.planner.onboard;
-  const kept=o&&o.run&&o.run.stage===stages[0]?o.run:null;
-  const before=opts.replay||stages.some(n=>n>1);
+  const kept=opts.redo?(opts.redo.known?opts.redo:null):o&&o.run&&o.run.stage===stages[0]?o.run:null;
+  const before=opts.replay||opts.redo||stages.some(n=>n>1);
   const known=kept?kept.known:(before?[...reminders().map(r=>r.id),...goals().map(g=>g.id)]:[]);
-  const run=TUT.run={stages,steps,replay:!!opts.replay,ack:kept?{...kept.ack}:{},shown:'',
-    known:new Set(known),paused:!!(o&&o.paused)};
-  if(o&&!kept){o.run={stage:stages[0],ack:{},known};tutSaveOnboard();}
+  const run=TUT.run={stages,steps,replay:!!opts.replay,redo:!!opts.redo,ack:kept?{...kept.ack}:{},shown:'',
+    known:new Set(known),paused:!!(o&&o.paused&&!opts.redo)};
+  if(run.redo)tutRedoSave(run);
+  else if(o&&!kept){o.run={stage:stages[0],ack:{},known};tutSaveOnboard();}
   run.ctx=tutCtx(run);
   tutLayer();
   return true;
@@ -1461,6 +1486,7 @@ function tutLayer(){
 function tutStop(){
   if(TUT.timer)clearInterval(TUT.timer);
   if(TUT.run&&TUT.run.layout)STATE.view.layout=TUT.run.layout;
+  if(TUT.run&&TUT.run.redo){tutPlainBack(TUT.run);try{localStorage.removeItem(TUT_REDO);}catch(e){}}
   TUT.timer=null;TUT.run=null;
   window.removeEventListener('resize',tutTick);
   if(window.visualViewport){visualViewport.removeEventListener('resize',tutTick);visualViewport.removeEventListener('scroll',tutTick);}
@@ -1547,7 +1573,8 @@ function tutPause(on){
   run.paused=on;run.shown='';if(on)run.peek=null;
   if(on)STATE.addPrefill=null;       // the app is the person's again
   const o=STATE.planner.onboard;
-  if(o&&!run.replay&&!run.tour){if(on)o.paused=true;else delete o.paused;tutSaveOnboard();}
+  if(run.redo&&on){tutPlainBack(run);render();}
+  if(o&&!run.replay&&!run.redo&&!run.tour){if(on)o.paused=true;else delete o.paused;tutSaveOnboard();}
   tutTick();
   if(on)tutSay(t('tut-paused'));
 }
@@ -1607,8 +1634,8 @@ function tutSkip(){
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   if(run.tour){tutFinish();return;}
   const o=STATE.planner.onboard;
-  if(o&&!run.replay)o.skippedAt=(tutActive(run)||{}).stage||run.stages[0];
-  if(run.replay){tutStop();tutCloseAll();render();}
+  if(o&&!run.replay&&!run.redo)o.skippedAt=(tutActive(run)||{}).stage||run.stages[0];
+  if(run.replay||run.redo){tutStop();tutCloseAll();render();}
   else{if(STATE.showAddForm)_addFormDirty=null;tutShowAll();}
   tutToast(t('tut-skipped'));
 }
@@ -1693,6 +1720,7 @@ function tutTick(){
   if(pill.textContent!==pl)pill.textContent=pl;
   pill.style.display=run.paused&&!run.hint&&!away?'':'none';
   if(away||(run.paused&&!run.hint)){L.style.display='none';return;}
+  if(run.redo&&!run.paused)tutPlain(run);
   const peek=run.peek!=null&&!run.hint;
   const step=run.hint||(peek?run.steps[run.peek]:tutActive(run));
   if(!step){tutFinish();return;}
@@ -1901,6 +1929,8 @@ function seedOnboarding(){
 // Run every few seconds, and when a stage ends: begins the stage an account is at, or the next one once it is finished.
 function tutMaybeStart(){
   if(TUT.run||!STATE.authed||!STATE.planner)return;
+  // Only as the app opens: another tab must not start it on its own.
+  if(!_redoLooked){_redoLooked=true;const redo=tutRedoKept();if(redo){tutStart([1],{redo});return;}}
   const had=!!STATE.planner.onboard;
   seedOnboarding();
   const o=STATE.planner.onboard;
@@ -1988,7 +2018,7 @@ function renderTutMenu(){
   const p1done=!!(o&&o.done&&o.done[1]);
   row(t('tut-p1'),t('tutm-p1'),p1done,()=>{
     if(o&&!p1done&&o.stage!=='all'){tutMaybeStart();return;}
-    tutStart([1],{replay:true});
+    tutStart([1],{redo:true});
   });
   Object.keys(TOURS).forEach(id=>{
     row(t('tour-'+id),t(TUT_WHEN[id]),!!(o&&o.tours&&o.tours[id]),()=>{if(!tutStartTour(id,true))tutToast(t('tutm-busy'));});
@@ -2690,7 +2720,7 @@ en:{
   'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-skipped':'Done. Not sure about something? Tap its ?','tut-replay':'Tutorial','tut-replay-note':'This is a replay: you only read. Nothing is created.','tut-done-replay':'Done. Replay it under "Stay Purple".','tut-done-real':'Done. Replay it under "Stay Purple".','tut-paused':'Paused. Come back from "Stay Purple".','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Keep going','tut-later-toast':'See you tomorrow. Cannot wait? Tap "Stay Purple", then 🎓.','tut-wait':'There is more in Stay Purple: tomorrow, or now.','tut-wait-all':'Show everything',
   'help-tip':'What is this?','plan-more':'See more: goals, pomodoro, calendar…','plan-less':'See less','tut-p1':'The essentials','tutm-title':'Tutorial','tutm-sub':'Pick what you want explained.','tutm-see':'View','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-day':'In Plan, at the top','tutm-score':'In Score','tutm-vac':'In Score, 🏖️ button','tour-vac':'Vacation','tour-vac-note':'Vacation: you pay points and the day goes up one color.\nYour good streaks are safe, and rewards cost their base price.\nYou can only buy it with points you already have.','tutm-pomo':'In Plan','tutm-sw':'In Plan, under the Pomodoro','tutm-stats':'In Stats','tutm-goals':'In Plan: 📅 📈 🏆','tutm-diary':'In Diary','tutm-week':'In Plan, 📊 button','tutm-quad':'In your list, ✜ button','tutm-form':'When you add a task with ＋','tutm-cal':'In your list, 🕒 button','tutm-tags':'In Plan, above your tasks','tutm-select':'In your list, ☑ button','tutm-list':'In Plan, above your tasks','tutm-busy':'Finish or pause the tutorial that is open first.','tour-quad-1':'Your tasks in four boxes:\n🚨1️⃣ do it now · 👑2️⃣ schedule it\n🤖3️⃣ delegate it · 🤏🏼4️⃣ drop it\nTo move one, change its tag with ✏️.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
-  'tut1-notyet':'You are getting there!\nFinish them all and your day turns purple 🟣','tut1-hi':'Welcome to Stay Purple 💜\nLet us start that thing you keep putting off.\nJust 2 minutes.',
+  'tut1-notyet':'Great! Starting was the hard part.\nFinish the rest and your day turns purple 🟣','tut1-hi':'Welcome to Stay Purple 💜\nLet us start that thing you keep putting off.\nJust 2 minutes.',
   
   'tut1-type':'What do you keep putting off?\n📦 tidy up, ✉️ reply, 📞 book it…\nWrite it, then tap "Add".','tut1-ex1':'📦 Tidy the closet',
   
@@ -3077,7 +3107,7 @@ es:{
   'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-skipped':'Listo. ¿Algo no se entiende? Toca su ?','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: solo lees. No se crea nada.','tut-done-replay':'Listo. Puedes repetirlo en «Stay Purple».','tut-done-real':'Listo. Puedes repetirlo en «Stay Purple».','tut-paused':'En pausa. Vuelve desde «Stay Purple».','tut-prev':'← Atrás','tut-got-it':'Entendido',
   'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca «Stay Purple» y 🎓.','tut-wait':'Hay más en Stay Purple: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
   'help-tip':'¿Qué es esto?','plan-more':'Ver más: metas, pomodoro, calendario…','plan-less':'Ver menos','tut-p1':'Lo esencial','tutm-title':'Tutorial','tutm-sub':'Elige qué quieres que te explique.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-day':'En Plan, arriba','tutm-score':'En Puntaje','tutm-vac':'En Puntaje, botón 🏖️','tour-vac':'Vacación','tour-vac-note':'Vacación: pagas puntos y el día sube un color.\nTus rachas buenas no se pierden y las recompensas van a precio base.\nSolo la compras con puntos que ya tienes.','tutm-pomo':'En Plan','tutm-sw':'En Plan, debajo del Pomodoro','tutm-stats':'En Estadísticas','tutm-goals':'En Plan: 📅 📈 🏆','tutm-diary':'En Diario','tutm-week':'En Plan, botón 📊','tutm-quad':'En tu lista, botón ✜','tutm-form':'Al agregar una tarea con ＋','tutm-cal':'En tu lista, botón 🕒','tutm-tags':'En Plan, arriba de tus tareas','tutm-select':'En tu lista, botón ☑','tutm-list':'En Plan, arriba de tus tareas','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tour-quad-1':'Tus tareas en cuatro cajas:\n🚨1️⃣ hazla ya · 👑2️⃣ agéndala\n🤖3️⃣ delégala · 🤏🏼4️⃣ suéltala\nPara mover una, cámbiale el tag con ✏️.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
-  'tut1-notyet':'¡Ahí vas!\nTermínalas todas y tu día se pinta de morado 🟣','tut1-hi':'Te damos la bienvenida a Stay Purple 💜\nVamos a empezar eso que llevas días postergando.\nSolo 2 minutos.',
+  'tut1-notyet':'¡Súper! Lo difícil era empezar.\nTermina las demás y tu día se pinta de morado 🟣','tut1-hi':'Te damos la bienvenida a Stay Purple 💜\nVamos a empezar eso que llevas días postergando.\nSolo 2 minutos.',
   
   'tut1-type':'¿Qué llevas días postergando?\n📦 ordenar, ✉️ contestar, 📞 hacer una cita…\nEscríbelo y toca «Agregar».','tut1-ex1':'📦 Ordenar el clóset',
   
