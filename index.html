@@ -183,7 +183,7 @@ body.light.lit:not(.purple-day){--purp:#7c3aed}
 /* Two beats of purple, like a heart, and gold again (nameLit). The word
    fades, not <body>: fading it from there restyles the whole page on every frame. */
 body.beat:not(.mood-shift){transition:none}
-body.beat .nm-purple{transition:color .14s ease}
+body.beat .nm-purple{transition:color .3s ease-in-out}
 .nm-stay{color:var(--stay)}
 .nm-purple{color:var(--purp)}
 .mood-off{opacity:calc(1 - var(--mood,0))}
@@ -215,8 +215,8 @@ body.calm .glow::before,body.calm .glow::after{animation-play-state:paused}
 .pick-c.now{border-color:var(--ac)}.pick-c.on{background:var(--ac);color:#111;font-weight:700}.pick-c:disabled{opacity:.3}
 .pick-f{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pick-f button{flex:1 1 90px;min-height:44px}
-.flash-p{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(139,92,246,.12) 30%,rgba(139,92,246,.55));animation:flashp 1.1s .12s ease-out}
-@keyframes flashp{10%{opacity:1}28%{opacity:.12}42%{opacity:.85}100%{opacity:0}}
+.flash-p{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(139,92,246,0) 45%,rgba(139,92,246,.38));animation:flashp 2s .12s ease-in-out}
+@keyframes flashp{15%{opacity:1}28%{opacity:.4}42%{opacity:.8}100%{opacity:0}}
 @keyframes glowa{to{transform:translate(48vmax,14vmax)}}
 @keyframes glowb{to{transform:translate(-40vmax,-18vmax)}}
 @media(prefers-reduced-motion:reduce){.glow::before,.glow::after{animation:none}body,body.mood-shift,body.mood-shift .glow{transition:none}}
@@ -12871,16 +12871,29 @@ function nameLit(opening){
     if(n>3){c.remove('lit','beat');return;}
     if(veiled()&&tries<60){wait();return;}
     c.toggle('lit',n%2===0);
-    _litT=awake(()=>step(n+1),[180,150,300,0][n]);
+    _litT=awake(()=>step(n+1),[300,220,520,0][n]);
   };
   wait();
 }
 // Each task done: the edges of the screen glow purple for a second. The whole app in purple is only for the purple day.
+/* One tap in the hand. Android has a way to ask for it. The iPhone does not, but a switch gives one when it
+   flips, so an unseen one is flipped and thrown away; where that does nothing, nothing happens. */
+function hapticTap(ms){
+  try{
+    if(navigator.vibrate){navigator.vibrate(ms);return;}
+    if(!/iPhone/.test(navigator.userAgent))return;
+    const l=document.createElement('label'),i=document.createElement('input');
+    i.type='checkbox';i.setAttribute('switch','');l.style.display='none';l.appendChild(i);
+    l.addEventListener('click',e=>e.stopPropagation());
+    document.head.appendChild(l);l.click();l.remove();
+  }catch(_){}
+}
 function purpleFlash(){
   if(balStill()||document.body.classList.contains('purple-day'))return;
   document.querySelectorAll('.flash-p').forEach(x=>x.remove());
   const e=document.createElement('div');e.className='flash-p';e.setAttribute('aria-hidden','true');
-  document.body.appendChild(e);awake(()=>e.remove(),1350);
+  document.body.appendChild(e);awake(()=>e.remove(),2250);
+  awake(()=>hapticTap(35),200);awake(()=>hapticTap(60),720);   // and the hand feels the same two beats
 }
 function purpleAgain(){purpleMoment();stoaPaint(true);}
 /* It goes on last: drawing the Plan tab is what brings today's count up to date. Things move only with the
