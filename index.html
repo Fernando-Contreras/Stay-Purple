@@ -1087,7 +1087,8 @@ const S={
   get(k,fb=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch{return fb}},
   // A full browser used to swallow the write without a word. It is remembered
   // now, so the app can say so instead of quietly keeping the old copy.
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){S.full=true;}}
+  set(k,v){if(PRAC&&PRAC_KEYS.has(k))return;S.raw(k,v);},
+  raw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){S.full=true;}}
 };
 /* How much of this browser's ~5 million characters the app has used. Past
    80% (or the first refused write) a banner says so. Nothing is deleted. */
@@ -1099,6 +1100,11 @@ function lsUsedPct(){
   try{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length;}
     return _lsPct=Math.round(n/LS_LIMIT*100);}catch{return 0;}
 }
+/* PRACTICE. The first part of the tutorial is lived in a copy: an empty list and an empty day, over the same
+   history. While PRAC is set, STATE holds that copy; the real things wait in PRAC.real and nothing here is
+   written over them, neither on the device (S.set) nor in the cloud (SB). See pracIn and pracOut. */
+let PRAC=null;
+const PRAC_KEYS=new Set(['st_today','st_hist','st_diary','st_planner','st_streak_ovr','st_pomo','st_view','st_day_closed','st_rescue','st_rescue_days','st_rescue_diary']);
 const K={TODAY:'st_today',HIST:'st_hist',AUTH:'st_auth',DIARY:'st_diary',THEME:'st_theme',STREAK_OVR:'st_streak_ovr',PLANNER:'st_planner'};
 
 /* ── WHO HAS ALREADY COME IN ─────────────────────────────────────────────────
@@ -1242,7 +1248,7 @@ function applyFeatureGates(root){
    (the hand shows the gesture, 'l' or 'r'), keep (run on every tick while the step lasts), show
    (run when the step is gone back to), clear (what the bubble must not sit on when a
    tall target leaves it no room beside it).
-   The first part is the exception to "only read": from the 🎓 it is done for real again (run.redo).
+   The first part is the exception to "only read": it is always done, in a copy (run.prac, see PRAC).
    A step that asks for something moves on when it is done, without a Next. One thing
    lit at a time, always the next thing to press.
 
@@ -1306,8 +1312,7 @@ const TUT_STAGES={
 };
 const TUT={run:null,timer:null,L:null,pill:null,typed:{}};
 /* What is new is explained when it is asked for, never by itself: each place has a small ?
-   (helpBtn) that opens its tour, a few bubbles at most. Only the goals one makes anything (and
-   only if "Create" is pressed): whoever opened the place came to do something of their own,
+   (helpBtn) that opens its tour, a few bubbles at most. None of them makes or logs anything: whoever opened the place came to do something of their own,
    which is left as it was. */
 const TOURS={
   // What the first part leaves out about the day itself.
@@ -1317,12 +1322,12 @@ const TOURS={
       {id:'dTime', tab:'plan', target:'[data-tut="list-card"]', text:'tr-dtime', manual:true, look:true}
     ]},
   score:{custom:[
-      {id:'points', tab:'score', target:'[data-tut="score-card"]', text:'tr-points', manual:true},
-      {id:'streak', tab:'score', target:'[data-tut="streaks"]',    text:'tr-streak', manual:true},
-      {id:'sleep',  tab:'score', target:'[data-tut="sleep-card"]', text:'tr-sleep',  manual:true, auto:()=>STATE.today.sleep.sleepDuration},
-      {id:'work',   tab:'score', target:'[data-tut="work-card"]',  text:'tr-work',   manual:true, auto:()=>STATE.today.work.workDuration},
-      {id:'rewards',tab:'score', target:'[data-tut="rew-card"]',   text:'tr-rew',    manual:true},
-      {id:'rewards2',tab:'score',target:'[data-tut="rew-card"]',   text:'tr-rew2',   altIf:rewardsChanged, altText:'tr-rew3', manual:true}
+      {id:'points', tab:'score', target:'[data-tut="score-card"]', text:'tr-points', manual:true, look:true},
+      {id:'streak', tab:'score', target:'[data-tut="streaks"]',    text:'tr-streak', manual:true, look:true},
+      {id:'sleep',  tab:'score', target:'[data-tut="sleep-card"]', text:'tr-sleep',  manual:true, look:true},
+      {id:'work',   tab:'score', target:'[data-tut="work-card"]',  text:'tr-work',   manual:true, look:true},
+      {id:'rewards',tab:'score', target:'[data-tut="rew-card"]',   text:'tr-rew',    manual:true, look:true},
+      {id:'rewards2',tab:'score',target:'[data-tut="rew-card"]',   text:'tr-rew2',   altIf:rewardsChanged, altText:'tr-rew3', manual:true, look:true}
     ]},
   pomo:{custom:[{id:'pomoNote',tab:'plan',target:'[data-tut="pomo-card"]',manual:true,free:true,text:'tour-pomo-note'}]},
   sw:{custom:[{id:'swNote',tab:'plan',target:'[data-tut="sw-card"]',manual:true,free:true,text:'tr-sw'}]},
@@ -1333,10 +1338,9 @@ const TOURS={
       {id:'statsIn',tab:'stats', target:'[data-tut="stats-panel"]', text:'tr-stats',   manual:true}
     ]},
   goals:{custom:[
-      // One goal, already written: one thing to press and nothing to type, so nothing to get wrong. The rest
-      // of the page takes no presses. Next goes on without making it. With the week full there is no form: passed over.
-      {id:'goalAdd', target:'[data-tut="goal-go"]', win:'showGoals', manual:true, latch:true, enter:tutGoalForm, keep:tutGoalForm, show:tutGoalForm,
-                     text:'tut2-goaladd', altIf:tutGoalSleep, altText:'tut2-goalauto', done:c=>c.newGoals()>0||goalsInProgress('week')>=GOAL_MAX.week, after:tutGoalShut},
+      // One goal, already written, only to be seen: nothing is made by the tutorial. With the week full there is no form: passed over.
+      {id:'goalAdd', target:'[data-tut="goal-go"]', win:'showGoals', manual:true, look:true, enter:tutGoalForm, keep:tutGoalForm, show:tutGoalForm,
+                     text:'tut2-goaladd', altIf:tutGoalSleep, altText:'tut2-goalauto', done:()=>goalsInProgress('week')>=GOAL_MAX.week, after:tutGoalShut},
       // Passed over with no goal to show it on.
       {id:'goalLink',target:'[data-tut="goal-link"]', win:'showGoals', manual:true, look:true, text:'tut2-link', done:()=>!goals().some(g=>!g.doneOn&&!g.closed)},
       {id:'goalMore',target:'[data-tut="goal-open"]', win:'showGoals', manual:true, look:true, text:'tut2-goalmore'}
@@ -1393,7 +1397,6 @@ function tutCtx(run){
     return open.find(r=>tmOf(r.id))||open.find(r=>!r.flagged)||open[0];
   };
   return{mineAll,count:()=>mineAll().length,
-    newGoals:()=>goals().filter(g=>!run.known.has(g.id)).length,
     doneN:()=>mineAll().filter(isDone).length,
     // The plain task before the day's goal, so the colour climbs in the order the bubbles say.
     nextOpen:()=>{const m=nextTask();return m&&document.querySelector('[data-tut-rem="'+m.id+'"]');},
@@ -1412,7 +1415,7 @@ function tutDone(run,s){
 // Marks a step as got through, and keeps that for after a reload unless it is a replay.
 function tutAck(run,s){
   run.ack[s.id]=true;
-  if(run.redo){tutRedoSave(run);return;}
+  if(run.prac){pracKeep();return;}
   const r=!run.replay&&!s.temp&&STATE.planner.onboard&&STATE.planner.onboard.run;
   if(r){
     r.ack[s.id]=true;
@@ -1446,14 +1449,55 @@ function tutBuild(){
   document.body.appendChild(pill);
   TUT.pill=pill;
 }
-/* The first part done over by an account that already has its own things: just as real (a task is written,
-   timed and ticked), never read-only. Kept on this device for the day, since it sends you off to do
-   something and the phone may close the app meanwhile. */
-const TUT_REDO='st_tut_redo';let _redoLooked=false;
-function tutRedoSave(run){try{localStorage.setItem(TUT_REDO,JSON.stringify({day:todayKey(),known:[...run.known],ack:run.ack}));}catch(e){}}
-function tutRedoKept(){
-  try{const k=JSON.parse(localStorage.getItem(TUT_REDO)||'null');if(k&&k.day===todayKey()&&Array.isArray(k.known))return k;localStorage.removeItem(TUT_REDO);}catch(e){}
+/* The first part is always practice (see PRAC): a task is written, timed and ticked for real, but in a copy
+   that is thrown away at the end, so it can be done any number of times. The copy is kept on this device for
+   the day, since it sends you off to do something and the phone may close the app meanwhile. Paused, the app
+   is the person's again and the copy waits. */
+const K_PRAC='st_tut_prac';let _pracLooked=false;
+const PRAC_PARTS=['history','today','diary','streakOverrides','planner','pomo','_lastSavedAt','bulkUndo'];
+function pracKept(){
+  try{localStorage.removeItem('st_tut_redo');const k=JSON.parse(localStorage.getItem(K_PRAC)||'null');if(k&&k.day===todayKey()&&k.box)return k;localStorage.removeItem(K_PRAC);}catch(e){}
   return null;
+}
+function pracKeep(){
+  const run=PRAC&&PRAC.run;if(!run)return;
+  const {reminders,bin,log,goals,timeLog}=STATE.planner;
+  run.box=JSON.parse(JSON.stringify({plan:{reminders,bin,log,goals,timeLog},today:STATE.today,pomo:STATE.pomo}));
+  try{localStorage.setItem(K_PRAC,JSON.stringify({day:PRAC.day,redo:run.redo,paused:run.paused,ack:run.ack,box:run.box}));}catch(e){}
+}
+function pracIn(run){
+  if(PRAC)return;
+  const real={},copy=v=>JSON.parse(JSON.stringify(v)),tk=todayKey();
+  PRAC_PARTS.forEach(k=>{real[k]=STATE[k];});
+  PRAC={real,run,day:tk,owed:false};
+  const {reminders,bin,log,goals,timeLog,onboard,...rest}=real.planner,box=run.box&&copy(run.box);
+  STATE.planner={...copy(rest),...(box?box.plan:{reminders:[],bin:[],log:[],goals:[],timeLog:[]})};
+  if(onboard)STATE.planner.onboard=onboard;      // the same one: how far the tutorial got is real
+  STATE.history=copy((real.history||[]).filter(d=>d.date!==tk));
+  STATE.diary=copy(real.diary||{});STATE.streakOverrides=copy(real.streakOverrides||{});STATE.bulkUndo=null;
+  STATE.pomo=box?box.pomo:{...copy(real.pomo),running:false,phase:'focus',startedAt:0,elapsed:0,doneInCycle:0,minutesToday:0,day:tk,sw:null,tms:[]};
+  STATE.today=box?box.today:{completed:0,target:0,morningCompleted:false,flagCompleted:false,pomodoros:0,penalties:[],
+    sleep:{sleepDuration:0,napDuration:0,sleptEarly:false,earlyBedStreak:0},work:{workDuration:0},_date:tk,_ts:0};
+  pracSwapped();
+}
+function pracOut(){
+  if(!PRAC)return;
+  const {real,owed}=PRAC;PRAC=null;
+  PRAC_PARTS.forEach(k=>{STATE[k]=real[k];});
+  // Midnight may have come meanwhile, and the language or the theme been changed: those are kept.
+  const over=closeDayIfOver(),T=STATE.today;
+  syncPlannerToToday();
+  pracSwapped();
+  if((T._lang&&T._lang!==STATE.lang)||(T._theme&&T._theme!==STATE.theme))commit();else if(over)save();
+  if(owed)markUnsent(true);
+  if(_booted)bgSync();
+}
+// The day on screen is another one: nothing of it is news, so no party, no medal and no piece flying.
+function pracSwapped(){
+  _goalDayMap=null;_calAvg=null;_calAvgAt=0;_calUndo=[];_flameWasRed=null;_flagsWasDone=null;
+  unawake(_litT);document.body.classList.remove('beat','lit');
+  _tickAt=0;_moodFrom=0;_litSig='';_stoa={day:'',shown:0,aim:0};
+  _wasPurple=isPurpleDay();purpleTint(_wasPurple,true);if(_wasPurple)document.body.classList.add('calm');
 }
 /* Filters, a search, another view or a folded list would hide the task just written: while it runs the
    Plan is plain, and then it is given back as it was. Never saved. */
@@ -1475,17 +1519,12 @@ function tutStart(stages,opts){
   // Read again, the steps that only say "press this" have nothing to tell.
   stages.forEach(n=>(TUT_STAGES[n]||[]).forEach(s=>{if(!(opts.replay&&s.act))steps.push({...s,stage:n});}));
   if(!steps.length)return false;
-  // What already exists does not count as made in this run. The first part starts from
-  // nothing, so there it stays empty; a later one has the earlier ones' tasks.
-  const o=opts.replay?null:STATE.planner.onboard;
-  const kept=opts.redo?(opts.redo.known?opts.redo:null):o&&o.run&&o.run.stage===stages[0]?o.run:null;
-  const before=opts.replay||opts.redo||stages.some(n=>n>1);
-  const known=kept?kept.known:(before?[...reminders().map(r=>r.id),...goals().map(g=>g.id)]:[]);
-  const run=TUT.run={stages,steps,replay:!!opts.replay,redo:!!opts.redo,ack:kept?{...kept.ack}:{},shown:'',
-    known:new Set(known),paused:!!(o&&o.paused&&!opts.redo)};
-  if(run.redo)tutRedoSave(run);
-  else if(o&&!kept){o.run={stage:stages[0],ack:{},known};tutSaveOnboard();}
+  const o=opts.replay?null:STATE.planner.onboard,prac=!opts.replay,kept=prac&&opts.redo!==true?pracKept():null;
+  // Practice starts from an empty list, so everything in it was made in this run.
+  const run=TUT.run={stages,steps,replay:!!opts.replay,redo:!!opts.redo,prac,ack:kept?{...kept.ack}:{},box:kept?kept.box:null,shown:'',
+    known:new Set(prac?[]:[...reminders().map(r=>r.id),...goals().map(g=>g.id)]),paused:!!(kept&&kept.paused||o&&o.paused&&!opts.redo)};
   run.ctx=tutCtx(run);
+  if(prac&&!run.paused){tutCloseAll();pracIn(run);pracKeep();render();}
   tutLayer();
   return true;
 }
@@ -1500,7 +1539,7 @@ function tutLayer(){
 function tutStop(){
   if(TUT.timer)clearInterval(TUT.timer);
   if(TUT.run&&TUT.run.layout)STATE.view.layout=TUT.run.layout;
-  if(TUT.run&&TUT.run.redo){tutPlainBack(TUT.run);try{localStorage.removeItem(TUT_REDO);}catch(e){}}
+  if(TUT.run&&TUT.run.prac){tutPlainBack(TUT.run);pracOut();try{localStorage.removeItem(K_PRAC);}catch(e){}}
   TUT.timer=null;TUT.run=null;
   window.removeEventListener('resize',tutTick);
   if(window.visualViewport){visualViewport.removeEventListener('resize',tutTick);visualViewport.removeEventListener('scroll',tutTick);}
@@ -1508,7 +1547,7 @@ function tutStop(){
   if(TUT.L){TUT.L.remove();TUT.L=null;}
   if(TUT.pill){TUT.pill.remove();TUT.pill=null;}
 }
-function tutSaveOnboard(){try{S.set(K.PLANNER,STATE.planner);}catch(e){}}   // not stamped: see seedStarterTags
+function tutSaveOnboard(){S.raw(K.PLANNER,PRAC?PRAC.real.planner:STATE.planner);}   // not stamped: see seedStarterTags
 function tutMarkDone(stages){
   const o=STATE.planner&&STATE.planner.onboard;if(!o)return;
   o.done=o.done||{};
@@ -1587,7 +1626,10 @@ function tutPause(on){
   run.paused=on;run.shown='';if(on)run.peek=null;
   if(on)STATE.addPrefill=null;       // the app is the person's again
   const o=STATE.planner.onboard;
-  if(run.redo&&on){tutPlainBack(run);render();}
+  if(run.prac){
+    if(on){tutPlainBack(run);pracKeep();pracOut();}else pracIn(run);
+    tutCloseAll();pracKeep();render();
+  }
   if(o&&!run.replay&&!run.redo&&!run.tour){if(on)o.paused=true;else delete o.paused;tutSaveOnboard();}
   tutTick();
   if(on)tutSay(t('tut-paused'));
@@ -1670,7 +1712,7 @@ function tutPaint(step){
     return;
   }
   const hd=document.createElement('div');hd.className='tut-hd';
-  hd.textContent=(run.replay?'👀 '+t('tut-reread')+' · ':run.tour?t('tut-tour')+' · ':'')+t(run.tour?'tour-'+run.tour:'tut-p'+step.stage);
+  hd.textContent=(run.replay?'👀 '+t('tut-reread')+' · ':run.prac?'🧪 '+t('tut-prac')+' · ':run.tour?t('tut-tour')+' · ':'')+t(run.tour?'tour-'+run.tour:'tut-p'+step.stage);
   // Pause and Skip sit up here, small: down in the row they pushed Next to a second line on a
   // phone, and the taller bubble covered what it was explaining.
   const top=document.createElement('div');top.className='tut-top';top.appendChild(hd);b.appendChild(top);
@@ -1734,7 +1776,8 @@ function tutTick(){
   if(pill.textContent!==pl)pill.textContent=pl;
   pill.style.display=run.paused&&!run.hint&&!away?'':'none';
   if(away||(run.paused&&!run.hint)){L.style.display='none';return;}
-  if(run.redo&&!run.paused)tutPlain(run);
+  if(run.prac&&PRAC&&PRAC.day!==todayKey()){tutSkip();return;}      // left open past midnight
+  if(run.prac&&!run.paused)tutPlain(run);
   const peek=run.peek!=null&&!run.hint;
   const step=run.hint||(peek?run.steps[run.peek]:tutActive(run));
   if(!step){tutFinish();return;}
@@ -1944,7 +1987,8 @@ function seedOnboarding(){
 function tutMaybeStart(){
   if(TUT.run||!STATE.authed||!STATE.planner)return;
   // Only as the app opens: another tab must not start it on its own.
-  if(!_redoLooked){_redoLooked=true;const redo=tutRedoKept();if(redo){tutStart([1],{redo});return;}}
+  if(!_booted)return;       // the cloud's copy goes in before anything is set aside for practice
+  if(!_pracLooked){_pracLooked=true;const k=pracKept();if(k&&k.redo){tutStart([1],{redo:k});return;}}
   const had=!!STATE.planner.onboard;
   seedOnboarding();
   const o=STATE.planner.onboard;
@@ -2104,6 +2148,7 @@ const SB={
     return p;
   },
   push(history, today, diary, streakOverrides, opts){
+    if(PRAC)return Promise.resolve();
     return this.serial(()=>this._pushNow(opts));
   },
   // The row as it goes up — always what this device holds right now.
@@ -2127,6 +2172,7 @@ const SB={
      marked unsent, and goes as soon as it can be read. */
   async _fold(){
     const remote=await this.pull();
+    if(PRAC)return this._later();
     if(!remote){this.status='error';this.blocked='cloud-unreadable';return false;}
     try{if(applyRemote(remote))_redrawOwed=true;}
     catch(e){console.warn('Folding the cloud copy in failed',e);this.status='error';this.blocked='merge-failed';return false;}
@@ -2134,6 +2180,8 @@ const SB={
     setTimeout(()=>{if(_redrawOwed&&!isEditing()){_redrawOwed=false;render();}},0);
     return true;
   },
+  // Caught by a practice run halfway: STATE is not the person's now. Read and sent again when it ends.
+  _later(){this.lastSavedAt=null;this.status='error';this.blocked='';this.lastError='offline';PRAC.owed=true;return false;},
   casOk:null,   // false once the conditional write turned out not to work here; plain writes from then on
   async _pushNow(opts){
     opts=opts||{};
@@ -2157,6 +2205,7 @@ const SB={
        database that cannot answer that (or a third miss in a row) gets the
        plain write, as before. */
     for(let attempt=0;attempt<6;attempt++){
+      if(PRAC){this._later();return;}
       const sentAt=CLOCK.now();
       const row=this._row(sentAt);
       const body=cloudText(row);
@@ -2198,7 +2247,7 @@ const SB={
   },
   _landed(sentAt,base){
     this.status='ok';this.lastError='';
-    this.cloudDays=(STATE.history||[]).length;
+    this.cloudDays=Object.keys(base.hist).length;
     this.lastSavedAt=sentAt;
     base.at=sentAt;storeSyncBase(base);
   },
@@ -2333,8 +2382,8 @@ const SB={
      write — which would take the rest of the backup down with it. */
   backupHasPlanner:null,
   async saveBackup(history,today,diary,streakOverrides){
-    if(!this.init()) return false;
-    if(!await this.ensureFresh()) return false;
+    if(PRAC||!this.init()) return false;
+    if(!await this.ensureFresh()||PRAC) return false;
     try{
       /* The planner rides along now. It did not, and a backup without it is
          not a backup of your day: deleting a task by accident could not be
@@ -2737,7 +2786,7 @@ en:{
   'tut-start':'Start','tut-next':'Next','tut-finish':'Done!','tut-skip':'Skip','tut-pause':'⏸ Pause','tut-resume':'Resume tutorial','tut-skipped':'Done. Not sure about something? Tap its ?','tut-replay':'Tutorial','tut-replay-note':'This is a replay: you only read. Nothing is created.','tut-done-replay':'Done. Replay it under "Stay Purple".','tut-done-real':'Done. Replay it under "Stay Purple".','tut-paused':'Paused. Come back from "Stay Purple".','tut-prev':'← Back','tut-got-it':'Got it',
   'tut-later':'Tomorrow','tut-go-on':'Keep going','tut-later-toast':'See you tomorrow. Cannot wait? Tap "Stay Purple", then 🎓.','tut-wait':'There is more in Stay Purple: tomorrow, or now.','tut-wait-all':'Show everything',
   'help-tip':'What is this?','plan-more':'See more: goals, pomodoro, calendar…','plan-less':'See less','tut-p1':'The essentials','tutm-title':'Tutorial','tutm-sub':'Pick what you want explained.','tutm-see':'View','tutm-again':'Again','tutm-p1':'Your first list, step by step','tutm-day':'In Plan, at the top','tutm-score':'In Score','tutm-vac':'In Score, 🏖️ button','tour-vac':'Vacation','tour-vac-note':'Vacation: you pay points and the day goes up one color.\nYour good streaks are safe, and rewards cost their base price.\nYou can only buy it with points you already have.','tutm-pomo':'In Plan','tutm-sw':'In Plan, under the Pomodoro','tutm-stats':'In Stats','tutm-goals':'In Plan: 📅 📈 🏆','tutm-diary':'In Diary','tutm-week':'In Plan, 📊 button','tutm-quad':'In your list, ✜ button','tutm-form':'When you add a task with ＋','tutm-cal':'In your list, 🕒 button','tutm-tags':'In Plan, above your tasks','tutm-select':'In your list, ☑ button','tutm-list':'In Plan, above your tasks','tutm-busy':'Finish or pause the tutorial that is open first.','tour-quad-1':'Your tasks in four boxes:\n🚨1️⃣ do it now · 👑2️⃣ schedule it\n🤖3️⃣ delegate it · 🤏🏼4️⃣ drop it\nTo move one, change its tag with ✏️.','tut-p2':'Points and focus','tut-p3':'Your day and your history',
-  'tut1-notyet':'Great! Starting was the hard part.\nFinish the rest and your day turns purple 🟣','tut1-hi':'Welcome to Stay Purple 💜\nLet us start that thing you keep putting off.\nJust 2 minutes.',
+  'tut1-notyet':'Great! Starting was the hard part.\nFinish the rest and your day turns purple 🟣','tut1-hi':'Welcome to Stay Purple 💜\nLet us start that thing you keep putting off.\nThis is practice: nothing counts or gets saved.','tut-prac':'Practice',
   
   'tut1-type':'What do you keep putting off?\n📦 tidy up, ✉️ reply, 📞 book it…\nWrite it, then tap "Add".','tut1-ex1':'📦 Tidy the closet',
   
@@ -2759,8 +2808,8 @@ en:{
   
   
  
-  'tut1-end':'Great! Your day is purple 🟣\nThat is all for today. Starting was the hard part.',
-  'tut1-next-old':'That is all 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'Explore the rest whenever you like 💜\nNot sure about a section? Tap its ?',
+  'tut1-end':'Great! This is what a purple day looks like 🟣\nStarting was the hard part.',
+  'tut1-next-old':'That was practice: your account is just as it was 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'That was practice: nothing was saved.\nNow add your first real task with ＋ 💜\nNot sure about a section? Tap its ?',
   'tr-dcol':'Your color depends on how much you finish:\n🔴 less than half · 🟡 half\n🟢 almost all (85%) · 🟣 all\nA better color gives more points.','tr-dflag':'What matters most today? Give it the 🏁🏆🏁 tag: it becomes your Goal of the day.','tr-dtime':'Tap ⏱ on a task to time it. When you stop it, the task is done.','tr-points':'Your points: everything you do adds up here.',
   'tr-streak':'Streaks: days in a row doing something. The blue fire counts days without red. A red day resets it to zero.',
   'tr-sleep':'Write how long you slept, like 7h30m. Sleep adds points. A late night costs points.',
@@ -2796,11 +2845,11 @@ en:{
  
  
  
-  'tut2-goaladd':'Here is an easy goal: days without red this week.\nIt tracks itself 🤖 and checks itself off when you get there.\nTap "Create", or Next if you do not want it.',
+  'tut2-goaladd':'Here is an easy goal: days without red this week.\nIt tracks itself 🤖 and checks itself off when you get there.\nThis one is an example. To add it, tap "Create" when the tutorial ends.',
   'tut2-goalmore':'Add more goals here.\n☑️ Manual is one you write and check off yourself.\nNo ideas? 🪄 picks one you are close to.',
   
   'tut2-link':'Does a task help with a goal? Link it with this ＋.',
-  'tut2-goalauto':'Here is an easy goal: hours of sleep.\nIt tracks itself 🤖 and checks itself off when you get there.\nTap "Create", or Next if you do not want it.',
+  'tut2-goalauto':'Here is an easy goal: hours of sleep.\nIt tracks itself 🤖 and checks itself off when you get there.\nThis one is an example. To add it, tap "Create" when the tutorial ends.',
  
  
  
@@ -3127,7 +3176,7 @@ es:{
   'tut-start':'Empezar','tut-next':'Siguiente','tut-finish':'¡Listo!','tut-skip':'Saltar','tut-pause':'⏸ Pausar','tut-resume':'Seguir tutorial','tut-skipped':'Listo. ¿Algo no se entiende? Toca su ?','tut-replay':'Tutorial','tut-replay-note':'Es un repaso: solo lees. No se crea nada.','tut-done-replay':'Listo. Puedes repetirlo en «Stay Purple».','tut-done-real':'Listo. Puedes repetirlo en «Stay Purple».','tut-paused':'En pausa. Vuelve desde «Stay Purple».','tut-prev':'← Atrás','tut-got-it':'Entendido',
   'tut-later':'Mañana','tut-go-on':'Seguir','tut-later-toast':'Hasta mañana. ¿No aguantas? Toca «Stay Purple» y 🎓.','tut-wait':'Hay más en Stay Purple: mañana, o ahorita.','tut-wait-all':'Mostrar todo',
   'help-tip':'¿Qué es esto?','plan-more':'Ver más: metas, pomodoro, calendario…','plan-less':'Ver menos','tut-p1':'Lo esencial','tutm-title':'Tutorial','tutm-sub':'Elige qué quieres que te explique.','tutm-see':'Ver','tutm-again':'Repetir','tutm-p1':'Tu primera lista, paso a paso','tutm-day':'En Plan, arriba','tutm-score':'En Puntaje','tutm-vac':'En Puntaje, botón 🏖️','tour-vac':'Vacación','tour-vac-note':'Vacación: pagas puntos y el día sube un color.\nTus rachas buenas no se pierden y las recompensas van a precio base.\nSolo la compras con puntos que ya tienes.','tutm-pomo':'En Plan','tutm-sw':'En Plan, debajo del Pomodoro','tutm-stats':'En Estadísticas','tutm-goals':'En Plan: 📅 📈 🏆','tutm-diary':'En Diario','tutm-week':'En Plan, botón 📊','tutm-quad':'En tu lista, botón ✜','tutm-form':'Al agregar una tarea con ＋','tutm-cal':'En tu lista, botón 🕒','tutm-tags':'En Plan, arriba de tus tareas','tutm-select':'En tu lista, botón ☑','tutm-list':'En Plan, arriba de tus tareas','tutm-busy':'Primero termina o pausa el tutorial que está abierto.','tour-quad-1':'Tus tareas en cuatro cajas:\n🚨1️⃣ hazla ya · 👑2️⃣ agéndala\n🤖3️⃣ delégala · 🤏🏼4️⃣ suéltala\nPara mover una, cámbiale el tag con ✏️.','tut-p2':'Puntos y enfoque','tut-p3':'Tu día y tu historia',
-  'tut1-notyet':'¡Súper! Lo difícil era empezar.\nTermina las demás y tu día se pinta de morado 🟣','tut1-hi':'Te damos la bienvenida a Stay Purple 💜\nVamos a empezar eso que llevas días postergando.\nSolo 2 minutos.',
+  'tut1-notyet':'¡Súper! Lo difícil era empezar.\nTermina las demás y tu día se pinta de morado 🟣','tut1-hi':'Te damos la bienvenida a Stay Purple 💜\nVamos a empezar eso que llevas días postergando.\nEs práctica: nada cuenta ni se guarda.','tut-prac':'Práctica',
   
   'tut1-type':'¿Qué llevas días postergando?\n📦 ordenar, ✉️ contestar, 📞 hacer una cita…\nEscríbelo y toca «Agregar».','tut1-ex1':'📦 Ordenar el clóset',
   
@@ -3149,8 +3198,8 @@ es:{
   
   
  
-  'tut1-end':'¡Súper! Tu día es morado 🟣\nEs todo por hoy. Lo difícil era empezar.',
-  'tut1-next-old':'Eso es todo 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Explora el resto cuando quieras 💜\n¿Dudas con una sección? Toca su ?',
+  'tut1-end':'¡Súper! Así se ve un día morado 🟣\nLo difícil era empezar.',
+  'tut1-next-old':'Era práctica: tu cuenta quedó como estaba 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Era práctica: no se guardó nada.\nAhora agrega tu primera tarea de verdad con ＋ 💜\n¿Dudas con una sección? Toca su ?',
   'tr-dcol':'Tu color depende de cuánto terminas:\n🔴 menos de la mitad · 🟡 la mitad\n🟢 casi todo (85%) · 🟣 todo\nMejor color, más puntos.','tr-dflag':'¿Qué es lo más importante hoy? Ponle el tag 🏁🏆🏁: es tu Meta del día.','tr-dtime':'Toca ⏱ en una tarea para medir tu tiempo. Al pararlo, queda hecha.','tr-points':'Tus puntos: todo lo que haces suma aquí.',
   'tr-streak':'Rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
   'tr-sleep':'Apunta cuánto dormiste, como 7h30m. Dormir suma puntos; desvelarte los quita.',
@@ -3186,11 +3235,11 @@ es:{
  
  
  
-  'tut2-goaladd':'Te escribí una meta fácil: días sin rojo esta semana.\nSe cuenta sola 🤖 y se marca al llegar.\nToca «Crear», o Siguiente si no la quieres.',
+  'tut2-goaladd':'Mira una meta fácil: días sin rojo esta semana.\nSe cuenta sola 🤖 y se marca al llegar.\nEsta es de ejemplo. Para ponerla, toca «Crear» al acabar el tutorial.',
   'tut2-goalmore':'Aquí creas más metas.\nEn la lista, ☑️ Manual es la que tú escribes y tú marcas.\n¿Sin ideas? 🪄 te pone la que tienes más cerca.',
   
   'tut2-link':'¿Una tarea te acerca a una meta? Lígala con este ＋.',
-  'tut2-goalauto':'Te escribí una meta fácil: horas dormidas.\nSe cuenta sola 🤖 y se marca al llegar.\nToca «Crear», o Siguiente si no la quieres.',
+  'tut2-goalauto':'Mira una meta fácil: horas dormidas.\nSe cuenta sola 🤖 y se marca al llegar.\nEsta es de ejemplo. Para ponerla, toca «Crear» al acabar el tutorial.',
  
  
  
@@ -4506,10 +4555,13 @@ function save(){
   /* Anything saved after midnight but before the rollover ran (a diary left open, a timer
      landing) used to stamp yesterday's numbers with today's date. Close yesterday first: what
      was on screen belongs to it. */
+  if(PRAC){refreshTodayEntry();pracKeep();return;}
   closeDayIfOver();
   reopenDay();
   const tk=todayKey();
   STATE.today._date=tk;stampTZ(STATE.today);
+  // Counted before it is filed: a task just ticked or deleted left today's line with the old points until the next save.
+  syncPlannerToToday();
   STATE.today._penType=STATE.penType;
   STATE.today._lang=STATE.lang;
   STATE.today._theme=STATE.theme;
@@ -4725,6 +4777,7 @@ function mergeClosedDay(le,re,bt){
 }
 function applyRemote(remote){
   if(!remote) return false;
+  if(PRAC)return SB._later();
   const B=syncBase();
   /* A copy older than one this device already settled with is a reply that
      crossed our own write on the way: nothing in it is news, and merging it
@@ -5037,7 +5090,7 @@ function bgSync(){
   return _bgBusy;
 }
 async function _bgSync(){
-  if(!STATE.authed||!SB.init()) return;
+  if(PRAC||!STATE.authed||!SB.init()) return;
   /* A hidden tab keeps asking too (a few bytes; the browser slows it to about
      once a minute), so a computer working in another tab stays up to date and
      its pomodoro still lands and rings. A phone in a pocket simply stops, and
@@ -13031,6 +13084,7 @@ function medalsByDate(){
   return out;
 }
 function checkMilestone(){
+  if(PRAC)return;
   if(document.querySelector('.ms-ov'))return;
   const tk=todayKey();
   const byDate=medalsByDate();
@@ -13075,7 +13129,7 @@ function checkMilestone(){
    the other. Each is once a day. */
 let _flameWasRed=null,_flagsWasDone=null;
 function checkDayFlame(){
-  if(!STATE.authed)return;
+  if(!STATE.authed||PRAC)return;
   const tk=todayKey();
   let red;
   try{red=dayFacts(null,true).status==='red';}catch(e){return;}
@@ -18724,7 +18778,7 @@ function checkDayRollover(){
   // Before anyone has come in there is no day to close: this would write a first
   // history entry, and a page left open on the sign-in screen at midnight would
   // then make the next visit look like someone with data of their own.
-  if(!STATE.authed)return;
+  if(!STATE.authed||PRAC)return;
   const nd=todayKey();
   if(nd===_lastDay)return;
   const oldDay=_lastDay;
@@ -18848,6 +18902,7 @@ setInterval(()=>{
   }catch(e){}
   let tries=0;
   const iv=setInterval(()=>{
+    if(PRAC)return;
     tries++;
     let raw=null;
     try{raw=sessionStorage.getItem('st_addlink');}catch(e){}
@@ -18911,7 +18966,7 @@ let _extTimeMissing=false,_extTimeBusy=false;
 async function importExtTime(){
   /* Not held back in a hidden tab: being in another tab is exactly when this
      time is being spent, and waiting to be looked at let a day close without it. */
-  if(_extTimeBusy||_extTimeMissing||!STATE.authed||!syncFresh())return;
+  if(PRAC||_extTimeBusy||_extTimeMissing||!STATE.authed||!syncFresh())return;
   if(!rewardById('internet')||!timedReward('internet'))return;                      // counted by times: minutes have nowhere to go
   if(!SB.init()||!SB.pulledOk)return;
   const day=todayKey();
@@ -18926,7 +18981,7 @@ async function importExtTime(){
     if(!Array.isArray(rows))return;
     const totals={};
     rows.forEach(x=>{totals[x.site]=(totals[x.site]||0)+(Number(x.seconds)||0);});
-    if(STATE.today._date!==day)return;                       // changed while we were asking
+    if(PRAC||STATE.today._date!==day)return;                       // changed while we were asking
     const ack=STATE.today._extAck||{};
     const pens=STATE.today.penalties||(STATE.today.penalties=[]);
     let changed=false;

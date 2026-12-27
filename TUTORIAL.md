@@ -22,12 +22,12 @@ Tocar «Stay Purple» abre las reglas; ahí están modo claro/oscuro, idioma y �
 - «⏸ Pausar» y «Saltar» van arriba a la derecha de la burbuja, en chiquito. Abajo solo quedan ← Atrás y Siguiente, en un renglón: la burbuja es más baja y tapa menos.
 - Si la burbuja aún taparía lo iluminado y sí cabe arriba de ella, la página sube sola lo justo. Lo que es más alto que la pantalla (Rachas) sí queda tapado en parte.
 - En celular la barra de pestañas va pegada abajo: lo que el tutorial señala nunca se queda debajo de ella (si no, el dedo cae en otra pestaña).
-- Tour de Metas (2026-12-24, idea de Juan): 3 pasos y nada que escribir. `goalAdd` trae la meta ya llena y automática («6 días sin rojo»; si a la semana le queda 1 día, «Dormir 7 h»): solo se puede tocar «Crear», o Siguiente para no crearla. `tutGoalForm` la vuelve a llenar si la pantalla se redibuja. Con las 5 metas de la semana llenas, ese paso se salta. Luego `goalLink` (el ＋ que liga tareas; se salta si no hay metas), `goalMore` (Manual y 🪄) y `goalHow` (los cuadritos del Plan).
+- Tour de Metas (2026-12-24, idea de Juan): 3 pasos y nada que escribir. `goalAdd` trae la meta ya llena y automática («6 días sin rojo»; si a la semana le queda 1 día, «Dormir 7 h»): es de ejemplo y no se puede tocar. `tutGoalForm` la vuelve a llenar si la pantalla se redibuja. Con las 5 metas de la semana llenas, ese paso se salta. Luego `goalLink` (el ＋ que liga tareas; se salta si no hay metas), `goalMore` (Manual y 🪄) y `goalHow` (los cuadritos del Plan).
 - «Saltar» no pregunta nada: un toque y ya.
 - Las partes 2 y 3 largas ya no existen (2026-12-24): los pasos de cada tour están escritos en `TOURS`.
-- **La parte 1 desde el 🎓 se hace de verdad** (`run.redo`, 2026-12-27), también en cuentas viejas: se escribe, se cronometra y se tacha una tarea. Mientras corre, el Plan se ve sin filtros, buscador ni secciones cerradas (`tutPlain`) y al acabar o pausar vuelve como estaba. Si se cierra la app sigue en el mismo paso ese día (`st_tut_redo`, solo en ese aparato).
+- **La parte 1 siempre es práctica** (`run.prac`, 2026-12-26, duda de Jo): se escribe, se cronometra y se tacha una tarea, pero en una copia que se tira al acabar. No deja nada: ni tarea, ni tiempo, ni puntos, ni borrados. Se puede repetir cuantas veces sea, también en cuentas viejas. En pausa la app es la real y la copia espera (`st_tut_prac`, solo en ese aparato y ese día). El título dice «🧪 Práctica».
 - **Repasar los tours desde el 🎓 solo es leer** (`run.replay`): nada se puede tocar ni escribir, así que no crea ni cuenta nada. La primera burbuja lo dice y el título lleva «👀 Repaso». Los pasos que solo piden tocar algo (`act`) no salen. En Cuadrantes se muestran las cuatro cajas mientras se lee y luego vuelve la vista de antes.
-- Los tours de verdad tampoco crean nada, salvo la meta si se toca «Crear». Al terminar no redibujan: lo que la persona ya había escrito en el formulario se queda.
+- Los tours del ? tampoco crean ni registran nada: Puntaje y la meta de ejemplo solo se ven. Al terminar no redibujan: lo que la persona ya había escrito en el formulario se queda.
 
 ## Parte 1 · Lo esencial (8 pasos)
 
@@ -35,14 +35,14 @@ Idea de Juan (2026-12-26): empezar de verdad algo postergado, 2 minutos, y premi
 
 | Paso | Cómo avanza | Texto |
 |---|---|---|
-| `hi` | Empezar | Te damos la bienvenida a Stay Purple 💜 ⏎ Vamos a empezar eso que llevas días postergando. ⏎ Solo 2 minutos. |
+| `hi` | Empezar | Te damos la bienvenida a Stay Purple 💜 ⏎ Vamos a empezar eso que llevas días postergando. ⏎ Es práctica: nada cuenta ni se guarda. |
 | `type` | hacer | ¿Qué llevas días postergando? ⏎ 📦 ordenar, ✉️ contestar, 📞 hacer una cita… ⏎ Escríbelo y toca «Agregar». *(ya trae «📦 Ordenar el clóset» seleccionado)* |
 | `time` | tocar ⏱ | Haz solo 2 minutos de lo más importante. ⏎ Toca ⏱ para empezar. |
 | `tick` | tachar | ¡Ve y hazlo! Aquí te espero. ⏎ Con 2 minutos ya cumpliste. Luego regresa y táchalo: el cronómetro se detiene solo. *(se puede cerrar la app: al volver sigue aquí)* |
-| `end` | Siguiente | ¡Súper! Tu día es morado 🟣 ⏎ Es todo por hoy. Lo difícil era empezar. |
+| `end` | Siguiente | ¡Súper! Así se ve un día morado 🟣 ⏎ Lo difícil era empezar. |
 | `rew` | registrar o Siguiente | Date una recompensa por haber empezado 🎁 y qué es ☕, 🌐 y 💦. *(abre Puntaje, solo con las recompensas: `opens`)* |
 | `where` | Siguiente | Tus recompensas viven aquí, en 🏆 Puntaje. ⏎ Regresa cuando se te antoje una. *(señala la pestaña)* |
-| `next1` | ¡Listo! | Explora el resto cuando quieras 💜 ⏎ ¿Dudas con una sección? Toca su ? *(señala el ? de Plan)* |
+| `next1` | ¡Listo! | Era práctica: no se guardó nada. ⏎ Ahora agrega tu primera tarea de verdad con ＋ 💜 ⏎ ¿Dudas con una sección? Toca su ? *(señala el ? de Plan)* |
 
 ## Tours
 
