@@ -142,6 +142,7 @@ body.scrolled .tabbar::before{opacity:1}
 .help-q:hover{color:var(--ac);border-color:var(--ac)}
 .help-q.new{color:var(--ac);border-color:var(--acb)}
 .help-q.new::before{content:'';position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.ga-mark{flex-shrink:0;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--t2);border:1px solid var(--b1);border-radius:6px;padding:2px 5px;margin-top:2px}
 .title-hint{display:block;margin:6px auto 8px;padding:7px 14px;border-radius:99px;border:1px solid var(--acb);background:var(--acd);color:var(--ac);font-size:14px;font-weight:600;max-width:100%}
 .title-hint span{display:inline-block;font-size:20px;animation:tutUp 1s ease-in-out infinite}
 body.light:not(.purple-day) .title-hint{color:#7a5a00}
@@ -2848,11 +2849,11 @@ en:{
  
  
  
-  'tut2-goaladd':'Here is an easy goal: days without red this week.\nIt tracks itself 🤖 and checks itself off when you get there.\nThis one is an example. To add it, tap "Create" when the tutorial ends.',
+  'tut2-goaladd':'Here is an easy goal: days without red this week.\nIt tracks itself and checks itself off when you get there.\nThis one is an example. To add it, tap "Create" when the tutorial ends.',
   'tut2-goalmore':'Add more goals here.\n☑️ Manual is one you write and check off yourself.\nNo ideas? 🪄 picks one you are close to.',
   
   'tut2-link':'Does a task help with a goal? Link it with this ＋.',
-  'tut2-goalauto':'Here is an easy goal: hours of sleep.\nIt tracks itself 🤖 and checks itself off when you get there.\nThis one is an example. To add it, tap "Create" when the tutorial ends.',
+  'tut2-goalauto':'Here is an easy goal: hours of sleep.\nIt tracks itself and checks itself off when you get there.\nThis one is an example. To add it, tap "Create" when the tutorial ends.',
  
  
  
@@ -2940,11 +2941,12 @@ en:{
   'wkgoal-none':'No goal scheduled',
   'nlp-use':'use as date and time (Enter)',
   'clk-note':'As of {t} · still counting','push-title-on':'Alerts are on for this device: tasks with a time, and the stopwatch. Press to turn off.',
+  'push-btn-on':'🔔 Alerts','push-btn-off':'🔕 Alerts off','push-auto':'🔔 Alerts are on. To turn them off, tap the app name.','push-later':'No problem. To turn alerts on later, tap the app name.',
   'push-title-off':'Turn on alerts: tasks with a time, and the stopwatch (this device)',
   'push-on':'Alerts are on. A test notification should arrive in a few seconds — if it does, a task with a time will notify you at that minute, even with the app closed.',
   'push-unsupported':'This browser cannot receive alerts. On iPhone, add Stay Purple to the Home Screen (Share → Add to Home Screen) and open it from there.',
   'push-needlogin':'Sign in first — alerts need your account.',
-  'push-denied':'Notifications are blocked for this site. Allow them in the browser settings and try again.',
+  'push-denied':'Your phone or browser is blocking the alerts. Open its settings, look for Stay Purple in Notifications, allow them and try again.',
   'push-failed':'Could not turn alerts on. Try again in a moment.',
   'wr-title':'Your Wrapped','wr-card':'Your {p} in Stay Purple','wr-card-sub':'A video ready for your stories','wr-share':'Share','wr-save':'Save','wr-saved':'Saved. It is in your downloads.','wr-hint':'Tap the sides to go back or forward.','wr-hint-play':'Tap the sides. Hold to pause.','wr-pause':'Pause','wr-play':'Play','wr-send':'Send video','wr-refilm':'Record again','wr-vid-rec':'🎬 Recording your Wrapped. Keep Stay Purple open.','wr-vid-ok':'Your video is ready. Tap Send.','wr-vid-no':'The video could not be made. Share the picture.','wr-names-off':'Hide names','wr-names-on':'Show names','wr-nums-off':'Hide numbers','wr-nums-on':'Show numbers','wr-back':'Previous','wr-next':'Next','wr-close':'Close',
   'wk-title':'Week at a glance','wk-vs':'vs','wk-this':'Last 7 days','wk-last':'The 7 before','wk-before':'Week before','wk-view-now':'This vs last','wk-view-back':'Last vs the one before',
@@ -2998,7 +3000,7 @@ en:{
   'goal-week-none':'No weekly goal right now',
   'goal-day-done':'Goals crushed!','goal-day-done-sub':'Every goal of the day is done.',
   'goal-worth':'worth','goal-steady':'does not drop','goal-tomorrow':'tomorrow','goal-past-due':'⚠ was due',
-  'goal-full':'Limit reached.','ga-btn':'🤖 Automatic goal','ga-err-met':'You have already reached that today. Set a bigger one.','ga-follows':'This goal tracks the task by itself','ga-err-hours':'Too much: this goal lasts {d} days, which is {m} hours.','ga-err-avgmax':'An average cannot go past {m}.','ga-task-search':'Search tasks (name or notes). Pick one or more: they add up.','ga-task-change':'edit','ga-t-manual':'☑️ Manual (you tick it)','ga-edit':'Edit goal','ga-edit-note':'Change the number or the tasks. It keeps its start and what it has so far. To measure something else, delete it and write another.','ga-task-none':'No tasks match.','ga-task-pick':'Pick a task.','ga-t-avg':'📉 Daily average','ga-n-avg':'Goal (per day)','ga-m-sleep':'😴 Hours asleep','ga-m-work':'💼 Hours of work','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Late nights (%)','ga-m-early':'🛏️ Early nights (%)','ga-dir-down':'Bring it down to','ga-dir-up':'Raise it to','ga-win':'Over the last {n} days','ga-err-data':'Not enough logged days yet to measure that.','ga-title-avg-down':'Bring {m} down to {n}{u} a day ({w} days)','ga-title-avg-up':'Raise {m} to {n}{u} a day ({w} days)','ga-prog-avg':'Last {w} days: {c}{u} · goal {n}{u}','ga-prog-avg-nodata':'Not enough logged days','ga-prog-avg-new':'Day {d} of {w}: {c}{u} · goal {n}{u}','ga-prog-avg-day0':'Measured from today, for {w} days · goal {n}{u}','gc-ttl':'Goal closed','gc-sub':'A quarter of the {b} you had banked','gc-retry':'Try again: {t}','gc-close':'Close','ga-auto-tip':'It checks itself off','ga-t-hours':'⏱ Hours of a task','ga-t-times':'✔ Times I do a task','ga-t-taskdays':'📅 Days doing a task','ga-t-days':'📅 Days doing a habit','ga-t-without':'🚫 Days without…','ga-t-streak':'🔥 Reach a streak','ga-t-work':'💼 Hours of work','ga-t-sleep':'😴 Hours asleep','ga-title-sleep':'Sleep {n} h','ga-n-hours':'Hours','ga-n-times':'Times','ga-n-days':'Days','ga-n-streak':'Streak to reach','ga-mode-total':'In total (any days)','ga-mode-row':'In a row','ga-create':'Create','ga-no-task':'No open tasks.','ga-err-n':'Write a number.','ga-err-span':'Too many: this goal only lasts {n} days.','ga-err-streak':'You are at {c}. The most you can reach is {m}.','ga-hint-streak':'You are at {c} now.','ga-bank-line':'🏦 {b} in the bank · if it ends early: {p}','ga-closed':'Closed: +{p} (25% of {b})','ga-nofit':'can no longer be reached','ga-title-hours':'{n} h of {t}','ga-title-times':'{n}× {t}','ga-title-taskdays':'{n} days of {t}','ga-title-days':'{n} days of {h}','ga-title-nored':'{n} days without red','ga-title-row':'{n} days in a row: {h}','ga-title-streak':'Reach {n} days: {h}','ga-title-work':'{n} h of work','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} times','ga-usual':'You usually give it {c} h a week','ga-last7':'Beat last week: {c} h','ga-prog-days':'{c} / {n} days','ga-prog-streak':'Streak {c} / {n}','ga-auto-note':'Automatic goals count only what you do after you write them (what you already did today counts, but a goal you already meet cannot be written), and mark themselves done. Goals of days pay 1,000 per day, all at once on reaching the number; if the period ends first or the streak breaks, you get 25% of the bank. An average pays 1,000 for each day of its window (30 days = 30,000), whatever the period.','goal-carried':'⚠ carried over from last period',
+  'goal-full':'Limit reached.','ga-err-met':'You have already reached that today. Set a bigger one.','ga-follows':'This goal tracks the task by itself','ga-err-hours':'Too much: this goal lasts {d} days, which is {m} hours.','ga-err-avgmax':'An average cannot go past {m}.','ga-task-search':'Search tasks (name or notes). Pick one or more: they add up.','ga-task-change':'edit','ga-t-manual':'☑️ Manual (you tick it)','ga-edit':'Edit goal','ga-edit-note':'Change the number or the tasks. It keeps its start and what it has so far. To measure something else, delete it and write another.','ga-task-none':'No tasks match.','ga-task-pick':'Pick a task.','ga-t-avg':'📉 Daily average','ga-n-avg':'Goal (per day)','ga-m-sleep':'😴 Hours asleep','ga-m-work':'💼 Hours of work','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Late nights (%)','ga-m-early':'🛏️ Early nights (%)','ga-dir-down':'Bring it down to','ga-dir-up':'Raise it to','ga-win':'Over the last {n} days','ga-err-data':'Not enough logged days yet to measure that.','ga-title-avg-down':'Bring {m} down to {n}{u} a day ({w} days)','ga-title-avg-up':'Raise {m} to {n}{u} a day ({w} days)','ga-prog-avg':'Last {w} days: {c}{u} · goal {n}{u}','ga-prog-avg-nodata':'Not enough logged days','ga-prog-avg-new':'Day {d} of {w}: {c}{u} · goal {n}{u}','ga-prog-avg-day0':'Measured from today, for {w} days · goal {n}{u}','gc-ttl':'Goal closed','gc-sub':'A quarter of the {b} you had banked','gc-retry':'Try again: {t}','gc-close':'Close','ga-auto-tip':'It checks itself off','ga-t-hours':'⏱ Hours of a task','ga-t-times':'✔ Times I do a task','ga-t-taskdays':'📅 Days doing a task','ga-t-days':'📅 Days doing a habit','ga-t-without':'🚫 Days without…','ga-t-streak':'🔥 Reach a streak','ga-t-work':'💼 Hours of work','ga-t-sleep':'😴 Hours asleep','ga-title-sleep':'Sleep {n} h','ga-n-hours':'Hours','ga-n-times':'Times','ga-n-days':'Days','ga-n-streak':'Streak to reach','ga-mode-total':'In total (any days)','ga-mode-row':'In a row','ga-create':'Create','ga-no-task':'No open tasks.','ga-err-n':'Write a number.','ga-err-span':'Too many: this goal only lasts {n} days.','ga-err-streak':'You are at {c}. The most you can reach is {m}.','ga-hint-streak':'You are at {c} now.','ga-bank-line':'🏦 {b} in the bank · if it ends early: {p}','ga-closed':'Closed: +{p} (25% of {b})','ga-nofit':'can no longer be reached','ga-title-hours':'{n} h of {t}','ga-title-times':'{n}× {t}','ga-title-taskdays':'{n} days of {t}','ga-title-days':'{n} days of {h}','ga-title-nored':'{n} days without red','ga-title-row':'{n} days in a row: {h}','ga-title-streak':'Reach {n} days: {h}','ga-title-work':'{n} h of work','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} times','ga-usual':'You usually give it {c} h a week','ga-last7':'Beat last week: {c} h','ga-prog-days':'{c} / {n} days','ga-prog-streak':'Streak {c} / {n}','ga-auto-note':'Automatic goals count only what you do after you write them (what you already did today counts, but a goal you already meet cannot be written), and mark themselves done. Goals of days pay 1,000 per day, all at once on reaching the number; if the period ends first or the streak breaks, you get 25% of the bank. An average pays 1,000 for each day of its window (30 days = 30,000), whatever the period.','goal-carried':'⚠ carried over from last period',
   'goal-done-toggle':'Finished ({n})',
   'goal-note':'Every goal has its own clock from the day you write it (a week, three months, a year): it pays base × the days it still has. Finish early, earn more; writing it late costs nothing. These add to your total score, not to the day.',
   'rem-subtasks':'subtasks','rem-collapse':'Hide subtasks','rem-expand':'Show subtasks',
@@ -3238,11 +3240,11 @@ es:{
  
  
  
-  'tut2-goaladd':'Mira una meta fácil: días sin rojo esta semana.\nSe cuenta sola 🤖 y se marca al llegar.\nEsta es de ejemplo. Para ponerla, toca «Crear» al acabar el tutorial.',
+  'tut2-goaladd':'Mira una meta fácil: días sin rojo esta semana.\nSe cuenta sola y se marca al llegar.\nEsta es de ejemplo. Para ponerla, toca «Crear» al acabar el tutorial.',
   'tut2-goalmore':'Aquí creas más metas.\nEn la lista, ☑️ Manual es la que tú escribes y tú marcas.\n¿Sin ideas? 🪄 te pone la que tienes más cerca.',
   
   'tut2-link':'¿Una tarea te acerca a una meta? Lígala con este ＋.',
-  'tut2-goalauto':'Mira una meta fácil: horas dormidas.\nSe cuenta sola 🤖 y se marca al llegar.\nEsta es de ejemplo. Para ponerla, toca «Crear» al acabar el tutorial.',
+  'tut2-goalauto':'Mira una meta fácil: horas dormidas.\nSe cuenta sola y se marca al llegar.\nEsta es de ejemplo. Para ponerla, toca «Crear» al acabar el tutorial.',
  
  
  
@@ -3330,11 +3332,12 @@ es:{
   'wkgoal-none':'Sin meta programada',
   'nlp-use':'usar como fecha y hora (Enter)',
   'clk-note':'Así ibas a las {t} · sigue contando','push-title-on':'Avisos prendidos en este aparato: tareas con hora y cronómetro. Presiona para apagarlos.',
+  'push-btn-on':'🔔 Avisos','push-btn-off':'🔕 Sin avisos','push-auto':'🔔 Avisos prendidos. Para apagarlos, toca el nombre de la app.','push-later':'No hay problema. Si luego quieres avisos, toca el nombre de la app.',
   'push-title-off':'Prender avisos: tareas con hora y cronómetro (este aparato)',
   'push-on':'Avisos prendidos. En unos segundos debe llegarte una notificación de prueba — si llega, una tarea con hora te avisará en ese minuto, aunque la app esté cerrada.',
   'push-unsupported':'Este navegador no puede recibir avisos. En iPhone, agrega Stay Purple a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí.',
   'push-needlogin':'Inicia sesión primero — los avisos necesitan tu cuenta.',
-  'push-denied':'Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador y vuelve a intentar.',
+  'push-denied':'Tu teléfono o navegador tiene bloqueados los avisos. Abre sus ajustes, busca Stay Purple en Notificaciones, permítelos y vuelve a intentar.',
   'push-failed':'No se pudieron prender los avisos. Intenta de nuevo en un momento.',
   'wr-title':'Tu wrapped','wr-card':'Tu {p} en Stay Purple','wr-card-sub':'Un video listo para tus historias','wr-share':'Compartir','wr-save':'Guardar','wr-saved':'Guardada. Está en tus descargas.','wr-hint':'Toca a los lados para avanzar o regresar.','wr-hint-play':'Toca a los lados. Deja presionado para pausar.','wr-pause':'Pausar','wr-play':'Seguir','wr-send':'Enviar video','wr-refilm':'Grabar otro','wr-vid-rec':'🎬 Grabando tu Wrapped. No salgas de Stay Purple.','wr-vid-ok':'Tu video está listo. Toca Enviar.','wr-vid-no':'No se pudo hacer el video. Comparte la imagen.','wr-names-off':'Ocultar nombres','wr-names-on':'Mostrar nombres','wr-nums-off':'Ocultar números','wr-nums-on':'Mostrar números','wr-back':'Anterior','wr-next':'Siguiente','wr-close':'Cerrar',
   'wk-title':'La semana de un vistazo','wk-vs':'contra','wk-this':'Últimos 7 días','wk-last':'Los 7 anteriores','wk-before':'Antepasada','wk-view-now':'Esta vs. pasada','wk-view-back':'Pasada vs. antepasada',
@@ -3388,7 +3391,7 @@ es:{
   'goal-week-none':'Sin meta semanal',
   'goal-day-done':'¡Metas exterminadas!','goal-day-done-sub':'Cayeron todas las banderas de hoy.',
   'goal-worth':'vale','goal-steady':'no baja','goal-tomorrow':'mañana','goal-past-due':'⚠ era para',
-  'goal-full':'Límite alcanzado.','ga-btn':'🤖 Meta automática','ga-err-met':'Eso ya lo cumples hoy. Escribe una más grande.','ga-follows':'La meta sigue esta tarea sola','ga-err-hours':'No cabe: esta meta dura {d} días, es decir, {m} horas.','ga-err-avgmax':'Un promedio no puede pasar de {m}.','ga-task-search':'Buscar tareas (nombre o notas). Elige una o más: se suman.','ga-task-change':'modificar','ga-t-manual':'☑️ Manual (la marcas tú)','ga-edit':'Editar meta','ga-edit-note':'Cambia el número o las tareas. Conserva su inicio y lo que lleva. Para medir otra cosa, bórrala y escribe otra.','ga-task-none':'Ninguna tarea dice eso.','ga-task-pick':'Elige una tarea.','ga-t-avg':'📉 Promedio por día','ga-n-avg':'Meta (por día)','ga-m-sleep':'😴 Horas dormidas','ga-m-work':'💼 Horas de trabajo','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Noches de trasnoche (%)','ga-m-early':'🛏️ Noches de dormir temprano (%)','ga-dir-down':'Bajar a','ga-dir-up':'Subir a','ga-win':'En los últimos {n} días','ga-err-data':'Aún faltan días registrados para medirlo.','ga-title-avg-down':'Bajar {m} a {n}{u} al día ({w} días)','ga-title-avg-up':'Subir {m} a {n}{u} al día ({w} días)','ga-prog-avg':'Últimos {w} días: {c}{u} · meta {n}{u}','ga-prog-avg-nodata':'Faltan días registrados','ga-prog-avg-new':'Día {d} de {w}: {c}{u} · meta {n}{u}','ga-prog-avg-day0':'Se mide desde hoy, por {w} días · meta {n}{u}','gc-ttl':'Meta cerrada','gc-sub':'Una cuarta parte de los {b} que llevabas','gc-retry':'Intentar otra vez: {t}','gc-close':'Cerrar','ga-auto-tip':'Se marca sola','ga-t-hours':'⏱ Horas de una tarea','ga-t-times':'✔ Veces que hago una tarea','ga-t-taskdays':'📅 Días haciendo una tarea','ga-t-days':'📅 Días con un hábito','ga-t-without':'🚫 Días sin…','ga-t-streak':'🔥 Llegar a una racha','ga-t-work':'💼 Horas de trabajo','ga-t-sleep':'😴 Horas dormidas','ga-title-sleep':'Dormir {n} h','ga-n-hours':'Horas','ga-n-times':'Veces','ga-n-days':'Días','ga-n-streak':'Racha a la que llegar','ga-mode-total':'En total (cualquier día)','ga-mode-row':'Seguidos','ga-create':'Crear','ga-no-task':'No hay tareas abiertas.','ga-err-n':'Escribe un número.','ga-err-span':'No cabe: esta meta dura solo {n} días.','ga-err-streak':'Vas en {c}. Lo más que puedes alcanzar es {m}.','ga-hint-streak':'Hoy vas en {c}.','ga-bank-line':'🏦 {b} en el banco · si se corta: {p}','ga-closed':'Cerrada: +{p} (25% de {b})','ga-nofit':'ya no alcanza','ga-title-hours':'{n} h de {t}','ga-title-times':'{n} veces {t}','ga-title-taskdays':'{n} días de {t}','ga-title-days':'{n} días de {h}','ga-title-nored':'{n} días sin rojo','ga-title-row':'{n} días seguidos: {h}','ga-title-streak':'Llegar a {n} días: {h}','ga-title-work':'{n} h de trabajo','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} veces','ga-usual':'Normalmente le das {c} h por semana','ga-last7':'Gánale a tu semana pasada: {c} h','ga-prog-days':'{c} / {n} días','ga-prog-streak':'Racha {c} / {n}','ga-auto-note':'Las metas automáticas cuentan solo lo que haces después de escribirlas (lo que ya hiciste hoy sí cuenta, pero no se puede escribir una meta que ya cumples), y se marcan solas. Las de días pagan 1,000 por día, todo junto al llegar al número; si se acaba el periodo antes o se rompen los días seguidos, te dan el 25% del banco. Las de promedio pagan 1,000 por cada día de su ventana (30 días = 30,000), sin importar el periodo.','goal-carried':'⚠ arrastrada del periodo anterior',
+  'goal-full':'Límite alcanzado.','ga-err-met':'Eso ya lo cumples hoy. Escribe una más grande.','ga-follows':'La meta sigue esta tarea sola','ga-err-hours':'No cabe: esta meta dura {d} días, es decir, {m} horas.','ga-err-avgmax':'Un promedio no puede pasar de {m}.','ga-task-search':'Buscar tareas (nombre o notas). Elige una o más: se suman.','ga-task-change':'modificar','ga-t-manual':'☑️ Manual (la marcas tú)','ga-edit':'Editar meta','ga-edit-note':'Cambia el número o las tareas. Conserva su inicio y lo que lleva. Para medir otra cosa, bórrala y escribe otra.','ga-task-none':'Ninguna tarea dice eso.','ga-task-pick':'Elige una tarea.','ga-t-avg':'📉 Promedio por día','ga-n-avg':'Meta (por día)','ga-m-sleep':'😴 Horas dormidas','ga-m-work':'💼 Horas de trabajo','ga-m-pomo':'🍅 Pomodoros','ga-m-late':'🌙 Noches de trasnoche (%)','ga-m-early':'🛏️ Noches de dormir temprano (%)','ga-dir-down':'Bajar a','ga-dir-up':'Subir a','ga-win':'En los últimos {n} días','ga-err-data':'Aún faltan días registrados para medirlo.','ga-title-avg-down':'Bajar {m} a {n}{u} al día ({w} días)','ga-title-avg-up':'Subir {m} a {n}{u} al día ({w} días)','ga-prog-avg':'Últimos {w} días: {c}{u} · meta {n}{u}','ga-prog-avg-nodata':'Faltan días registrados','ga-prog-avg-new':'Día {d} de {w}: {c}{u} · meta {n}{u}','ga-prog-avg-day0':'Se mide desde hoy, por {w} días · meta {n}{u}','gc-ttl':'Meta cerrada','gc-sub':'Una cuarta parte de los {b} que llevabas','gc-retry':'Intentar otra vez: {t}','gc-close':'Cerrar','ga-auto-tip':'Se marca sola','ga-t-hours':'⏱ Horas de una tarea','ga-t-times':'✔ Veces que hago una tarea','ga-t-taskdays':'📅 Días haciendo una tarea','ga-t-days':'📅 Días con un hábito','ga-t-without':'🚫 Días sin…','ga-t-streak':'🔥 Llegar a una racha','ga-t-work':'💼 Horas de trabajo','ga-t-sleep':'😴 Horas dormidas','ga-title-sleep':'Dormir {n} h','ga-n-hours':'Horas','ga-n-times':'Veces','ga-n-days':'Días','ga-n-streak':'Racha a la que llegar','ga-mode-total':'En total (cualquier día)','ga-mode-row':'Seguidos','ga-create':'Crear','ga-no-task':'No hay tareas abiertas.','ga-err-n':'Escribe un número.','ga-err-span':'No cabe: esta meta dura solo {n} días.','ga-err-streak':'Vas en {c}. Lo más que puedes alcanzar es {m}.','ga-hint-streak':'Hoy vas en {c}.','ga-bank-line':'🏦 {b} en el banco · si se corta: {p}','ga-closed':'Cerrada: +{p} (25% de {b})','ga-nofit':'ya no alcanza','ga-title-hours':'{n} h de {t}','ga-title-times':'{n} veces {t}','ga-title-taskdays':'{n} días de {t}','ga-title-days':'{n} días de {h}','ga-title-nored':'{n} días sin rojo','ga-title-row':'{n} días seguidos: {h}','ga-title-streak':'Llegar a {n} días: {h}','ga-title-work':'{n} h de trabajo','ga-prog-h':'{c} / {n} h','ga-prog-times':'{c} / {n} veces','ga-usual':'Normalmente le das {c} h por semana','ga-last7':'Gánale a tu semana pasada: {c} h','ga-prog-days':'{c} / {n} días','ga-prog-streak':'Racha {c} / {n}','ga-auto-note':'Las metas automáticas cuentan solo lo que haces después de escribirlas (lo que ya hiciste hoy sí cuenta, pero no se puede escribir una meta que ya cumples), y se marcan solas. Las de días pagan 1,000 por día, todo junto al llegar al número; si se acaba el periodo antes o se rompen los días seguidos, te dan el 25% del banco. Las de promedio pagan 1,000 por cada día de su ventana (30 días = 30,000), sin importar el periodo.','goal-carried':'⚠ arrastrada del periodo anterior',
   'goal-done-toggle':'Terminadas ({n})',
   'goal-note':'Cada meta lleva su propio reloj desde el día que la escribes (una semana, tres meses, un año): vale base × los días que le quedan. Termínala pronto y vale más; escribirla tarde no te cuesta nada. Suman a tu puntaje total, no al día.',
   'rem-subtasks':'subtareas','rem-collapse':'Ocultar subtareas','rem-expand':'Ver subtareas',
@@ -6702,6 +6705,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?clockNoteOn():c
    of a focus leg — could not fire even once. */
 function askToNotify(){
   try{
+    if(hasSession()&&pushSupported())return;   // asked by pushByDefault, once
     if('Notification' in window&&Notification.permission==='default')
       Notification.requestPermission().catch(()=>{});
   }catch(e){}
@@ -8581,18 +8585,6 @@ function renderPlanner(){
   const dayCalBtn=bt('btn-ghost btn-sm','🕒',()=>{STATE.calHiQ=null;STATE.showCal=true;render();});
   dayCalBtn.title=t('cal-open');dayCalBtn.dataset.tut='cal-btn';
   if(!shut)hBtns.appendChild(gate(dayCalBtn,'dayCal'));
-  // Alerts at the time of each task. Filled when this device has them on.
-  const bellBtn=bt(pushOn()?'btn-ac btn-sm':'btn-ghost btn-sm',pushOn()?'🔔':'🔕',async()=>{
-    bellBtn.disabled=true;
-    if(pushOn()){await disablePush();}
-    else{
-      const ok=await enablePush();
-      if(ok)alert(t('push-on'));
-    }
-    render();
-  });
-  bellBtn.title=pushOn()?t('push-title-on'):t('push-title-off');bellBtn.dataset.tut='bell-btn';
-  if(!shut)hBtns.appendChild(gate(bellBtn,'alerts'));
   const selBtn=bt(STATE.selecting?'btn-ac btn-sm':'btn-ghost btn-sm','☑',()=>{
     STATE.selecting=!STATE.selecting;STATE.selected=[];render();
   });
@@ -9670,8 +9662,10 @@ function buildGoals(redraw){
     const mkRow=g=>{
       const row=dv('row gap8');row.dataset.goal=g.id;
       row.style.cssText='background:var(--sur2);border:1px solid '+(g.doneOn?'var(--gb)':'var(--b1)')+';border-radius:10px;padding:9px 11px;align-items:flex-start';
-      const cb=ip('checkbox','');cb.checked=!!g.doneOn;cb.style.marginTop='2px';
-      if(g.auto){cb.disabled=true;cb.title=t('ga-auto-tip');}
+      // One the app counts has no box: a box that does not answer looks broken. (No 🤖: that is quadrant 3.)
+      const cb=g.auto?sp('ga-mark',g.doneOn?'✅':'AUTO'):ip('checkbox','');
+      if(g.auto)cb.title=t('ga-auto-tip');
+      else{cb.checked=!!g.doneOn;cb.style.marginTop='2px';}
       // A real render, not the panel's own — this one moves points, and every
       // number on screen should agree the moment it happens, not only once
       // something else happens to redraw the page.
@@ -12373,7 +12367,25 @@ function bytesToB64u(buf){
   let s='';new Uint8Array(buf).forEach(b=>s+=String.fromCharCode(b));
   return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
-async function enablePush(){
+/* On unless you say otherwise. A browser only lets the question be asked on a press, so it is asked on the
+   first one after coming in: once, never over the tutorial or an open window. Whoever says no is told where
+   it can be changed. Turned off by hand (st_push_off), it stays off. */
+let _pushTried=false;
+async function pushByDefault(){
+  if(_pushTried||!STATE.authed||!hasSession()||!pushSupported()||pushOn()||TUT.run||document.querySelector('.ovl,.ms-ov'))return;
+  const perm=Notification.permission;
+  try{if(localStorage.getItem('st_push_off')||(perm!=='granted'&&localStorage.getItem('st_push_asked')))return;}catch(e){return;}
+  if(perm==='denied')return;
+  _pushTried=true;
+  let got=perm;
+  try{if(got!=='granted')got=await Notification.requestPermission();}catch(e){return;}
+  try{localStorage.setItem('st_push_asked','1');}catch(e){}
+  if(got!=='granted'){flashToast(t('push-later'),'OK',()=>{});return;}
+  if(await enablePush(true))flashToast(t('push-auto'),'OK',()=>{});
+}
+document.addEventListener('click',()=>{pushByDefault();});
+async function enablePush(quiet){
+  const alert=m=>{if(!quiet)window.alert(m);};
   if(!pushSupported()){alert(t('push-unsupported'));return false;}
   if(!SB.init()||!await SB.ensureFresh()){alert(t('push-needlogin'));return false;}
   const perm=await Notification.requestPermission();
@@ -12389,7 +12401,8 @@ async function enablePush(){
       body:JSON.stringify({endpoint:j.endpoint,user_id:SB.userId(),p256dh:j.keys.p256dh,auth:j.keys.auth,tz:appTZ()})
     });
     if(!res.ok){console.warn('push_subs',res.status,await res.text());alert(t('push-failed'));return false;}
-    localStorage.setItem('st_push','1');
+    localStorage.setItem('st_push','1');localStorage.removeItem('st_push_off');
+    if(quiet)return true;
     // Ask the server to send one to this device now, so "on" is something
     // seen arrive rather than something assumed.
     try{
@@ -17811,6 +17824,15 @@ function renderRules(onClose){
     if(on){unlockAudio();sndPlay('hello');}
     render();
   }));
+  // Alerts of this device: tasks with a time, and the stopwatch.
+  const bell=bt('btn-ghost btn-sm',t(pushOn()?'push-btn-on':'push-btn-off'),async()=>{
+    bell.disabled=true;
+    if(pushOn()){try{localStorage.setItem('st_push_off','1');}catch(e){}await disablePush();}
+    else if(await enablePush())alert(t('push-on'));
+    render();
+  });
+  bell.title=pushOn()?t('push-title-on'):t('push-title-off');bell.dataset.tut='bell-btn';
+  acts.appendChild(bell);
   // Back to a paused tutorial, or the list of its parts.
   if(ONBOARDING_PUBLIC||debugAllowed()){
     const tb=bt('btn-ghost btn-sm','🎓 '+t('tut-replay'),()=>{STATE.showRules=false;render();tutReplay();});

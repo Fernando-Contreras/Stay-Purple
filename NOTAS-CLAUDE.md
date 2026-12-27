@@ -217,3 +217,5 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Vibra también en: lluvia de lavandas (goteo), balanza (toque, cada pieza al caer, los dos anillos del centro), medalla y meta cumplida (`hapticBeat`), cambiar de imagen y video listo en el Wrapped, y al levantar una tarea del calendario. No poner en cada botón: pierde chiste.
 - Metas (del día o largas) vibran con 3 pares de latidos, `hapticBeat(3)`. Tachar dentro de una ventana dispara la stoa, el latido y las tarjetas en ese momento (`_tickFx`), no al cerrarla.
 - Metas: una sola varita para las tres listas (`gaWand`), arriba; escoge semana, trimestre o año al azar. Día morado: en Plan dice «Ya hiciste todo lo de hoy» (o «Con esto basta» si quedan tareas) y 🎁 lleva a Recompensas.
+- Avisos: el botón vive en la ventana del título. `pushByDefault()` pregunta una sola vez, en el primer toque con sesión iniciada (nunca durante el tutorial ni sobre una ventana); si dicen que no, un aviso explica dónde cambiarlo. `st_push_off` = los apagó a mano.
+- Las metas automáticas dicen AUTO en vez de cuadrito; 🤖 es solo del cuadrante 3.
