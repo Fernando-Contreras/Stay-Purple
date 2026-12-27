@@ -51,7 +51,7 @@ Los ? solo salen los primeros 10 días registrados. Después, los tours se abren
 | Tour | Dónde está su ? | Pasos (ids) |
 |---|---|---|
 | Tu día `day` | En Plan, junto a «Recordatorios» | dCol (colores), dFlag (🏁🏆🏁), dTime (⏱) |
-| Puntaje `score` | Junto a «Puntaje» | points, streak, sleep, work, rewards, rewards2 |
+| Puntaje `score` | Junto a «Puntaje» | points, streak, sleep (🌙/☀️ hacen la cuenta, o las horas a mano; 2026-12-27), work, rewards, rewards2 |
 | Pomodoro `pomo` | Título del Pomodoro | pomoNote |
 | Cronómetro `sw` | Título del Cronómetro | swNote |
 | Vacación `vac` | Dentro de la ventana 🏖️ | vacNote: «Vacación: pagas puntos y el día sube un color (nunca rojo). Tus rachas buenas no se pierden y las recompensas van a precio base… Una semana cuesta lo que ahorraste en 30 días.» (un solo paso) |

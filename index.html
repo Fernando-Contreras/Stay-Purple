@@ -360,6 +360,7 @@ input[type=text],input[type=search],input[type=number],input[type=email],input[t
   outline:none;transition:border-color .15s,box-shadow .15s;width:100%
 }
 input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acd)}
+.hourbox input{background:var(--sur2);border:1px solid var(--b2);border-radius:8px;color:var(--t1);font-family:var(--ff);font-size:16px;padding:10px 12px;outline:none;min-width:0;min-height:42px;box-sizing:border-box}
 input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px;cursor:pointer;flex-shrink:0}
 input[type=number]::-webkit-inner-spin-button{opacity:.3}
 
@@ -2820,7 +2821,7 @@ en:{
   'tut1-next-old':'That was practice: your account is just as it was 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'That was practice: nothing was saved.\nNow add your first real task with ＋ 💜\nNot sure about a section? Tap its ?',
   'tr-dcol':'Your color depends on how much you finish:\n🔴 less than half · 🟡 half\n🟢 almost all (85%) · 🟣 all\nA better color gives more points.','tr-dflag':'What matters most today? Give it the 🏁🏆🏁 tag: it becomes your Goal of the day.','tr-dtime':'Tap ⏱ on a task to time it. When you stop it, the task is done.','tr-points':'Your points: everything you do adds up here.',
   'tr-streak':'Streaks: days in a row doing something. The blue fire counts days without red. A red day resets it to zero.',
-  'tr-sleep':'Write how long you slept, like 7h30m. Sleep adds points. A late night costs points.',
+  'tr-sleep':'Tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.\nOr just write the hours, like 7h30m.\nSleep adds points. A late night costs points.','slp-bed':'Went to bed','slp-wake':'Woke up','slp-go':'🌙 Going to bed','slp-up':'☀️ I am awake','slp-since':'😴 In bed since {h}','slp-night':'🌙 Good night! Tap ☀️ when you wake up.','slp-morning':'☀️ You slept {d}.','slp-nap':'Added {d} to your nap.','slp-short':'That was only a moment. Nothing was logged.','slp-same':'Both times are the same.','slp-need':'Now add the time you woke up, or how long you slept.','slp-long':'That is a lot of hours. Check AM and PM.','slp-cfg':'Early: before {a} · Late: after {b}','slp-cfg-e':'Early is before','slp-cfg-l':'Late is after','slp-cfg-bad':'"Late" has to come after "early".',
   'tr-work':'Write your hours of work, like 2.5h. Time you track with the 👔💼 tag is added automatically.',
   'tr-rew':'Rewards: treats you want to cut back on. They cost points. A day without them earns you points.','tr-rew3':'Use ⚙ to change the name, the icon and how each one is measured, or to remove it.','tut1-rew-alt':'Give yourself a reward for starting 🎁\nPick one from your list and log it here. It costs points.',
   'tr-rew2':'☕ Stimulants: coffee, sugar, alcohol, junk food, weed.\n🌐 Procrastination: time on social media.\n💦 Orgasms: alone or with someone.\nNot your thing? Change them with ⚙.',
@@ -3212,7 +3213,7 @@ es:{
   'tut1-next-old':'Era práctica: tu cuenta quedó como estaba 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Era práctica: no se guardó nada.\nAhora agrega tu primera tarea de verdad con ＋ 💜\n¿Dudas con una sección? Toca su ?',
   'tr-dcol':'Tu color depende de cuánto terminas:\n🔴 menos de la mitad · 🟡 la mitad\n🟢 casi todo (85%) · 🟣 todo\nMejor color, más puntos.','tr-dflag':'¿Qué es lo más importante hoy? Ponle el tag 🏁🏆🏁: es tu Meta del día.','tr-dtime':'Toca ⏱ en una tarea para medir tu tiempo. Al pararlo, queda hecha.','tr-points':'Tus puntos: todo lo que haces suma aquí.',
   'tr-streak':'Rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
-  'tr-sleep':'Apunta cuánto dormiste, como 7h30m. Dormir suma puntos; desvelarte los quita.',
+  'tr-sleep':'Toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.\nO apunta solo las horas, como 7h30m.\nDormir suma puntos; desvelarte los quita.','slp-bed':'Me dormí','slp-wake':'Desperté','slp-go':'🌙 Me voy a dormir','slp-up':'☀️ Ya desperté','slp-since':'😴 En la cama desde {h}','slp-night':'🌙 ¡Buenas noches! Toca ☀️ al despertar.','slp-morning':'☀️ Dormiste {d}.','slp-nap':'Sumé {d} a tu siesta.','slp-short':'Fue muy poquito. No anoté nada.','slp-same':'Las dos horas son iguales.','slp-need':'Ahora pon a qué hora despertaste, o cuánto dormiste.','slp-long':'Son muchas horas. Revisa a.m. y p.m.','slp-cfg':'Temprano: antes de {a} · Tarde: después de {b}','slp-cfg-e':'Temprano es antes de','slp-cfg-l':'Tarde es después de','slp-cfg-bad':'«Tarde» va después de «temprano».',
   'tr-work':'Apunta tus horas de trabajo, como 2.5h. Lo que cronometres con el tag 👔💼 se suma solo.',
   'tr-rew':'Recompensas: gustos que quieres mantener a raya. Cuestan puntos. Un día sin ellas te da puntos.','tr-rew3':'Con ⚙ cambias el nombre, el ícono y cómo se mide cada una, o la quitas.','tut1-rew-alt':'Date una recompensa por haber empezado 🎁\nElige una de tu lista y regístrala aquí. Se paga con puntos.',
   'tr-rew2':'☕ Estimulantes: café, azúcar, alcohol, comida chatarra, marihuana.\n🌐 Procrastinación: tiempo en redes sociales.\n💦 Orgasmos: solo o acompañado.\n¿No van contigo? ⚙ las cambia.',
@@ -4276,6 +4277,7 @@ const CALC={
       penalties:today.penalties.map(p=>({...(p.id?{id:p.id}:{}),type:p.type,count:p.count,points:this.penBase(p),streak:1})),
       streaks:[{type:'morning',count:today.morningCompleted?1:0,active:today.morningCompleted},{type:'flags',count:today.flagCompleted?1:0,active:today.flagCompleted}],
       sleepDuration:today.sleep?.sleepDuration||0,napDuration:today.sleep?.napDuration||0,
+      ...(today.sleep?.bedAt?{bedAt:today.sleep.bedAt}:{}),...(today.sleep?.wakeAt?{wakeAt:today.sleep.wakeAt}:{}),   // the hours of the night, when given
       sleptEarly:today.sleep?.sleptEarly||false,sleptLate:today.sleep?.sleptLate||false,workDuration:today.work?.workDuration||0,
       streaksUsed:{...streaks}};
   },
@@ -4389,7 +4391,7 @@ function dayFromEntry(e){
     ...(e.vac?{vac:true,vacCost:e.vacCost||0,...(e.vacBase?{vacBase:e.vacBase,vacSame:!!e.vacSame}:{})}:{}),
     penalties:(e.penalties||[]).map(p=>({id:p.id||uid(),type:p.type,count:p.count,
       details:p.type==='drugs'?{substances:p.count}:p.type==='macanazo'?{isPositive:(p.points||0)>0}:{minutes:p.count}})),
-    sleep:{sleepDuration:e.sleepDuration||0,napDuration:e.napDuration||0,sleptEarly:!!e.sleptEarly,sleptLate:!!e.sleptLate},
+    sleep:{sleepDuration:e.sleepDuration||0,napDuration:e.napDuration||0,sleptEarly:!!e.sleptEarly,sleptLate:!!e.sleptLate,...(e.bedAt?{bedAt:e.bedAt}:{}),...(e.wakeAt?{wakeAt:e.wakeAt}:{})},
     work:{workDuration:W,auto,ents:W>auto?[{id:uid(),min:W-auto,at:e._ts||0}]:[]},
     ...(e.pomoCfg?{_pomoCfg:e.pomoCfg}:{}),_date:e.date,_ts:e._ts||0};
 }
@@ -4399,6 +4401,8 @@ function foldDay(day,late,again){
   const ids=new Set((day.penalties||[]).map(p=>p.id));
   day.penalties=[...(day.penalties||[]),...(late.penalties||[]).filter(p=>p&&!(p.id&&ids.has(p.id)))];
   const ds=day.sleep=day.sleep||{},ls=late.sleep||{};
+  // The hours come with the length they explain, never alone.
+  if(!ds.sleepDuration&&!ds.bedAt&&!ds.wakeAt)['bedAt','wakeAt'].forEach(k=>{if(ls[k])ds[k]=ls[k];});
   ['sleepDuration','napDuration','sleptEarly','sleptLate'].forEach(k=>{if(!ds[k]&&ls[k])ds[k]=ls[k];});
   const dw=day.work=day.work||{workDuration:0},lw=late.work||{},le=Array.isArray(lw.ents)?lw.ents:[];
   if(le.length){
@@ -4787,9 +4791,9 @@ function mergeClosedDay(le,re,bt){
   const inN=new Set(np.map(p=>p.id)),inO=new Set(op.map(p=>p.id)),known=id=>Object.prototype.hasOwnProperty.call(was,_itemKey({id}));
   // On one side only: new there, or deleted on the other. The agreed day tells which.
   out.penalties=[...np.filter(p=>inO.has(p.id)||!known(p.id)),...op.filter(p=>!inN.has(p.id)&&!known(p.id))];
-  [['workDuration','work',0],['sleepDuration','sleep',0],['napDuration','sleep',0],['sleptEarly','sleep',false],['sleptLate','sleep',false]].forEach(([k,box,none])=>{
+  [['workDuration','work',0],['sleepDuration','sleep',0],['napDuration','sleep',0],['sleptEarly','sleep',false],['sleptLate','sleep',false],['bedAt','sleep',''],['wakeAt','sleep','']].forEach(([k,box,none])=>{
     const o=bt.s[box]&&bt.s[box].o,b=o&&o[k]!==undefined?o[k]:_h(none),n=N[k]===undefined?none:N[k],v=O[k]===undefined?none:O[k];
-    if(_h(n)===b&&_h(v)!==b)out[k]=v;
+    if(_h(n)===b&&_h(v)!==b){if(v===''&&none==='')delete out[k];else out[k]=v;}
   });
   Object.assign(out,mergePomoCounts(le,re));delete out._pomoEditAt;
   out._ts=CLOCK.now();
@@ -15118,11 +15122,115 @@ function renderWorkCard(sk_,todayStatus){
   card.appendChild(row);card.appendChild(errD);return card;
 }
 
+/* ═══ SLEEP BY THE CLOCK ═══
+   The hour you went to bed, the hour you woke up and how long you slept: any two give the third. The length
+   alone still works, and is what earns the points. A night belongs to the day it ends in.
+   today.sleep / the history entry: bedAt, wakeAt ('HH:MM', only when given).
+   planner.bed {at}: 🌙 was tapped and ☀️ was not yet. It lives in the planner to cross midnight and devices.
+   planner.sleepCfg {early,late}: what counts as an early and a late night. */
+const BED_MAX=16*60;
+const hmMin=s=>{const m=/^(\d\d?):(\d\d)/.exec(s||'');return m?+m[1]*60+ +m[2]:null;};
+const minHM=n=>{n=((n%1440)+1440)%1440;return pad2(Math.floor(n/60))+':'+pad2(n%60);};
+function hmSay(s){
+  const n=hmMin(s);if(n===null)return'';const h=Math.floor(n/60),pm=h>=12,es=STATE.lang==='es';
+  return (h%12||12)+':'+pad2(n%60)+' '+(es?(pm?'p.m.':'a.m.'):(pm?'PM':'AM'));
+}
+function sleepCfg(){const c=(STATE.planner&&STATE.planner.sleepCfg)||{};return{early:c.early||'23:00',late:c.late||'01:00'};}
+// Minutes since noon, so that 11 pm comes before 1 am.
+const nightMin=s=>(hmMin(s)-720+1440)%1440;
+function bedKind(bed){
+  const x=nightMin(bed),c=sleepCfg();
+  if(x<360)return'';            // from noon to 6 pm it is neither: someone who sleeps by day
+  return x<nightMin(c.early)?'early':x>nightMin(c.late)?'late':'';
+}
+/* One of the three changes ('bedAt', 'wakeAt', 'sleepDuration'): what the night reads then, or {err}. */
+function sleepCalc(cur,what,v){
+  const n={bedAt:cur.bedAt||'',wakeAt:cur.wakeAt||'',sleepDuration:cur.sleepDuration||0};
+  n[what]=v;
+  if(what==='sleepDuration'){
+    if(!v)n.bedAt=n.wakeAt='';
+    else if(n.bedAt)n.wakeAt=minHM(hmMin(n.bedAt)+v);
+    else if(n.wakeAt)n.bedAt=minHM(hmMin(n.wakeAt)-v);
+  }else if(n.bedAt&&n.wakeAt){
+    n.sleepDuration=(hmMin(n.wakeAt)-hmMin(n.bedAt)+1440)%1440;
+    if(!n.sleepDuration)return{err:t('slp-same')};
+  }else if(v&&n.sleepDuration){
+    if(what==='bedAt')n.wakeAt=minHM(hmMin(v)+n.sleepDuration);else n.bedAt=minHM(hmMin(v)-n.sleepDuration);
+  }
+  // Early or late is marked when the hour is given; the two switches still have the last word.
+  if(n.bedAt&&n.bedAt!==(cur.bedAt||'')){const k=bedKind(n.bedAt);n.sleptEarly=k==='early';n.sleptLate=k==='late';}
+  return n;
+}
+function sleepWrite(s,n){Object.assign(s,n);['bedAt','wakeAt'].forEach(k=>{if(!s[k])delete s[k];});}
+/* 🌙 tapped and still waiting for ☀️: {hm, min, mine}. mine = that night belongs to today. */
+function bedPending(){
+  const p=STATE.planner&&STATE.planner.bed;if(!p||!p.at)return null;
+  const min=Math.round((CLOCK.now()-p.at)/60000);if(min<0||min>36*60)return null;
+  const d=new Date(new Date(p.at).toLocaleString('en-US',{timeZone:appTZ()}));
+  return{hm:fmtTime(d),min,mine:(d.getHours()>=12?dayAdd(isoDate(d),1):isoDate(d))===todayKey()};
+}
+function bedGo(){
+  STATE.planner.bed={at:CLOCK.now()};savePlanner();render();
+  flashToast(t('slp-night'),t('cal-undo'),()=>{delete STATE.planner.bed;savePlanner();render();});
+}
+function bedWake(){
+  checkDayRollover();           // a phone waking up may still hold yesterday
+  const p=bedPending(),s=STATE.today.sleep;if(!p)return;
+  delete STATE.planner.bed;
+  let msg;
+  if(p.min<15)msg=t('slp-short');
+  else if(s.sleepDuration>0){   // the night is already written: this was one more sleep
+    const v=(s.napDuration||0)+p.min;
+    if(overDayLimit('nap',v))msg=t('dur-day-max');else{s.napDuration=v;msg=t('slp-nap').replace('{d}',fmtDur(p.min));}
+  }else{
+    const n=sleepCalc({...s,bedAt:'',wakeAt:fmtTime(appNow())},'bedAt',p.hm);
+    if(n.err||overDayLimit('main',n.sleepDuration))msg=n.err||t('dur-day-max');
+    else{sleepWrite(s,n);msg=t('slp-morning').replace('{d}',fmtDur(n.sleepDuration));}
+  }
+  savePlanner();render();flashToast(msg);
+}
+/* A box for an hour. It is read on the way out, not at every key: typing "10:58" passes through other hours. */
+function hourBox(label,val,onSet){
+  const w=dv('f1 hourbox');w.style.minWidth='120px';w.appendChild(dv('xs dimmer up ls mb6',escapeHtml(label)));
+  const i=ip('time','',val||'','');i.style.width='100%';i.setAttribute('aria-label',label);let was=i.value;
+  const go=()=>{if(i.value===was)return;was=i.value;onSet(i.value);};
+  if(OWN_PICK)i.onchange=go;else{i.onblur=go;i.onkeydown=e=>{if(e.key==='Enter')i.blur();};}
+  w.appendChild(i);w._set=v=>{i.value=was=v||'';};return w;
+}
+let _slpCfg=false;
+
 /* ═══ SLEEP CARD ═══ */
 function renderSleepCard(sk_,todayStatus){
   const sl=STATE.today.sleep;const card=dv('card s12');card.dataset.tut='sleep-card';card.appendChild(sp('ctit',t('sleep-lbl')));
+  const pend=bedPending(),shown=pend&&pend.mine&&!sl.bedAt&&!sl.sleepDuration?pend.hm:'';
+  const br=dv('row gap8 mt8 mb10');br.style.flexWrap='wrap';br.dataset.tut='sleep-btn';
+  if(pend&&pend.min<=BED_MAX){
+    br.appendChild(sp('sm w6',t('slp-since').replace('{h}',hmSay(pend.hm))));
+    br.appendChild(bt('btn-ac btn-sm',t('slp-up'),bedWake));
+    const x=bt('btn-ghost btn-sm','✕',()=>{delete STATE.planner.bed;savePlanner();render();});x.setAttribute('aria-label',t('cancel'));br.appendChild(x);
+  }else br.appendChild(bt('btn-ghost btn-sm',t('slp-go'),bedGo));
+  card.appendChild(br);
+  /* Any of the three was changed. The rest of the page waits while another box is being typed in. */
+  const hErr=dv('xs ng mb10');
+  function change(what,v){
+    // The hour 🌙 kept is this night's, until another one is written.
+    const cur={...sl,...(shown&&!sl.bedAt?{bedAt:shown}:{})},n=sleepCalc(cur,what,v);
+    if(!n.err&&n.sleepDuration&&overDayLimit('main',n.sleepDuration))n.err=t('dur-day-max');
+    if(n.err){bedB._set(cur.bedAt);wakeB._set(cur.wakeAt);hErr.textContent=n.err;return n.err;}
+    if(shown&&!sl.bedAt&&n.bedAt){const k=bedKind(n.bedAt);n.sleptEarly=k==='early';n.sleptLate=k==='late';}
+    sleepWrite(sl,n);if(shown&&STATE.planner.bed){delete STATE.planner.bed;savePlanner();}else commit();
+    bedB._set(sl.bedAt);wakeB._set(sl.wakeAt);hErr.textContent='';
+    const m=card.querySelector('.slp-main');if(m)m.textContent=fmtDur(sl.sleepDuration);
+    _redrawOwed=true;setTimeout(()=>{if(_redrawOwed&&!isEditing()){_redrawOwed=false;render();}},180);
+    return'';
+  }
+  const hrs=dv('row gap8 mb6');hrs.dataset.tut='sleep-hours';
+  const bedB=hourBox(t('slp-bed'),sl.bedAt||shown,v=>change('bedAt',v)),wakeB=hourBox(t('slp-wake'),sl.wakeAt,v=>change('wakeAt',v));
+  hrs.appendChild(bedB);hrs.appendChild(wakeB);card.appendChild(hrs);card.appendChild(hErr);
+  if((sl.bedAt||sl.wakeAt)&&!sl.sleepDuration&&sl.bedAt)card.appendChild(dv('xs dimmer mb10',t('slp-need')));
+  else if(sl.bedAt&&sl.wakeAt&&sl.sleepDuration>14*60)card.appendChild(dv('xs cy mb10',t('slp-long')));
   function sleepRow(label,val,onSet,kind){
-    const w=dv('');const lr=dv('rowb mb6');lr.innerHTML=`<span class="xs dimmer up ls">${label}</span><span class="md mo ac w6">${fmtDur(val)}</span>`;w.appendChild(lr);
+    const w=dv('');const lr=dv('rowb mb6');lr.innerHTML=`<span class="xs dimmer up ls">${label}</span><span class="md mo ac w6${kind==='main'?' slp-main':''}">${fmtDur(val)}</span>`;w.appendChild(lr);
     const errD=dv('xs ng mt4');const si=ip('text','','',t('eg-work'));
     function doS(){const r=parseDur(si.value);if(r.v===null){errD.textContent=r.err;return;}
       if(overDayLimit(kind,r.v)){errD.textContent=t('dur-day-max');return;}
@@ -15130,7 +15238,7 @@ function renderSleepCard(sk_,todayStatus){
     si.onkeydown=e=>{if(e.key==='Enter')doS();};
     const ir=dv('row gap8');ir.appendChild(si);ir.appendChild(bt('btn-ac btn-sm',t('set-btn'),doS));w.appendChild(ir);w.appendChild(errD);return w;
   }
-  card.appendChild(sleepRow(t('main-sleep'),sl.sleepDuration,v=>STATE.today.sleep.sleepDuration=v,'main'));
+  card.appendChild(sleepRow(t('main-sleep'),sl.sleepDuration,v=>change('sleepDuration',v),'main'));
   card.appendChild(sleepRow(t('nap-lbl'),sl.napDuration,v=>STATE.today.sleep.napDuration=v,'nap'));
   card.appendChild(hr());
   const earlyStreak=Math.max(1,sk_?.earlyBedStreak||sl.earlyBedStreak||1);
@@ -15160,6 +15268,20 @@ function renderSleepCard(sk_,todayStatus){
     commitAndRefresh();
   };
   card.appendChild(ltt);
+  // What early and late mean, for whoever wants other hours. Days already lived are not marked again.
+  const cfg=sleepCfg(),cl=bt('btn-ghost btn-xs mt8',t('slp-cfg').replace('{a}',hmSay(cfg.early)).replace('{b}',hmSay(cfg.late))+' ✏️',()=>{_slpCfg=!_slpCfg;render();});
+  cl.style.cssText='display:block;white-space:normal;text-align:left';cl.setAttribute('aria-expanded',_slpCfg?'true':'false');card.appendChild(cl);
+  if(_slpCfg){
+    const ce=dv('xs ng mt4'),cr=dv('row gap8 mt8'),put=(k,v)=>{
+      const c={...sleepCfg(),[k]:v||undefined},f={early:c.early||'23:00',late:c.late||'01:00'};
+      if(nightMin(f.early)>nightMin(f.late)){ce.textContent=t('slp-cfg-bad');eB._set(sleepCfg().early);lB._set(sleepCfg().late);return;}
+      STATE.planner.sleepCfg=f;
+      if(sl.bedAt){const x=bedKind(sl.bedAt);sl.sleptEarly=x==='early';sl.sleptLate=x==='late';}
+      savePlanner();_redrawOwed=true;setTimeout(()=>{if(_redrawOwed&&!isEditing()){_redrawOwed=false;render();}},180);
+    };
+    const eB=hourBox(t('slp-cfg-e'),cfg.early,v=>put('early',v)),lB=hourBox(t('slp-cfg-l'),cfg.late,v=>put('late',v));
+    cr.appendChild(eB);cr.appendChild(lB);card.appendChild(cr);card.appendChild(ce);
+  }
   card.appendChild(sp('xs dim mt8',`${t('total-sleep')}: +${(sl.sleepDuration||0)+(sl.napDuration||0)+eb} ${t('pts-s')}`));
   return card;
 }
@@ -15512,7 +15634,8 @@ function daySummaryText(key){
   if(fl.length||flagOn)lines.push(flagsLine);
   lines.push(`✅ ${done}/${tgt} (${pct}%) ${dot}`);
   if(rw.length)lines.push(rw.join(' '));
-  if(sl)lines.push('😴 '+fmtDur(sl)+(early&&!late?' 🌅':late&&!early?' 🦉':''));
+  const bedS=isToday?td.sleep&&td.sleep.bedAt:e.bedAt,wakeS=isToday?td.sleep&&td.sleep.wakeAt:e.wakeAt;
+  if(sl)lines.push('😴 '+fmtDur(sl)+(bedS&&wakeS?' ('+hmSay(bedS)+' → '+hmSay(wakeS)+')':'')+(early&&!late?' 🌅':late&&!early?' 🦉':''));
   lines.push(`🍅 ${pom} · ⭐ ${money(pts)}`);
   if(wkGoals.length)lines.push(`📅 ${wkDone}/${wkGoals.length}`);
   return lines.join('\n');
@@ -15842,7 +15965,7 @@ function renderHistForm(key){
     sleepDuration:e?.sleepDuration||0,napDuration:e?.napDuration||0,sleptEarly:e?.sleptEarly||false,
     morningCompleted:e?.streaks?.some(s=>s.type==='morning'&&s.active)||false,
     flagCompleted:e?.streaks?.some(s=>s.type==='flags'&&s.active)||false,
-    sleptLate:e?.sleptLate||false,
+    sleptLate:e?.sleptLate||false,bedAt:e?.bedAt||'',wakeAt:e?.wakeAt||'',
     /* A day can hold several entries of the same reward (the browser extension adds one per
        site, you may log twice). The form must show the sum, like the summary does, not the
        first entry only — otherwise 1h30m of procrastination shows up as 30m here, and saving
@@ -15855,7 +15978,18 @@ function renderHistForm(key){
   function df(label,val,onChange){const w=dv('s4');w.innerHTML=`<div class="xs dimmer up ls">${escapeHtml(label)}</div>`;const i=ip('text','',val?fmtDur(val):'',t('ej-dur'));i.style.width='100%';i.oninput=()=>{const r=parseDur(i.value);if(r.v!==null)onChange(r.v);};i.onkeydown=ev=>{if(ev.key==='Enter')i.blur();};w.appendChild(i);return w;}
   g.appendChild(nf(t('daily-tasks'),fst.completed,v=>fst.completed=v));g.appendChild(nf(t('target-ph'),fst.target,v=>fst.target=v));
   g.appendChild(nf(t('pom-lbl'),fst.pomodoros,v=>fst.pomodoros=v));g.appendChild(df(t('work-lbl'),fst.workDuration,v=>fst.workDuration=v));
-  g.appendChild(df(t('main-sleep'),fst.sleepDuration,v=>fst.sleepDuration=v));g.appendChild(df(t('nap-lbl'),fst.napDuration,v=>fst.napDuration=v));
+  // The same three as in Score: two give the third. An empty length is somebody still typing it: the hours wait.
+  const slp=(what,v)=>{
+    if(what==='sleepDuration'&&!v){fst.sleepDuration=0;return;}
+    const x=sleepCalc(fst,what,v);if(x.err){bB._set(fst.bedAt);wB._set(fst.wakeAt);return;}
+    Object.assign(fst,x);bB._set(fst.bedAt);wB._set(fst.wakeAt);
+    if(what!=='sleepDuration')dB.querySelector('input').value=fst.sleepDuration?fmtDur(fst.sleepDuration):'';
+    if(eC)eC.querySelector('input').checked=fst.sleptEarly;if(lC)lC.querySelector('input').checked=fst.sleptLate;
+  };
+  let eC=null,lC=null;
+  const bB=hourBox(t('slp-bed'),fst.bedAt,v=>slp('bedAt',v)),wB=hourBox(t('slp-wake'),fst.wakeAt,v=>slp('wakeAt',v)),dB=df(t('main-sleep'),fst.sleepDuration,v=>slp('sleepDuration',v));
+  [bB,wB].forEach(x=>{x.className='s4 hourbox';x.style.minWidth='0';x.firstChild.className='xs dimmer up ls';g.appendChild(x);});
+  g.appendChild(dB);g.appendChild(df(t('nap-lbl'),fst.napDuration,v=>fst.napDuration=v));
   /* Every reward gets a field, and they are labelled the same way: the name
      you gave it, whole. They used to be a mixture — two abbreviated, one
      truncated to "Procrast", three with a # on the end and the ones you added
@@ -15879,7 +16013,7 @@ function renderHistForm(key){
   const custom=rwAll.filter(r=>!r.builtin);
   const cks=dv('row gap16 mb10');cks.style.flexWrap='wrap';
   function ck(label,val,onChange){const w=dv('row gap6');w.style.cursor='pointer';const c=ip('checkbox','');c.checked=val;c.onchange=()=>onChange(c.checked);w.appendChild(c);w.appendChild(sp('sm',label));w.onclick=ev=>{if(ev.target!==c){c.checked=!c.checked;c.dispatchEvent(new Event('change'));}};return w;}
-  cks.appendChild(ck(t('morning-routine'),fst.morningCompleted,v=>fst.morningCompleted=v));cks.appendChild(ck(t('goals-ann'),fst.flagCompleted,v=>fst.flagCompleted=v));cks.appendChild(ck(t('early-bed'),fst.sleptEarly,v=>fst.sleptEarly=v));cks.appendChild(ck(t('late-bed'),fst.sleptLate,v=>fst.sleptLate=v));form.appendChild(cks);
+  cks.appendChild(ck(t('morning-routine'),fst.morningCompleted,v=>fst.morningCompleted=v));cks.appendChild(ck(t('goals-ann'),fst.flagCompleted,v=>fst.flagCompleted=v));cks.appendChild(eC=ck(t('early-bed'),fst.sleptEarly,v=>fst.sleptEarly=v));cks.appendChild(lC=ck(t('late-bed'),fst.sleptLate,v=>fst.sleptLate=v));form.appendChild(cks);
   /* 🏖️ for this day, any day: the price it would have today for that date, or what it was bought for.
      Bought or removed right away; the numbers typed above are kept as they are. */
   if(key<=todayKey()){
@@ -15924,7 +16058,7 @@ function renderHistForm(key){
       sleep:{sleepDuration:fst.sleepDuration,napDuration:fst.napDuration,sleptEarly:fst.sleptEarly,sleptLate:fst.sleptLate||false,earlyBedStreak:1},work:{workDuration:fst.workDuration},...(e&&e.vac?{vac:true,vacCost:e.vacCost||0,vacBase:e.vacBase||0,vacSame:!!e.vacSame}:{})};
     const fsk={morningStreak:1,flagStreak:1,substancesPenaltyStreak:1,procrastinationPenaltyStreak:1,macanazoPenaltyStreak:1,lateStreak:1,substancesStreak:0,procrastinationStreak:0,macanazoStreak:0,workStreak:0,pomoStreak:0};
     const sc_=CALC.score(mockDay,fsk);
-    upsertHist({date:key,_ts:CLOCK.now(),todayPoints:sc_.total,status:sc_.status,completedTasks:fst.completed,totalTasks:fst.target,pomodoros:fst.pomodoros,...(e&&e.pomoBanked>0?{pomoBanked:e.pomoBanked}:{}),...(e&&e.pomoLive!==undefined?{pomoLive:e.pomoLive}:{}),sleepDuration:fst.sleepDuration,napDuration:fst.napDuration,sleptEarly:fst.sleptEarly,sleptLate:fst.sleptLate||false,workDuration:fst.workDuration,penalties:pens,_gap:false,...(e&&e.vac?{vacFrom:CALC.status(fst.target>0?Math.round(fst.completed/fst.target*100):0,fst.flagCompleted)}:{}),
+    upsertHist({date:key,_ts:CLOCK.now(),todayPoints:sc_.total,status:sc_.status,completedTasks:fst.completed,totalTasks:fst.target,pomodoros:fst.pomodoros,...(e&&e.pomoBanked>0?{pomoBanked:e.pomoBanked}:{}),...(e&&e.pomoLive!==undefined?{pomoLive:e.pomoLive}:{}),sleepDuration:fst.sleepDuration,...(fst.sleepDuration&&fst.bedAt?{bedAt:fst.bedAt}:{}),...(fst.sleepDuration&&fst.wakeAt?{wakeAt:fst.wakeAt}:{}),napDuration:fst.napDuration,sleptEarly:fst.sleptEarly,sleptLate:fst.sleptLate||false,workDuration:fst.workDuration,penalties:pens,_gap:false,...(e&&e.vac?{vacFrom:CALC.status(fst.target>0?Math.round(fst.completed/fst.target*100):0,fst.flagCompleted)}:{}),
       streaks:[{type:'morning',count:fst.morningCompleted?1:0,active:fst.morningCompleted},{type:'flags',count:fst.flagCompleted?1:0,active:fst.flagCompleted}]},key);
     // Save locally AND push to Supabase immediately
     S.set(K.HIST,STATE.history);
@@ -18125,6 +18259,7 @@ function renderRules(onClose){
   // [title, lines]: folded, one topic each.
   const more=es?[
     ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Antes de las 10:30 ganas ${n('+'+FLAG_EXTRA_MAX)} más.`,'Tu racha lo multiplica.']],
+    ['😴 Tu sueño',['En Puntaje, toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.','También puedes escribir las horas, o solo cuánto dormiste.','Temprano es antes de las 11 p.m. y tarde es después de la 1 a.m. Tú puedes cambiarlo.','La noche cuenta para el día en que despiertas.']],
     ['🏆 Metas largas',['De una semana, tres meses o un año.','¿No sabes cuál? Toca 🪄 y Stay Purple te pone una que tienes cerca.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`]],
     ['📅 Calendario del día',['Tu día, hora por hora. Arrastra una tarea para ponerle hora.','🪄 Acomoda todo tu día: a la hora en que sueles hacer cada cosa y con lo que sueles tardar.','¿No te gustó? Toca 🪄 otra vez y lo hace distinto.','Las horas que pusiste tú no se mueven.','🧹 Quita las horas, menos las de tareas que se repiten cada ciertas horas.']],
     ['🏷️ Tags (etiquetas)',['Ponle uno a tu tarea y Stay Purple sabe qué es:','🏁🏆🏁 Meta del día','🌞🌻 Rutina de la mañana','👔💼 Trabajo. El tiempo que cronometres se suma solo.','🚨1️⃣ Urgente e importante','👑2️⃣ Importante, sin prisa','🤖3️⃣ Urgente, poco importante','🤏🏼4️⃣ Ni urgente ni importante','Estos no se pueden borrar ni renombrar. 🔒']],
@@ -18140,6 +18275,7 @@ function renderRules(onClose){
     ['☁️ ¿Dónde se guarda?',['Se guarda solo.','Sin cuenta: solo en este aparato.','Con cuenta: en todos tus aparatos.']]
   ]:[
     ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one color.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your streak multiplies it.']],
+    ['😴 Your sleep',['In Score, tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.','You can also write the times, or just how long you slept.','Early is before 11 PM and late is after 1 AM. You can change that.','A night counts for the day you wake up.']],
     ['🏆 Long goals',['For a week, three months or a year.','Not sure which? Tap 🪄 and Stay Purple sets one you are close to.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`]],
     ['📅 Day calendar',['Your day, hour by hour. Drag a task to give it a time.','🪄 Plans your whole day: each thing at your usual time, for as long as it usually takes you.','Did not like it? Tap 🪄 again for another way.','The times you set yourself do not move.','🧹 Clears the times, except for tasks that repeat every few hours.']],
     ['🏷️ Tags (labels)',['Put one on your task and Stay Purple knows what it is:','🏁🏆🏁 Goal of the day','🌞🌻 Morning routine','👔💼 Work. The time you track is added by itself.','🚨1️⃣ Urgent and important','👑2️⃣ Important, no rush','🤖3️⃣ Urgent, not very important','🤏🏼4️⃣ Not urgent, not important','These cannot be deleted or renamed. 🔒']],

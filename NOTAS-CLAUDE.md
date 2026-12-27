@@ -222,3 +222,11 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Tienda 🛍️ (2026-12-27, `renderShopModal`, botón en Puntaje): `planner.wants` (antojos), `planner.ices` (hielos), `planner.goods` + `planner.look` (lluvia, stoa, sonido). Comprar NO toca el puntaje de ningún día ni las gráficas: solo baja `vacTotal` (lo que hay para gastar, también para vacaciones). Precios según `shopDay()`.
 - Hielo: salva una sola racha buena en el primer día cerrado que la rompería, aunque ese día no se haya registrado. El día usado se calcula (`iceDays`), no se guarda: si se corrige el día, el hielo regresa. No hay para rachas «sin…».
 - El hielo cuesta 1,000 por día de racha (`ICE_PER_DAY`, lo pidió Juan).
+
+
+## Sueño por horas (2026-12-27, idea de Jo)
+- Me dormí, Desperté y Horas dormidas: con dos sale la tercera (`sleepCalc`). Solo la duración sigue valiendo y es lo único que da puntos.
+- Se guarda `bedAt`/`wakeAt` ('HH:MM') en `today.sleep` y en el historial, solo si se dieron. La noche cuenta para el día en que despiertas.
+- 🌙 guarda `planner.bed {at}` (cruza la medianoche y los aparatos); ☀️ la usa. Menos de 15 min: no anota. Si el día ya tiene sueño: se suma a la siesta. Si se olvidó ☀️, la hora queda puesta en el campo hasta 36 h.
+- Temprano (antes de 23:00) y tarde (después de 01:00) se marcan solos al dar la hora; se cambian en la tarjeta (`planner.sleepCfg`). Nunca se usa el promedio de la persona: premiaría dormirse a las 2:30 a quien se duerme a las 3. Los días pasados no se vuelven a marcar.
+- Falta (cuando haya ~2 semanas de horas): hora promedio en Estadísticas y meta «duérmete antes de…».
