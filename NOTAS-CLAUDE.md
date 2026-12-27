@@ -238,5 +238,8 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Comparten `localStorage`, también `st_sync_base`. Una pestaña leía la nota que acababa de escribir la otra, creía que su copia vieja era lo nuevo y la subía encima: se perdían tareas y cambios. Ahora cada pestaña guarda su nota en memoria (`_baseTxt`) y, al guardar, deja en el disco sus datos junto con SU nota (`keepSyncBase`, `storeSyncBase`). Si la nota ya no está en el disco (cerrar sesión, borrar todo), tampoco vale la de memoria.
 - Se probó con un Supabase falso y dos pestañas del MISMO origen; con `localhost` y `127.0.0.1` este error no se ve.
 
-## Ciudad (2026-12-27)
-- Parte 1: `cityYears()` saca los días morados del historial y `City` los dibuja en 3D (WebGL sin librerías, un solo canvas para toda la app; la tarjeta de Estadísticas usa una foto, `cityShot`). Los primeros 10 levantan la gran stoa; cada 25 edificios sale uno especial y cada 7 un jardín. No guarda nada. La primera versión, plana, no le gustó a Juan. Parte 2, si Juan la pide: edificios comprados con puntos.
+## Subtareas terminan a su madre (2026-12-27)
+- `parentFollows`: madre que se repite = al acabar las que tocan hoy o están atrasadas; madre que no se repite = al acabar todas. Tachar a la madre nunca tacha a las hijas (la usa Juan como bono).
+
+## Ciudad: se probó y se quitó (2026-12-27)
+- Hubo una plana (e55f4d4) y una en 3D (7fac98a). A Juan no le gustó ninguna. No volver a ponerla sin modelos hechos por un artista.
