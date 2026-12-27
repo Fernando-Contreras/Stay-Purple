@@ -232,3 +232,8 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Falta (cuando haya ~2 semanas de horas): hora promedio en Estadísticas y meta «duérmete antes de…».
 - Un solo total (Juan, 2026-12-27): `pointsHeld()` = todos los días + hoy − lo gastado. Es el número de la Tienda y el de «Tus puntos» en Estadísticas. El mes solo dice cuánto se ganó ese mes; las gráficas no llevan compras.
 - Tareas que se cuentan: `countTo`, `countUnit`, `tally` (`tallySet`, `tallyEl`). Al llegar se tacha sola; pasarse no da puntos (a propósito).
+
+
+## Dos pestañas del mismo navegador (2026-12-27)
+- Comparten `localStorage`, también `st_sync_base`. Una pestaña leía la nota que acababa de escribir la otra, creía que su copia vieja era lo nuevo y la subía encima: se perdían tareas y cambios. Ahora cada pestaña guarda su nota en memoria (`_baseTxt`) y, al guardar, deja en el disco sus datos junto con SU nota (`keepSyncBase`, `storeSyncBase`). Si la nota ya no está en el disco (cerrar sesión, borrar todo), tampoco vale la de memoria.
+- Se probó con un Supabase falso y dos pestañas del MISMO origen; con `localhost` y `127.0.0.1` este error no se ve.

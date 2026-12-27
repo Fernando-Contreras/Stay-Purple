@@ -4601,6 +4601,7 @@ function save(){
   S.set(K.DIARY,STATE.diary);
   S.set(K.THEME,STATE.theme);
   S.set(K.STREAK_OVR,STATE.streakOverrides);
+  keepSyncBase();
   /* Whether it actually landed is the thing worth knowing — see markUnsent.
      A push blocked by its own guards (never pulled, or would shrink the
      cloud) counts as unsent too: the change is here and nowhere else. */
@@ -4752,8 +4753,13 @@ function _mergeLevel(L,R,B,newerR,skip){
 }
 const K_BASE='st_sync_base';
 // What the cloud held the last time this device and it agreed (for this account), or null.
+/* Each tab keeps its own. Two tabs of one browser share the storage, and a tab reading the note the other had
+   just written took its own old copy for news and sent it over the other's change. Gone from the storage
+   (signed out, wiped), it is gone here too. */
+let _baseTxt=(()=>{try{return localStorage.getItem(K_BASE);}catch(e){return null;}})();
 function syncBase(){
-  try{const b=JSON.parse(localStorage.getItem(K_BASE)||'null');return b&&b.uid&&b.uid===SB.userId()?b:null;}
+  try{if(localStorage.getItem(K_BASE)===null)_baseTxt=null;
+    const b=JSON.parse(_baseTxt||'null');return b&&b.uid&&b.uid===SB.userId()?b:null;}
   catch(e){return null;}
 }
 function syncBaseOf(row){
@@ -4767,8 +4773,17 @@ function syncBaseOf(row){
   };
 }
 function storeSyncBase(b){
-  try{localStorage.setItem(K_BASE,JSON.stringify(b));}
-  catch(e){try{localStorage.removeItem(K_BASE);}catch(_){}}   // a stale base is worse than none
+  try{
+    const was=localStorage.getItem(K_BASE),other=was!==null&&was!==_baseTxt;
+    _baseTxt=JSON.stringify(b);localStorage.setItem(K_BASE,_baseTxt);
+    // The last to write here was another tab: its data must not stay beside this tab's note.
+    if(other&&!PRAC){S.set(K.TODAY,STATE.today);S.set(K.HIST,STATE.history);S.set(K.DIARY,STATE.diary);S.set(K.STREAK_OVR,STATE.streakOverrides);S.set(K.PLANNER,STATE.planner);}
+  }
+  catch(e){_baseTxt=null;try{localStorage.removeItem(K_BASE);}catch(_){}}   // a stale base is worse than none
+}
+// This tab's data was just saved: the note that goes with it is this tab's.
+function keepSyncBase(){
+  try{const was=localStorage.getItem(K_BASE);if(was!==null&&_baseTxt&&was!==_baseTxt){S.set(K.PLANNER,STATE.planner);localStorage.setItem(K_BASE,_baseTxt);}}catch(e){}
 }
 // Today's line in the history, redrawn from today itself (what save() does).
 function refreshTodayEntry(){
