@@ -221,3 +221,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Las metas automáticas llevan 🤖 en vez de cuadrito (Juan lo prefiere a AUTO). Falta que escoja otro emoji para el cuadrante 3.
 - Tienda 🛍️ (2026-12-27, `renderShopModal`, botón en Puntaje): `planner.wants` (antojos), `planner.ices` (hielos), `planner.goods` + `planner.look` (lluvia, stoa, sonido). Comprar NO toca el puntaje de ningún día ni las gráficas: solo baja `vacTotal` (lo que hay para gastar, también para vacaciones). Precios según `shopDay()`.
 - Hielo: salva una sola racha buena en el primer día cerrado que la rompería, aunque ese día no se haya registrado. El día usado se calcula (`iceDays`), no se guarda: si se corrige el día, el hielo regresa. No hay para rachas «sin…».
+- El hielo cuesta 1,000 por día de racha (`ICE_PER_DAY`, lo pidió Juan).
