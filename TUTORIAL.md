@@ -59,7 +59,7 @@ Los ? solo salen los primeros 10 días registrados. Después, los tours se abren
 | Metas `goals` | Título de la ventana de Metas | goalAdd, goalLink, goalMore |
 | Diario `diary` | Junto al mes | month, diary, dHist |
 | Tu semana `week` | Título de 📊 | weekIn |
-| Tu lista `list` | Al final de los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» (un solo paso, botón Entendido) |
+| Tu lista `list` | Al final de los botones de la lista (Este día/Todos, ☰▦✜, orden, horas) | listNote: «Estos botones solo cambian cómo ves tu lista… Tus puntos no cambian.» · listQuad: ✜ y la matriz de Eisenhower (2026-12-26, idea de Jo) |
 | Cuadrantes `quad` | El mismo ?, con ✜ puesto | quadIn (qué es cada caja y cómo mover una tarea) |
 | Formulario completo `form` | Título del formulario | fNlp (fecha en el nombre), fTags (qué es 🏁🏆🏁, 🌞🌻 y 👔💼), fQuad (qué es cada cuadrante), fRep |
 | Calendario del día `cal` | Título de 🕒 | dayIn, dayMove, dayWand |
