@@ -207,3 +207,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Fecha y hora en Android (Jo, 2026-12-27): la ventana del sistema corta sus botones con letra grande. Ahí `ip('date')` e `ip('time')` abren la nuestra (`openPick`); en iPhone y compu sigue la del sistema. Crear siempre estos campos con `ip()`.
 - Medalla Virtud 200 es 💎 (antes 🏛️; Juan, 2026-12-27): se confundía con las stoas del calendario. La 🏛️ es solo para la stoa del día.
 - Recompensas, cómo se miden (Jo, 2026-12-27): Veces, Cantidad (`r.unit`, solo cambia el nombre: tazas, cucharadas) o Minutos (`r.byMinutes`). Con registros no se puede pasar entre minutos y número: recalculaba el historial. Preguntar siempre `timedReward(id)`, no suponer que 🌐 son minutos. Estimulantes es ☕ (antes 💊).
+- Error 400 al guardar (Jo, 2026-12-27): medio emoji en un ícono hace que Postgres rechace todo. Lo que va a la nube pasa por `cloudText()`; para recortar texto, `clip()`, nunca `slice()`.

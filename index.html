@@ -1080,6 +1080,9 @@ window._SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF
    Auto-midnight reset. Auto-save on every change.
    ════════════════════════════════════════════════════════════════ */
 
+/* What goes to the cloud. Half an emoji (cut by a letter limit) or a null character is refused by the
+   database, and the WHOLE save with it: error 400, for ever, over one icon. They are left out instead. */
+function cloudText(v){return JSON.stringify(v).replace(/\\(?:u(?:d[89a-f][0-9a-f]{2}|0000)|[^])/gi,m=>m.length>2?'':m);}
 const S={
   get(k,fb=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch{return fb}},
   // A full browser used to swallow the write without a word. It is remembered
@@ -2156,7 +2159,7 @@ const SB={
     for(let attempt=0;attempt<6;attempt++){
       const sentAt=CLOCK.now();
       const row=this._row(sentAt);
-      const body=JSON.stringify(row);
+      const body=cloudText(row);
       const base=syncBaseOf(JSON.parse(body));   // what the cloud will hold, taken before anything here can change
       const cas=!opts.force&&this.lastSavedAt!=null&&this.casOk!==false&&attempt<3;
       try{
@@ -2348,7 +2351,7 @@ const SB={
       let res=await fetch(`${this.url}/rest/v1/stoic_backups?on_conflict=user_id,backup_date`,{
         method:'POST',
         headers:{...this.headers(),'Prefer':'resolution=merge-duplicates,return=minimal'},
-        body:JSON.stringify(body())
+        body:cloudText(body())
       });
       if(res.status===400&&this.backupHasPlanner!==false){
         // No such column — remember it, say so, and save the rest.
@@ -2357,7 +2360,7 @@ const SB={
         res=await fetch(`${this.url}/rest/v1/stoic_backups?on_conflict=user_id,backup_date`,{
           method:'POST',
           headers:{...this.headers(),'Prefer':'resolution=merge-duplicates,return=minimal'},
-          body:JSON.stringify(body())
+          body:cloudText(body())
         });
       }else if(res.ok&&this.backupHasPlanner===null)this.backupHasPlanner=true;
       if(!res.ok){
@@ -2609,11 +2612,11 @@ en:{
   'rw-help':'Things you want to cut back on. Rename them, pick an icon, remove the ones you do not need, or add your own.',
   'rw-light':'Light','rw-serious':'Medium','rw-grave':'Large',
   'rw-per-min':'−{r} per minute · the first {m}+ min of a day (more with pomodoros logged) are charged at base and leave the streak alone',
-  'rw-measure':'Measured in','rw-by-count':'Times','rw-by-mins':'Minutes',
+  'rw-measure':'Measured in','rw-by-count':'Times','rw-by-mins':'Duration',
   'rw-by-amount':'Amount','rw-unit-ph':'cups, spoons…','rw-each':'−{n} each time','rw-each-amount':'−{n} for each one. Cups or spoons work better than grams.',
-  'rw-lock-mins':'Already logged in minutes. To count it another way, add a new one below.','rw-lock-count':'Already logged by number. To use minutes, add a new one below.',
+  'rw-lock-mins':'Already logged by time. To count it another way, add a new one below.','rw-lock-count':'Already logged by number. To use time, add a new one below.',
   'rw-clears-flat':'A streak only ends when you skip the thing. On a day this good it costs the base price and does not count towards the streak:',
-  'rw-new':'Something you want to cut back on','rw-add':'+ Add','rw-full':'Five is the limit.',
+  'rw-new':'Something you want to cut back on','rw-add':'+ Add','rw-full':'Eight is the limit.',
   'rw-locked':'One of each category. Fixed: your whole history was scored with these costs. The name and the icon are yours.',
   'rw-tier-warn':'Changing the weight re-scores every day you have ever logged this on. Continue?',
   'rw-del':'Remove from the list','rw-del-warn':'Remove {n}? Its entries go with it — {d} logged day(s) will be re-scored without it. Nothing else changes.',
@@ -2999,11 +3002,11 @@ es:{
   'rw-help':'Son las cosas que quieres mantener a raya. Renómbralas, ponles tu propio ícono, quita las que no te digan nada, agrega las tuyas.',
   'rw-light':'Ligera','rw-serious':'Media','rw-grave':'Grande',
   'rw-per-min':'−{r} por minuto · los primeros {m}+ min del día (más si metes pomodoros) se cobran a base y no le mueven a la racha',
-  'rw-measure':'Se mide en','rw-by-count':'Veces','rw-by-mins':'Minutos',
+  'rw-measure':'Se mide en','rw-by-count':'Veces','rw-by-mins':'Duración',
   'rw-by-amount':'Cantidad','rw-unit-ph':'tazas, cucharadas…','rw-each':'−{n} cada vez','rw-each-amount':'−{n} por cada una. Mejor tazas o cucharadas que gramos.',
-  'rw-lock-mins':'Ya tiene registros en minutos. Para contarla de otra forma, agrega una nueva abajo.','rw-lock-count':'Ya tiene registros por número. Para usar minutos, agrega una nueva abajo.',
+  'rw-lock-mins':'Ya tiene registros por tiempo. Para contarla de otra forma, agrega una nueva abajo.','rw-lock-count':'Ya tiene registros por número. Para usar tiempo, agrega una nueva abajo.',
   'rw-clears-flat':'Una racha solo termina no haciendo la cosa. Un día así de bueno la cobra a precio base y no le toca la racha:',
-  'rw-new':'Algo que quieras reducir','rw-add':'+ Agregar','rw-full':'Cinco es el límite.',
+  'rw-new':'Algo que quieras reducir','rw-add':'+ Agregar','rw-full':'Ocho es el límite.',
   'rw-locked':'Una de cada categoría. Fija: todo tu historial se calculó con estos costos. El nombre y el ícono sí son tuyos.',
   'rw-tier-warn':'Cambiar el peso recalcula todos los días en que la hayas registrado. ¿Continuar?',
   'rw-del':'Quitar de la lista','rw-del-warn':'¿Quitar {n}? Sus registros se van con ella — {d} día(s) se recalculan sin ella. Nada más cambia.',
@@ -6687,7 +6690,7 @@ const REWARD_TIERS={
   serious:{base:50, resetOn:['green','purple'],          name:'rw-serious',order:2},
   grave:  {base:100,resetOn:['purple'],                  name:'rw-grave',  order:3}
 };
-const REWARD_MAX=5;
+const REWARD_MAX=8;
 /* The three originals, exactly as they were. Their ids never change: every day
    ever logged refers to them by these, and so does every streak override. */
 const REWARD_DEFAULTS=[
@@ -6707,6 +6710,8 @@ function rewards(){
     // The pill it shipped with became a cup of coffee; one picked on purpose stays.
     const old=d.id==='drugs'&&p.rewards.find(r=>r.id===d.id);if(old&&old.icon==='\u{1F48A}'&&!old.iconSet)old.icon=d.icon;
   });
+  // An icon that was cut in half shows as a broken square: what is left of it is kept.
+  p.rewards.forEach(r=>{if(/[\ud800-\udfff]/.test(r.icon||''))r.icon=JSON.parse(cloudText(r.icon));});
   p.rewards.sort((a,b)=>
     (REWARD_TIERS[a.tier]?.order||9)-(REWARD_TIERS[b.tier]?.order||9)
     ||(a.builtin?0:1)-(b.builtin?0:1));
