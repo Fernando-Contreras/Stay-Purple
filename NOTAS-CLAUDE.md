@@ -227,7 +227,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 ## Sueño por horas (2026-12-27, idea de Jo)
 - Me dormí, Desperté y Horas dormidas: con dos sale la tercera (`sleepCalc`). Solo la duración sigue valiendo y es lo único que da puntos.
 - Se guarda `bedAt`/`wakeAt` ('HH:MM') en `today.sleep` y en el historial, solo si se dieron. La noche cuenta para el día en que despiertas.
-- 🌙 guarda `planner.bed {at}` (cruza la medianoche y los aparatos); ☀️ la usa. Menos de 15 min: no anota. Si el día ya tiene sueño: se suma a la siesta. Si se olvidó ☀️, la hora queda puesta en el campo hasta 36 h.
+- 🌙 guarda `planner.bed {at}` (cruza la medianoche y los aparatos); ☀️ la usa. Menos de 15 min: no anota. Si el día ya tiene sueño: se suma a la siesta. También es siesta si 🌙 se tocó entre 7 a.m. y 7 p.m. y duró hasta 5 h (`NAP_MAX`); más largo es la noche de quien duerme de día. Si se olvidó ☀️, la hora queda puesta en el campo hasta 36 h.
 - Temprano (antes de 23:00) y tarde (después de 01:00) se marcan solos al dar la hora; se cambian en la tarjeta (`planner.sleepCfg`). Nunca se usa el promedio de la persona: premiaría dormirse a las 2:30 a quien se duerme a las 3. Los días pasados no se vuelven a marcar.
 - Falta (cuando haya ~2 semanas de horas): hora promedio en Estadísticas y meta «duérmete antes de…».
 - Un solo total (Juan, 2026-12-27): `pointsHeld()` = todos los días + hoy − lo gastado. Es el número de la Tienda y el de «Tus puntos» en Estadísticas. El mes solo dice cuánto se ganó ese mes; las gráficas no llevan compras.
@@ -239,4 +239,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Se probó con un Supabase falso y dos pestañas del MISMO origen; con `localhost` y `127.0.0.1` este error no se ve.
 
 ## Ciudad (2026-12-27)
-- Parte 1: `cityYears()` saca los días morados del historial y `citySvg()` los dibuja (Estadísticas). No guarda nada. Parte 2, si Juan la pide: edificios comprados con puntos.
+- Parte 1: `cityYears()` saca los días morados del historial y `City` los dibuja en 3D (WebGL sin librerías, un solo canvas para toda la app; la tarjeta de Estadísticas usa una foto, `cityShot`). Los primeros 10 levantan la gran stoa; cada 25 edificios sale uno especial y cada 7 un jardín. No guarda nada. La primera versión, plana, no le gustó a Juan. Parte 2, si Juan la pide: edificios comprados con puntos.

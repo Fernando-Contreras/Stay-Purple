@@ -416,15 +416,10 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 .cal-flag-ico{position:absolute;top:1px;right:2px;font-size:14px;z-index:3;line-height:1}
 .cal-note{font-size:11px;line-height:1;margin-top:2px;pointer-events:none}   /* in the flow, under the points: the corners are the medal's and the flag's */
 .cal-stoa{display:inline-block;width:1.5em;height:1.35em;margin:0 .15em;vertical-align:-.2em}
-.city{--sa:#ede9fe;--sb:#c4b5fd;--sc:#8b5cf6;--sd:#5b21b6;position:relative;border-radius:14px;overflow:hidden;line-height:0}
-.city>svg{display:block;width:100%;height:auto}
-[data-tut=city-card] .city>svg{aspect-ratio:400/290;max-height:300px}
-.city.stoa-gold{--sa:#ffe9a3;--sb:#f2c94c;--sc:#d4a017;--sd:#a87b0c}.city.stoa-night{--sa:#c7d2fe;--sb:#8ea2f5;--sc:#5b6fd6;--sd:#3a4aa8}
-.city-new{animation:cityup .7s cubic-bezier(.2,1.3,.4,1) both;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes cityup{from{transform:scaleY(0);opacity:0}}
-.city-fl{animation:cityfl 9s linear infinite}
-@keyframes cityfl{from{transform:translateY(-20px)}to{transform:translateY(320px)}}
-@media(prefers-reduced-motion:reduce){.city-new,.city-fl{animation:none}}
+.city{position:relative;border-radius:14px;overflow:hidden;height:min(58vh,520px);background:linear-gradient(#4791e6,#cce6f7);user-select:none;-webkit-user-select:none}
+.city-img{display:block;width:100%;aspect-ratio:900/520;max-height:320px;object-fit:cover;background:var(--sur2)}
+.city-fl{position:absolute;top:0;border-radius:50%;background:#fff;opacity:.85;pointer-events:none;animation:cityfl 9s linear infinite}
+@keyframes cityfl{from{transform:translateY(-10px)}to{transform:translateY(540px)}}
 .cal-stoa.whole{--sa:#ddd6fe;--sb:#b9a5fb;--sc:#8b5cf6;--sd:#6d3fe0}
 body.light:not(.purple-day) .cal-stoa.whole{--sa:#a78bfa;--sb:#8b5cf6;--sc:#7c3aed;--sd:#5b21b6}
 .cal-medal{position:absolute;top:1px;left:2px;font-size:12px;z-index:3;line-height:1;filter:drop-shadow(0 0 4px rgba(255,255,255,.25))}
@@ -2830,7 +2825,7 @@ en:{
   'tut1-next-old':'That was practice: your account is just as it was 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'That was practice: nothing was saved.\nNow add your first real task with ＋ 💜\nNot sure about a section? Tap its ?',
   'tr-dcol':'Your color depends on how much you finish:\n🔴 less than half · 🟡 half\n🟢 almost all (85%) · 🟣 all\nA better color gives more points.','tr-dflag':'What matters most today? Give it the 🏁🏆🏁 tag: it becomes your Goal of the day.','tr-dtime':'Tap ⏱ on a task to time it. When you stop it, the task is done.','tr-points':'Your points: everything you do adds up here.',
   'tr-streak':'Streaks: days in a row doing something. The blue fire counts days without red. A red day resets it to zero.',
-  'tr-sleep':'Tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.\nOr just write the hours, like 7h30m.\nSleep adds points. A late night costs points.','slp-bed':'Went to bed','slp-wake':'Woke up','slp-go':'🌙 Going to bed','slp-up':'☀️ I am awake','slp-since':'😴 In bed since {h}','slp-night':'🌙 Good night! Tap ☀️ when you wake up.','slp-morning':'☀️ You slept {d}.','slp-nap':'Added {d} to your nap.','slp-short':'That was only a moment. Nothing was logged.','slp-same':'Both times are the same.','slp-need':'Now add the time you woke up, or how long you slept.','slp-long':'That is a lot of hours. Check AM and PM.','slp-cfg':'Early: before {a} · Late: after {b}','slp-cfg-e':'Early is before','slp-cfg-l':'Late is after','slp-cfg-bad':'"Late" has to come after "early".',
+  'tr-sleep':'Tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.\nOr just write the hours, like 7h30m.\nSleep adds points. A late night costs points.','slp-bed':'Went to bed','slp-wake':'Woke up','slp-go':'🌙 Going to bed','slp-up':'☀️ I am awake','slp-since':'😴 In bed since {h}','slp-siesta':'😴 Enjoy your nap! Tap ☀️ when you wake up.','slp-night':'🌙 Good night! Tap ☀️ when you wake up.','slp-morning':'☀️ You slept {d}.','slp-nap':'Added {d} to your nap.','slp-short':'That was only a moment. Nothing was logged.','slp-same':'Both times are the same.','slp-need':'Now add the time you woke up, or how long you slept.','slp-long':'That is a lot of hours. Check AM and PM.','slp-cfg':'Early: before {a} · Late: after {b}','slp-cfg-e':'Early is before','slp-cfg-l':'Late is after','slp-cfg-bad':'"Late" has to come after "early".',
   'tr-work':'Write your hours of work, like 2.5h. Time you track with the 👔💼 tag is added automatically.',
   'tr-rew':'Rewards: treats you want to cut back on. They cost points. A day without them earns you points.','tr-rew3':'Use ⚙ to change the name, the icon and how each one is measured, or to remove it.','tut1-rew-alt':'Give yourself a reward for starting 🎁\nPick one from your list and log it here. It costs points.',
   'tr-rew2':'☕ Stimulants: coffee, sugar, alcohol, junk food, weed.\n🌐 Procrastination: time on social media.\n💦 Orgasms: alone or with someone.\nNot your thing? Change them with ⚙.',
@@ -3008,7 +3003,7 @@ en:{
   'goal-earned':'earned from goals','goal-daily':'Goals to crush','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals of the day yet.',
   'cap-note':'Your positive streaks pay by square root — 100 days is ×{n} — so they never stop growing. Reward streaks too: ×{p} at 7 days, and still growing.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','cnt-lbl':'Count up to','cnt-how-day':'At {n} it checks itself off. Tomorrow it starts from zero.','cnt-how-rep':'At {n} it checks itself off. Next time it starts from zero.','cnt-how':'At {n} it checks itself off.','cnt-unit':'of what? glasses','cnt-less':'One less','cnt-more':'Add','cnt-type':'Type how many','cnt-ask':'How many so far?','cnt-add':'How many do you want to add?','city-title':'Your city','city-one':'1 purple day','city-n':'{n} purple days','city-tap':'Tap a stoa to see its day.','city-empty':'Your first purple day puts up the first stoa.','city-sub':'Each purple day adds a stoa. A bad day never takes one away.','city-prev':'Previous year','city-next':'Next year','shop-title':'🛍️ Shop','shop-have':'your points. Buying spends them. The month still shows what you earned.','shop-buy':'Buy · {n}','shop-short':'{n} to go','shop-ok':'Buy {w} for {n} points?','shop-wants':'🎁 Treat list','shop-wants-sub':'Something you really want, at the price you choose. Get enough points and it is yours.','shop-want-ph':'What do you want? 🎧 Headphones','shop-price-ph':'Price in points','shop-s':'Small','shop-m':'Medium','shop-l':'Big','shop-sizes':'Small is about a week of your points. Medium, a month. Big, three months.','shop-save':'Save','shop-cancel':'Cancel','shop-add':'+ Add something you want','shop-got':'Bought ({n})','shop-yours':'🛍️ It is yours! You earned it.','shop-ice':'🧊 Freeze a streak','shop-ice-sub':'Buy it before you need it. If you miss a day, it saves that streak once, by itself. It costs 100 for each day of the streak.','shop-run':'{n} days','shop-run-1':'1 day','ice-last':'saved on {d}','ice-on':'🧊 Protected','ice-got':'🧊 Done. That streak is protected.','ice-none':'When you have a streak going, you can protect it here.','ice-saved':'🧊 Your ice saved your streak: {s}','shop-looks':'🎨 Looks','shop-looks-sub':'Buy it once and it is yours.','look-rain':'Purple day rain','look-stoa':'Your stoa','look-sound':'Sound when you check off','look-try':'Try it','look-on':'✓ In use','look-use':'Use','look-rain-base':'Lavender','look-rain-sakura':'Cherry blossom','look-rain-snow':'Snow','look-rain-leaf':'Autumn','look-stoa-base':'Marble','look-stoa-gold':'Gold','look-stoa-night':'Night','look-sound-base':'Classic','look-sound-drop':'Water drop','look-sound-wood':'Wood','look-sound-box':'Music box',
+  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','cnt-lbl':'Count up to','cnt-how-day':'At {n} it checks itself off. Tomorrow it starts from zero.','cnt-how-rep':'At {n} it checks itself off. Next time it starts from zero.','cnt-how':'At {n} it checks itself off.','cnt-unit':'of what? glasses','cnt-less':'One less','cnt-more':'Add','cnt-type':'Type how many','cnt-ask':'How many so far?','cnt-add':'How many do you want to add?','city-title':'Your city','city-great':'The great stoa: {n} of {m} purple days.','city-no3d':'This device cannot draw the city in 3D.','city-one':'1 purple day','city-n':'{n} purple days','city-tap':'Drag to look around. Tap a building to see its day.','city-empty':'Your first purple day starts the great stoa.','city-sub':'Each purple day builds something. A bad day never takes it away.','city-prev':'Previous year','city-next':'Next year','shop-title':'🛍️ Shop','shop-have':'your points. Buying spends them. The month still shows what you earned.','shop-buy':'Buy · {n}','shop-short':'{n} to go','shop-ok':'Buy {w} for {n} points?','shop-wants':'🎁 Treat list','shop-wants-sub':'Something you really want, at the price you choose. Get enough points and it is yours.','shop-want-ph':'What do you want? 🎧 Headphones','shop-price-ph':'Price in points','shop-s':'Small','shop-m':'Medium','shop-l':'Big','shop-sizes':'Small is about a week of your points. Medium, a month. Big, three months.','shop-save':'Save','shop-cancel':'Cancel','shop-add':'+ Add something you want','shop-got':'Bought ({n})','shop-yours':'🛍️ It is yours! You earned it.','shop-ice':'🧊 Freeze a streak','shop-ice-sub':'Buy it before you need it. If you miss a day, it saves that streak once, by itself. It costs 100 for each day of the streak.','shop-run':'{n} days','shop-run-1':'1 day','ice-last':'saved on {d}','ice-on':'🧊 Protected','ice-got':'🧊 Done. That streak is protected.','ice-none':'When you have a streak going, you can protect it here.','ice-saved':'🧊 Your ice saved your streak: {s}','shop-looks':'🎨 Looks','shop-looks-sub':'Buy it once and it is yours.','look-rain':'Purple day rain','look-stoa':'Your stoa','look-sound':'Sound when you check off','look-try':'Try it','look-on':'✓ In use','look-use':'Use','look-rain-base':'Lavender','look-rain-sakura':'Cherry blossom','look-rain-snow':'Snow','look-rain-leaf':'Autumn','look-stoa-base':'Marble','look-stoa-gold':'Gold','look-stoa-night':'Night','look-sound-base':'Classic','look-sound-drop':'Water drop','look-sound-wood':'Wood','look-sound-box':'Music box',
   'vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Vacation','vac-what':'Pay points and the day goes up one color: never red. Your good streaks are safe. Rewards cost their base price.','vac-2d':'2 days ago','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough: you have {n} points in total.','vac-rule':'Only bought with points you already have. Each day in a row costs 50% more. It adds what your streaks get back and part of what you save on rewards. It never gives you points for your treats. Bought on the day itself, the streaks are not charged. For older days: Edit history.','vac-ok':'🏖️ Vacation for {d}: it costs {n} points. Buy it?','vac-s-base':'Base','vac-s-rescue':'Streaks','vac-s-extra':'Rewards','vac-r-base':'Vacation price','vac-r-rescue':'Streaks it saves','vac-r-extra':'Part of what you save on rewards','vac-r-total':'Total','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks match.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day color',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
@@ -3222,7 +3217,7 @@ es:{
   'tut1-next-old':'Era práctica: tu cuenta quedó como estaba 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Era práctica: no se guardó nada.\nAhora agrega tu primera tarea de verdad con ＋ 💜\n¿Dudas con una sección? Toca su ?',
   'tr-dcol':'Tu color depende de cuánto terminas:\n🔴 menos de la mitad · 🟡 la mitad\n🟢 casi todo (85%) · 🟣 todo\nMejor color, más puntos.','tr-dflag':'¿Qué es lo más importante hoy? Ponle el tag 🏁🏆🏁: es tu Meta del día.','tr-dtime':'Toca ⏱ en una tarea para medir tu tiempo. Al pararlo, queda hecha.','tr-points':'Tus puntos: todo lo que haces suma aquí.',
   'tr-streak':'Rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
-  'tr-sleep':'Toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.\nO apunta solo las horas, como 7h30m.\nDormir suma puntos; desvelarte los quita.','slp-bed':'Me dormí','slp-wake':'Desperté','slp-go':'🌙 Me voy a dormir','slp-up':'☀️ Ya desperté','slp-since':'😴 En la cama desde {h}','slp-night':'🌙 ¡Buenas noches! Toca ☀️ al despertar.','slp-morning':'☀️ Dormiste {d}.','slp-nap':'Sumé {d} a tu siesta.','slp-short':'Fue muy poquito. No anoté nada.','slp-same':'Las dos horas son iguales.','slp-need':'Ahora pon a qué hora despertaste, o cuánto dormiste.','slp-long':'Son muchas horas. Revisa a.m. y p.m.','slp-cfg':'Temprano: antes de {a} · Tarde: después de {b}','slp-cfg-e':'Temprano es antes de','slp-cfg-l':'Tarde es después de','slp-cfg-bad':'«Tarde» va después de «temprano».',
+  'tr-sleep':'Toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.\nO apunta solo las horas, como 7h30m.\nDormir suma puntos; desvelarte los quita.','slp-bed':'Me dormí','slp-wake':'Desperté','slp-go':'🌙 Me voy a dormir','slp-up':'☀️ Ya desperté','slp-since':'😴 En la cama desde {h}','slp-siesta':'😴 ¡Buena siesta! Toca ☀️ al despertar.','slp-night':'🌙 ¡Buenas noches! Toca ☀️ al despertar.','slp-morning':'☀️ Dormiste {d}.','slp-nap':'Sumé {d} a tu siesta.','slp-short':'Fue muy poquito. No anoté nada.','slp-same':'Las dos horas son iguales.','slp-need':'Ahora pon a qué hora despertaste, o cuánto dormiste.','slp-long':'Son muchas horas. Revisa a.m. y p.m.','slp-cfg':'Temprano: antes de {a} · Tarde: después de {b}','slp-cfg-e':'Temprano es antes de','slp-cfg-l':'Tarde es después de','slp-cfg-bad':'«Tarde» va después de «temprano».',
   'tr-work':'Apunta tus horas de trabajo, como 2.5h. Lo que cronometres con el tag 👔💼 se suma solo.',
   'tr-rew':'Recompensas: gustos que quieres mantener a raya. Cuestan puntos. Un día sin ellas te da puntos.','tr-rew3':'Con ⚙ cambias el nombre, el ícono y cómo se mide cada una, o la quitas.','tut1-rew-alt':'Date una recompensa por haber empezado 🎁\nElige una de tu lista y regístrala aquí. Se paga con puntos.',
   'tr-rew2':'☕ Estimulantes: café, azúcar, alcohol, comida chatarra, marihuana.\n🌐 Procrastinación: tiempo en redes sociales.\n💦 Orgasmos: solo o acompañado.\n¿No van contigo? ⚙ las cambia.',
@@ -3400,7 +3395,7 @@ es:{
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
   'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa también: ×{p} a los 7 días, y siguen subiendo.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
-  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','cnt-lbl':'Contar hasta','cnt-how-day':'Al llegar a {n} se tacha sola. Mañana vuelve y empieza de cero.','cnt-how-rep':'Al llegar a {n} se tacha sola. La próxima vez empieza de cero.','cnt-how':'Al llegar a {n} se tacha sola.','cnt-unit':'¿de qué? vasos','cnt-less':'Uno menos','cnt-more':'Sumar','cnt-type':'Escribir cuántos','cnt-ask':'¿Cuánto llevas?','cnt-add':'¿Cuánto quieres sumar?','city-title':'Tu ciudad','city-one':'1 día morado','city-n':'{n} días morados','city-tap':'Toca una stoa para ver su día.','city-empty':'Tu primer día morado pone la primera stoa.','city-sub':'Cada día morado pone una stoa. Un día malo no te quita ninguna.','city-prev':'Año anterior','city-next':'Año siguiente','shop-title':'🛍️ Tienda','shop-have':'tus puntos. Al comprar, bajan. El mes sigue diciendo lo que ganaste.','shop-buy':'Comprar · {n}','shop-short':'Te faltan {n}','shop-ok':'¿Comprar {w} por {n} puntos?','shop-wants':'🎁 Antojos','shop-wants-sub':'Algo que quieres de verdad, al precio que tú le pongas. Junta los puntos y es tuyo.','shop-want-ph':'¿Qué se te antoja? 🎧 Audífonos','shop-price-ph':'Precio en puntos','shop-s':'Chico','shop-m':'Mediano','shop-l':'Grande','shop-sizes':'Chico es como una semana de tus puntos. Mediano, un mes. Grande, tres meses.','shop-save':'Guardar','shop-cancel':'Cancelar','shop-add':'+ Agregar un antojo','shop-got':'Comprados ({n})','shop-yours':'🛍️ ¡Es tuyo! Te lo ganaste.','shop-ice':'🧊 Congelar una racha','shop-ice-sub':'Cómpralo antes de necesitarlo. Si fallas un día, salva esa racha una vez, solito. Cuesta 100 por cada día de la racha.','shop-run':'{n} días','shop-run-1':'1 día','ice-last':'te salvó el {d}','ice-on':'🧊 Protegida','ice-got':'🧊 Listo. Esa racha está protegida.','ice-none':'Cuando tengas una racha, aquí la puedes proteger.','ice-saved':'🧊 Tu hielo salvó tu racha: {s}','shop-looks':'🎨 Para tu app','shop-looks-sub':'Se compra una vez y es tuyo.','look-rain':'Lluvia del día morado','look-stoa':'Tu stoa','look-sound':'Sonido al tachar','look-try':'Probar','look-on':'✓ En uso','look-use':'Usar','look-rain-base':'Lavanda','look-rain-sakura':'Flor de cerezo','look-rain-snow':'Nieve','look-rain-leaf':'Otoño','look-stoa-base':'Mármol','look-stoa-gold':'Oro','look-stoa-night':'Noche','look-sound-base':'Clásico','look-sound-drop':'Gotita','look-sound-wood':'Madera','look-sound-box':'Cajita de música',
+  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','cnt-lbl':'Contar hasta','cnt-how-day':'Al llegar a {n} se tacha sola. Mañana vuelve y empieza de cero.','cnt-how-rep':'Al llegar a {n} se tacha sola. La próxima vez empieza de cero.','cnt-how':'Al llegar a {n} se tacha sola.','cnt-unit':'¿de qué? vasos','cnt-less':'Uno menos','cnt-more':'Sumar','cnt-type':'Escribir cuántos','cnt-ask':'¿Cuánto llevas?','cnt-add':'¿Cuánto quieres sumar?','city-title':'Tu ciudad','city-great':'La gran stoa: {n} de {m} días morados.','city-no3d':'Este aparato no puede dibujar la ciudad en 3D.','city-one':'1 día morado','city-n':'{n} días morados','city-tap':'Arrastra para girarla. Toca un edificio para ver su día.','city-empty':'Tu primer día morado empieza la gran stoa.','city-sub':'Cada día morado construye algo. Un día malo no te quita nada.','city-prev':'Año anterior','city-next':'Año siguiente','shop-title':'🛍️ Tienda','shop-have':'tus puntos. Al comprar, bajan. El mes sigue diciendo lo que ganaste.','shop-buy':'Comprar · {n}','shop-short':'Te faltan {n}','shop-ok':'¿Comprar {w} por {n} puntos?','shop-wants':'🎁 Antojos','shop-wants-sub':'Algo que quieres de verdad, al precio que tú le pongas. Junta los puntos y es tuyo.','shop-want-ph':'¿Qué se te antoja? 🎧 Audífonos','shop-price-ph':'Precio en puntos','shop-s':'Chico','shop-m':'Mediano','shop-l':'Grande','shop-sizes':'Chico es como una semana de tus puntos. Mediano, un mes. Grande, tres meses.','shop-save':'Guardar','shop-cancel':'Cancelar','shop-add':'+ Agregar un antojo','shop-got':'Comprados ({n})','shop-yours':'🛍️ ¡Es tuyo! Te lo ganaste.','shop-ice':'🧊 Congelar una racha','shop-ice-sub':'Cómpralo antes de necesitarlo. Si fallas un día, salva esa racha una vez, solito. Cuesta 100 por cada día de la racha.','shop-run':'{n} días','shop-run-1':'1 día','ice-last':'te salvó el {d}','ice-on':'🧊 Protegida','ice-got':'🧊 Listo. Esa racha está protegida.','ice-none':'Cuando tengas una racha, aquí la puedes proteger.','ice-saved':'🧊 Tu hielo salvó tu racha: {s}','shop-looks':'🎨 Para tu app','shop-looks-sub':'Se compra una vez y es tuyo.','look-rain':'Lluvia del día morado','look-stoa':'Tu stoa','look-sound':'Sonido al tachar','look-try':'Probar','look-on':'✓ En uso','look-use':'Usar','look-rain-base':'Lavanda','look-rain-sakura':'Flor de cerezo','look-rain-snow':'Nieve','look-rain-leaf':'Otoño','look-stoa-base':'Mármol','look-stoa-gold':'Oro','look-stoa-night':'Noche','look-sound-base':'Clásico','look-sound-drop':'Gotita','look-sound-wood':'Madera','look-sound-box':'Cajita de música',
   'vac-lbl':'🏖️ Vacación','src-vac':'Vacación','vac-title':'🏖️ Vacación','vac-what':'Paga puntos y el día sube un color: nunca es rojo. Tus rachas buenas no se pierden. Recompensas a precio base.','vac-2d':'Antier','vac-today':'Hoy','vac-yday':'Ayer','vac-buy':'Comprar · {n}','vac-undo':'Quitar','vac-have':'🏖️ Comprado · {n}','vac-short':'No te alcanza: tienes {n} puntos en total.','vac-rule':'Solo se compra con puntos que ya tienes. Cada día seguido cuesta 50% más. Se suma lo que salvan tus rachas y parte de lo que ahorras en recompensas. Nunca te regala puntos por tus gustos. Si la compras el mismo día, no pagas lo de las rachas. Para días más atrás: Editar historial.','vac-ok':'🏖️ Vacación para {d}: cuesta {n} puntos. ¿La compras?','vac-s-base':'Base','vac-s-rescue':'Rachas','vac-s-extra':'Recompensas','vac-r-base':'Precio de la vacación','vac-r-rescue':'Rachas que te salva','vac-r-extra':'Parte de lo que ahorras en recompensas','vac-r-total':'Total','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
   'src-rewards':'Recompensas','src-late':'Trasnoches','src-gaps':'Días sin registrar','src-none':'Registra unos días primero.',
   'goal-nudge':'Tus metas más grandes son tu brújula',
@@ -14842,9 +14837,8 @@ function rainPic(id){const r=LOOKS.rain.find(x=>x.id===id);return r&&r.ic?emojiP
 const _want={id:'',title:'',price:'',open:false};
 let _wantsOld=false;
 /* ── THE CITY ──
-   One small stoa for each purple day of the year. Only drawn: it is read off the days every time and nothing
-   about it is kept, so it cannot lose or break anything, and a day corrected later corrects it too. The first
-   goes in the middle and the rest around it, and the ground widens as they come: it always fits whole. */
+   One thing built for each purple day of the year. Only drawn: it is read off the days every time and nothing
+   about it is kept, so it cannot lose or break anything, and a day corrected later corrects it too. */
 function cityYears(){
   const y={},now=todayKey().slice(0,4);y[now]=[];
   STATE.history.forEach(d=>{if(d.status==='purple'&&d.date!==todayKey())(y[d.date.slice(0,4)]=y[d.date.slice(0,4)]||[]).push(d.date);});
@@ -14852,73 +14846,301 @@ function cityYears(){
   Object.values(y).forEach(l=>l.sort());
   return y;
 }
-// Blocks of four by four with a street between them; without them a full year was a carpet.
-const cityStreet=(i,j)=>((i%5)+5)%5===2||((j%5)+5)%5===2;
-// Lots from the middle out, one ring at a time.
-function cityLots(h){
-  const o=[[0,0]];
-  for(let k=1;k<=h;k++){
-    for(let a=-k;a<k;a++)o.push([a,-k]);for(let a=-k;a<k;a++)o.push([k,a]);
-    for(let a=k;a>-k;a--)o.push([a,k]);for(let a=k;a>-k;a--)o.push([-k,a]);
+/* ── The city in 3D ──
+   Drawn by hand in WebGL, no library. An island like Athens: a rock with the great stoa on top, which the first
+   ten purple days raise piece by piece; then each one adds a building, in rings of streets around the rock, and
+   the island grows with them. One canvas for the whole app: phones allow very few. */
+const CITY_TEMPLE=10,CITY_H=3.3;
+const cityRnd=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x);};
+// Lots of the first rings that hold n buildings, nearest the front avenue first.
+function cityLots(n){
+  const o=[];let r=8.9;
+  for(;o.length<n;r+=2.8){
+    const m=Math.floor(6.283*r/2.5),ring=[];
+    for(let i=0;i<m;i++){const a=(i+.5)/m*6.283,x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.min(Math.abs(x),Math.abs(z))>1.35)ring.push({a,x,z,d:Math.min(a,6.283-a)});}
+    ring.sort((p,q)=>p.d-q.d);o.push(...ring);
   }
-  return o;
+  return{lots:o.slice(0,n),edge:n?r-1.4:7.4};
 }
-function citySvg(days,id,opt){
-  opt=opt||{};
-  let h=2,lots=cityLots(2).filter(l=>!cityStreet(...l));
-  while(lots.length<days.length)lots=cityLots(++h).filter(l=>!cityStreet(...l));
-  const now=appNow(),hr=now.getHours(),night=hr<7||hr>=19,snow=now.getMonth()===11,side=2*h+1,w=180/side,cx=200,cy=172;
-  const at=([i,j])=>[cx+(i-j)*w,cy+(i+j)*w/2],f=n=>n.toFixed(1);
-  const sky=night?['#0b1030','#3b2a6b']:['#8ec5ff','#e9e4ff'],gr=snow?(night?['#8f9bc9','#a5b0d8']:['#eef3ff','#dfe7f8']):(night?['#1f4a3a','#255744']:['#86c98a','#79bd7e']);
-  let o=`<svg viewBox="0 0 400 290" preserveAspectRatio="xMidYMid ${opt.big?'meet':'slice'}" aria-hidden="true"><defs><linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><symbol id="${id}s" viewBox="0 0 100 90" class="stoa-svg">${STOA_PARTS.join('')}</symbol></defs><rect width="400" height="290" fill="url(#${id}k)"/>`;
-  if(night){
-    for(let i=0;i<26;i++)o+=`<circle cx="${(i*83+17)%400}" cy="${(i*47+9)%95}" r="${i%4?.8:1.4}" fill="#fff" opacity="${i%3?.5:.9}"/>`;
-    o+='<circle cx="340" cy="40" r="15" fill="#fdf6d8"/><circle cx="333" cy="36" r="13" fill="#141539"/>';
-  }else o+='<circle cx="340" cy="40" r="17" fill="#ffd95a"/><g fill="#fff" opacity=".8"><ellipse cx="80" cy="44" rx="30" ry="9"/><ellipse cx="98" cy="37" rx="18" ry="9"/></g>';
-  o+=`<path d="M20 ${cy}L200 ${cy+90}V${cy+104}L20 ${cy+14}Z" fill="#7a5a43"/><path d="M380 ${cy}L200 ${cy+90}V${cy+104}L380 ${cy+14}Z" fill="#5d4332"/>`;
-  const road=snow?(night?'#6f7aa8':'#c3cce0'):(night?'#4a4668':'#e3d3ad');
-  cityLots(h).forEach(l=>{const[x,y]=at(l);o+=`<path d="M${f(x)} ${f(y-w/2)}L${f(x+w)} ${f(y)}L${f(x)} ${f(y+w/2)}L${f(x-w)} ${f(y)}Z" fill="${cityStreet(...l)?road:gr[Math.abs(l[0]+l[1])%2]}"/>`;});
-  const sw=w*1.2,sh=sw*.9;
-  days.map((d,n)=>({d,n,p:lots[n],a:at(lots[n])})).sort((a,b)=>a.a[1]-b.a[1]||a.a[0]-b.a[0]).forEach(({d,a:[x,y]})=>{
-    if(night)o+=`<ellipse cx="${f(x)}" cy="${f(y+w*.08)}" rx="${f(w*.85)}" ry="${f(w*.42)}" fill="#ffd27a" opacity=".45"/>`;
-    const nu=opt.big&&d===todayKey();
-    if(d===opt.pick)o+=`<path d="M${f(x)} ${f(y-w/2)}L${f(x+w)} ${f(y)}L${f(x)} ${f(y+w/2)}L${f(x-w)} ${f(y)}Z" fill="#ffd95a"/>`;
-    o+=`<g${nu&&!opt.pick?' class="city-new"':''}><use href="#${id}s" x="${f(x-sw/2)}" y="${f(y+w*.3-sh)}" width="${f(sw)}" height="${f(sh)}"/></g>`;
+function cityMesh(n,look){
+  const{lots,edge}=cityLots(Math.max(0,n-CITY_TEMPLE)),R=Math.max(14,edge+4.5),out=[],spots=[];
+  const W={'stoa-gold':[1,.84,.42],'stoa-night':[.68,.74,1]}[look]||[.96,.94,.9],purple=[.49,.27,.9],terra=[.8,.4,.26];
+  let ord=-1,base=0,M=[1,0,0,0,0,1];   // cos, sin, x, y, z, scale
+  const P=(x,y,z)=>[(x*M[0]+z*M[1])*M[5]+M[2],y*M[5]+M[3],(-x*M[1]+z*M[0])*M[5]+M[4]];
+  const tri=(a,b,c,k,e)=>{
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],q=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...q)||1;
+    [a,b,c].forEach(p=>out.push(p[0],p[1],p[2],q[0]/l,q[1]/l,q[2]/l,k[0],k[1],k[2],e||0,ord,base));
+  };
+  const quad=(a,b,c,d,k,e)=>{a=P(...a);b=P(...b);c=P(...c);d=P(...d);tri(a,b,c,k,e);tri(a,c,d,k,e);};
+  const T3=(a,b,c,k,e)=>tri(P(...a),P(...b),P(...c),k,e);
+  const box=(x,y,z,w,h,d,k)=>{
+    const a=x-w/2,b=x+w/2,c=z-d/2,f=z+d/2,g=y+h;
+    quad([a,y,f],[b,y,f],[b,g,f],[a,g,f],k);quad([b,y,c],[a,y,c],[a,g,c],[b,g,c],k);
+    quad([b,y,f],[b,y,c],[b,g,c],[b,g,f],k);quad([a,y,c],[a,y,f],[a,g,f],[a,g,c],k);quad([a,g,f],[b,g,f],[b,g,c],[a,g,c],k);
+  };
+  // A gable roof, its ridge along x.
+  const gable=(x,y,z,w,h,d,k,w2)=>{
+    const a=x-w/2,b=x+w/2,c=z-d/2,f=z+d/2,g=y+h;
+    quad([a,y,f],[b,y,f],[b,g,z],[a,g,z],k);quad([b,y,c],[a,y,c],[a,g,z],[b,g,z],k);
+    T3([b,y,f],[b,y,c],[b,g,z],w2||k);T3([a,y,c],[a,y,f],[a,g,z],w2||k);
+  };
+  const cone=(x,y,z,r1,r2,h,s,k)=>{for(let i=0;i<s;i++){
+    const a=i/s*6.2832,b=(i+1)/s*6.2832,p=[x+Math.sin(a)*r1,y,z+Math.cos(a)*r1],q=[x+Math.sin(b)*r1,y,z+Math.cos(b)*r1],u=[x+Math.sin(b)*r2,y+h,z+Math.cos(b)*r2],v=[x+Math.sin(a)*r2,y+h,z+Math.cos(a)*r2];
+    if(r2>0){quad(p,q,u,v,k);T3([x,y+h,z],v,u,k);}else T3(p,q,[x,y+h,z],k);}};
+  const win=(x,y,z,w,h)=>quad([x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],[.26,.2,.24],1);
+  const winS=(x,y,z,w,h,s)=>s>0?quad([x,y,z+w/2],[x,y,z-w/2],[x,y+h,z-w/2],[x,y+h,z+w/2],[.26,.2,.24],1):quad([x,y,z-w/2],[x,y,z+w/2],[x,y+h,z+w/2],[x,y+h,z-w/2],[.26,.2,.24],1);
+  const cypress=(x,y,z,s)=>{cone(x,y,z,.06*s,.05*s,.3*s,5,[.4,.28,.2]);cone(x,y+.2*s,z,.24*s,.17*s,.7*s,7,[.13,.34,.2]);cone(x,y+.9*s,z,.17*s,0,.8*s,7,[.16,.4,.23]);};
+  const olive=(x,y,z,s)=>{cone(x,y,z,.08*s,.06*s,.4*s,5,[.42,.32,.24]);cone(x,y+.35*s,z,.3*s,.48*s,.3*s,7,[.36,.5,.27]);cone(x,y+.65*s,z,.48*s,.16*s,.4*s,7,[.45,.6,.33]);};
+  const columns=(x,y,z,h,r)=>{cone(x,y,z,r*1.12,r*.86,h,8,W);box(x,y+h-.02,z,r*2.7,r*.6,r*2.7,W);};
+
+  /* The ground: flat for building, a rock in the middle, a ragged coast. */
+  const coast=(x,z)=>{const a=Math.atan2(x,z);return R+Math.sin(a*3+1)*.9+Math.sin(a*7)*.55+Math.sin(a*13+2)*.3;};
+  const height=(x,z)=>{
+    const r=Math.hypot(x,z),c=coast(x,z),ss=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v);};
+    const an=Math.atan2(x,z),j=Math.sin(an*9)*.22+Math.sin(an*17+1)*.13;
+    return -1.2+1.7*(1-ss(c-2.6,c+1.2,r))+(CITY_H-.5)*(1-ss(5.7+j,7+j,r));
+  };
+  const G=Math.ceil((R+4)*2/.55),st=(R+4)*2/G,o0=-(R+4),hs=[];
+  for(let i=0;i<=G;i++)for(let j=0;j<=G;j++)hs.push(height(o0+i*st,o0+j*st));
+  const V=(i,j)=>[o0+i*st,hs[i*(G+1)+j],o0+j*st];
+  for(let i=0;i<G;i++)for(let j=0;j<G;j++){const a=V(i,j),b=V(i+1,j),c=V(i+1,j+1),d=V(i,j+1);if(Math.max(a[1],b[1],c[1],d[1])<-.6)continue;tri(a,d,c,[0,0,0],-1);tri(a,c,b,[0,0,0],-1);}
+  quad([-1500,0,1500],[1500,0,1500],[1500,0,-1500],[-1500,0,-1500],[0,0,0],-2);
+  // The way up.
+  for(let i=0;i<9;i++)box(0,.3,7.75-i*.27,1.5,.26+(i+1)*(CITY_H-.5)/9,.29,[.86,.82,.75]);
+
+  /* The great stoa, one piece a day. */
+  const y0=CITY_H,L=8.6,D=4.6,done=Math.min(n,CITY_TEMPLE),step=(i,b,f)=>{if(i<done){ord=i;base=b;f();}};
+  const row=(z,a,b)=>{for(let i=a;i<b;i++)columns(-L/2+.45+i*(L-.9)/7,y0+.6,z,2,.2);};
+  step(0,y0-.1,()=>box(0,y0-.2,0,L+.9,.4,D+.9,W));
+  step(1,y0+.2,()=>{box(0,y0+.2,0,L+.45,.2,D+.45,W);box(0,y0+.4,0,L,.2,D,W);});
+  step(2,y0+.6,()=>row(D/2-.35,0,4));step(3,y0+.6,()=>row(D/2-.35,4,8));
+  step(4,y0+.6,()=>{row(-D/2+.35,0,8);[-.65,.65].forEach(z=>[-1,1].forEach(s=>columns(s*(L/2-.45),y0+.6,z,2,.2)));});
+  step(5,y0+.6,()=>{const w=[W[0]*.86,W[1]*.82,W[2]*.8];box(0,y0+.6,0,L-2,2.05,D-1.9,w);win(0,y0+.6,(D-1.9)/2+.01,.8,1.5);[-2,2].forEach(x=>win(x,y0+1.1,(D-1.9)/2+.01,.45,.7));});
+  step(6,y0+2.7,()=>{box(0,y0+2.7,0,L,.3,D,W);box(0,y0+3,0,L+.06,.1,D+.06,purple);});
+  step(7,y0+3.1,()=>box(0,y0+3.1,0,L+.4,.16,D+.4,W));
+  step(8,y0+3.26,()=>gable(0,y0+3.26,0,L+.4,1.25,D+.4,look==='stoa-gold'?[.83,.62,.1]:look==='stoa-night'?[.24,.3,.68]:purple,W));
+  step(9,y0+3.2,()=>{
+    [-1,1].forEach(s=>{const x=s*(L/2+.1);cone(x,y0+4.4,0,.12,.05,.55,6,[1,.8,.3]);cone(x,y0+4.95,0,.13,0,.2,6,[1,.8,.3]);});
+    cone(0,y0+4.4,0,.05,.04,1.5,5,[.6,.5,.4]);quad([0,y0+5.4,0],[.95,y0+5.45,.12],[.95,y0+5.85,.12],[0,y0+5.9,0],purple);quad([.95,y0+5.45,.12],[0,y0+5.4,0],[0,y0+5.9,0],[.95,y0+5.85,.12],purple);
+    [-1,1].forEach(s=>{box(s*1.5,y0,D/2+.9,.4,.5,.4,W);cone(s*1.5,y0+.5,D/2+.9,.13,.09,.6,7,[1,.8,.3]);cone(s*1.5,y0+1.1,D/2+.9,.09,0,.18,7,[1,.8,.3]);});
   });
-  if(snow&&opt.big)for(let i=0;i<22;i++)o+=`<circle class="city-fl" style="animation-delay:-${(i*1.7%9).toFixed(1)}s;animation-duration:${8+i%5}s" cx="${(i*61+13)%400}" cy="0" r="${1+i%3*.5}" fill="#fff" opacity=".85"/>`;
-  return{svg:o+'</svg>',near(px,py){let b=null,m=1e9;days.forEach((d,n)=>{const[x,y]=at(lots[n]),q=(x-px)**2+(y-sh*.3-py)**2;if(q<m){m=q;b=d;}});return m<=Math.max(16,w)**2?b:null;}};
+
+  /* Then the city. Every 25th is something to look up at, every 7th a garden, the rest houses. */
+  const place=(l,s)=>{M=[Math.cos(l.a),Math.sin(l.a),l.x,.5,l.z,s||1];base=.5;};
+  const big=[
+    ()=>{ // theatre
+      for(let k=0;k<4;k++)for(let i=0;i<9;i++){const a=1.75+i*.31,b=a+.31,r=.5+k*.24,h=.16+k*.2,q=(t,r2,y)=>[Math.sin(t)*r2,y,Math.cos(t)*r2+.25];
+        quad(q(a,r,h),q(a,r+.24,h),q(b,r+.24,h),q(b,r,h),W);quad(q(b,r,0),q(a,r,0),q(a,r,h),q(b,r,h),[.8,.76,.7]);if(k===3)quad(q(a,r+.24,0),q(b,r+.24,0),q(b,r+.24,h),q(a,r+.24,h),[.8,.76,.7]);}
+      box(0,0,.85,1.3,.12,.4,purple);},
+    ()=>{box(0,-.2,0,1.8,.35,2.1,W);for(let i=0;i<4;i++)[-.85,.85].forEach(z=>cone(-.65+i*.433,.15,z,.08,.065,1.05,7,W));[-.3,.3].forEach(z=>[-.65,.65].forEach(x=>cone(x,.15,z,.08,.065,1.05,7,W)));box(0,.15,0,.9,1.05,1.1,[.84,.8,.76]);win(0,.15,.56,.35,.7);box(0,1.2,0,1.75,.16,2.05,W);gable(0,1.36,0,1.85,.55,2.15,purple,W);},
+    ()=>{box(0,-.2,0,1.3,.7,1.3,W);cone(0,.5,0,.48,.34,2,8,W);box(0,2.5,0,.95,.1,.95,purple);for(let i=0;i<4;i++)winS(i<2?(i?.26:-.26):0,2.62,0,.3,.4,i?1:-1);cone(0,2.6,0,.25,.25,.45,8,[.95,.75,.35]);win(0,2.65,.27,.3,.35);cone(0,3.05,0,.42,0,.45,8,purple);win(0,.5,.5,.25,.5);},
+    ()=>{cone(0,-.2,0,1.05,1,.4,12,W);for(let i=0;i<8;i++)cone(Math.sin(i*.7854)*.8,.2,Math.cos(i*.7854)*.8,.075,.06,1,7,W);cone(0,.2,0,.5,.5,1,10,[.84,.8,.76]);cone(0,1.2,0,.98,.98,.14,12,W);cone(0,1.34,0,1.02,0,.6,12,purple);},
+    ()=>{box(0,-.2,0,1.5,.35,1.5,W);box(0,.15,0,.7,.7,.7,W);cone(0,.85,0,.28,.16,.75,8,[1,.8,.3]);cone(0,1.6,0,.2,.1,.35,8,[1,.8,.3]);cone(0,1.98,0,.12,.09,.22,7,[1,.8,.3]);box(.26,1.4,.1,.09,.75,.09,[1,.8,.3]);}
+  ];
+  lots.forEach((l,i)=>{
+    const no=i+1,q=k=>cityRnd(no*9+k);ord=CITY_TEMPLE+i;
+    spots.push([l.x,1.1,l.z,ord]);
+    if(no%25===0){place(l,1.08);return big[(no/25-1)%big.length]();}
+    place(l,.9+q(1)*.16);
+    if(no%7===0){
+      box(0,-.2,0,1.9,.27,1.7,[.55,.72,.42]);cone(0,.05,0,.42,.42,.16,10,W);cone(0,.2,0,.34,.34,.03,10,[.3,.7,.85]);cone(0,.2,0,.07,.05,.42,6,W);cone(0,.6,0,.2,.12,.06,8,W);
+      cypress(-.72,.05,-.6,.8);cypress(.72,.05,-.6,.8);olive(-.68,.05,.55,.6);olive(.68,.05,.55,.6);return;
+    }
+    const wall=[[.97,.95,.9],[.95,.9,.8],[.93,.87,.84],[.9,.88,.95]][Math.floor(q(2)*4)],roof=q(3)<.3?purple:[terra[0]+q(4)*.08,terra[1]+q(4)*.07,terra[2]],w=1.45+q(5)*.35,d=1.2+q(6)*.25,h=.75+q(7)*.3;
+    if(q(8)<.4){ // two floors
+      box(0,-.2,0,w,h+.95,d,wall);gable(0,h+.75,0,w+.2,.42,d+.2,roof,wall);[-.42,0,.42].forEach(x=>win(x,h+.2,d/2+.01,.2,.32));
+    }else if(q(8)<.75){box(0,-.2,0,w,h+.2,d,wall);gable(0,h,0,w+.2,.45,d+.2,roof,wall);}
+    else{ // a flat roof with its awning
+      box(0,-.2,0,w,h+.25,d,wall);box(-w*.22,h+.05,-.1,w*.5,.55,d*.7,wall);gable(-w*.22,h+.6,-.1,w*.58,.3,d*.8,roof,wall);
+      [.1,w/2-.08].forEach(x=>cone(x,h+.05,d/2-.1,.03,.03,.5,5,[.5,.36,.26]));quad([.03,h+.5,d/2-.03],[w/2,h+.5,d/2-.03],[w/2,h+.6,-.3],[.03,h+.6,-.3],purple);
+    }
+    win(0,0,d/2+.01,.28,.5);[-.45,.45].forEach(x=>win(x,.32,d/2+.01,.2,.24));winS(w/2+.01,.32,0,.24,.24,1);winS(-w/2-.01,.32,0,.24,.24,-1);
+    if(q(9)<.35)cypress(w/2+.18,0,-d/2+.1,.75);
+  });
+
+  /* What was there before anyone: trees by the shore and on the slopes, boats, islets. */
+  M=[1,0,0,0,0,1];
+  const free=edge+.6;
+  for(let i=0,k=0;i<900&&k<70+R*5;i++){
+    const a=cityRnd(i+500)*6.283,r=free+cityRnd(i+1700)*(R-1.9-free),x=Math.sin(a)*r,z=Math.cos(a)*r;if(r<7.6||Math.min(Math.abs(x),Math.abs(z))<1)continue;
+    k++;ord=-1;const y=height(x,z);if(y<.35)continue;const s=.8+cityRnd(i+90)*.7;(cityRnd(i+31)<.5?cypress:olive)(x,y-.05,z,s);
+  }
+  [-1,1].forEach(s=>[1.4,.4,-.7,-1.7].forEach(z=>cypress(s*5.15*Math.sqrt(1-(z/6)**2),y0-.05,z*1.4,1)));
+  [[.6,5],[2.4,8],[4.2,6],[5.4,10]].forEach(([a,d],i)=>{
+    M=[Math.cos(a+2),Math.sin(a+2),Math.sin(a)*(R+d),-.06,Math.cos(a)*(R+d),1.2];const w=[.5,.33,.22];
+    box(0,0,0,1.5,.28,.5,w);T3([.75,.28,.25],[.75,.28,-.25],[1.25,.42,0],w);T3([.75,0,.25],[1.25,.42,0],[.75,.28,.25],w);T3([.75,0,-.25],[.75,.28,-.25],[1.25,.42,0],w);
+    cone(0,.28,0,.035,.03,1.6,5,w);const c=i%2?[.96,.94,.9]:purple;quad([-.5,.55,.05],[.55,.55,.05],[.4,1.7,.05],[-.35,1.7,.05],c);quad([.55,.55,.04],[-.5,.55,.04],[-.35,1.7,.04],[.4,1.7,.04],c);
+  });
+  [[1.5,24],[3.3,30],[5,26]].forEach(([a,d],i)=>{M=[1,0,Math.sin(a)*(R+d),-.3,Math.cos(a)*(R+d),1];cone(0,0,0,4+i,1.5,2.2+i*.6,9,[.5,.6,.42]);cone(1.6,0,1,3,.6,1.6,7,[.55,.64,.45]);});
+  return{data:new Float32Array(out),n:out.length/12,R,edge,spots,ords:Math.max(1,n)};
+}
+const m4={
+  mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;},
+  persp(f,a,n,z){const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0];},
+  ortho(s,n,z){return[1/s,0,0,0,0,1/s,0,0,0,0,2/(n-z),0,0,0,(z+n)/(n-z),1];},
+  look(e,c){const u=(a)=>{const l=Math.hypot(...a);return a.map(v=>v/l);},x=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const z=u([e[0]-c[0],e[1]-c[1],e[2]-c[2]]),r=u(x([0,1,0],z)),y=x(z,r);return[r[0],y[0],z[0],0,r[1],y[1],z[1],0,r[2],y[2],z[2],0,-d(r,e),-d(y,e),-d(z,e),1];}
+};
+const CITY_GROW='float g=clamp((T-x.y)/5.,0.,1.);g=x.y<0.?1.:1.-(1.-g)*(1.-g)*(1.-g);vec3 q=vec3(p.x,x.z+(p.y-x.z)*g-(g<=0.?.3:0.),p.z);';
+const CITY_VS=`attribute vec3 p,n,c,x;uniform mat4 V,L;uniform float T;varying vec3 w,N,C;varying vec4 s;varying float e,o;void main(){${CITY_GROW}if(x.y<0.)q=p;w=q;N=n;C=c;e=x.x;o=x.y;s=L*vec4(q+n*.05,1.);gl_Position=V*vec4(q,1.);}`;
+const CITY_FS=`precision highp float;varying vec3 w,N,C;varying vec4 s;varying float e,o;uniform sampler2D S;uniform vec3 sun,sunC,sky,gnd,fog,eye;uniform float R,B,night,snow,K,tm;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float dp(vec2 u){vec4 v=texture2D(S,u);return dot(v,vec4(1.,1./255.,1./65025.,1./16581375.));}
+void main(){vec3 n=normalize(N),k=C;float r=length(w.xz),sh=1.;
+vec3 q=s.xyz*.5+.5;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.&&q.z<.999){sh=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)sh+=step(q.z-.0016,dp(q.xy+vec2(i,j)/2048.));sh/=9.;}
+float gl=0.;
+if(e<-1.5){float a=atan(w.x,w.z),c=R+sin(a*3.+1.)*.9+sin(a*7.)*.55+sin(a*13.+2.)*.3,d=r-c;
+ k=mix(vec3(.25,.72,.74),vec3(.07,.33,.56),smoothstep(0.,9.,d));float wv=ns(w.xz*1.3+tm*.35)+ns(w.xz*2.7-tm*.3);k+=.06*(wv-1.);
+ k=mix(k,vec3(.95),.75*smoothstep(.55,.0,abs(d+.35+.35*sin(tm*.7+a*9.)-ns(w.xz*2.)*.4)));n=normalize(vec3((ns(w.xz*2.+tm*.4)-.5)*.25,1.,(ns(w.xz*2.+9.-tm*.4)-.5)*.25));
+ vec3 v=normalize(eye-w);gl=pow(max(dot(n,normalize(v+sun)),0.),90.)*.7;}
+else if(e<-.5){float m=ns(w.xz*.8)*.6+ns(w.xz*3.)*.4;k=mix(vec3(.42,.56,.28),vec3(.6,.66,.36),m);k=mix(k,vec3(.9,.82,.62),smoothstep(.42,.2,w.y));
+ float cb=.93+.1*h(floor(w.xz*3.5));vec3 st=vec3(.84,.79,.7)*cb;
+ float av=min(abs(w.x),abs(w.z)),rd=abs(mod(r-8.9+1.4,2.8)-0.);rd=min(rd,2.8-rd);
+ float in1=smoothstep(B+.5,B,r)*smoothstep(6.9,7.1,r);k=mix(k,st,in1*max(smoothstep(.75,.62,av),smoothstep(.42,.32,rd)));
+ k=mix(k,mix(vec3(.62,.57,.5),vec3(.76,.71,.63),ns(w.xz*2.+w.y*3.)),smoothstep(.93,.8,n.y));if(w.y>3.&&n.y>.9)k=mix(vec3(.8,.75,.67),vec3(.7,.68,.5),smoothstep(4.,5.6,r))*cb;}
+if(snow>0.&&e>-1.5)k=mix(k,vec3(.95,.97,1.),smoothstep(.45,.8,n.y)*smoothstep(.38,.62,ns(w.xz*1.7)*.7+.2*n.y)*.8);
+if(o>=0.&&abs(o-K)<.5)k=mix(k,vec3(1.,.85,.3),.55);
+vec3 l=mix(gnd,sky,n.y*.5+.5)+sunC*max(dot(n,sun),0.)*sh;vec3 col=k*l+sunC*gl*sh;
+if(e>.5)col=mix(col,vec3(1.,.72,.3)*1.15,night);
+if(night>0.&&e<0.&&e>-1.5&&r<B)col+=vec3(.6,.33,.1)*.3*night;
+float f=smoothstep(R*2.2,R*6.+60.,distance(w,eye));gl_FragColor=vec4(mix(col,fog,f),1.);}`;
+const CITY_DV=`attribute vec3 p,x;uniform mat4 L;uniform float T;void main(){${CITY_GROW}gl_Position=L*vec4(q,1.);}`;
+const CITY_DF='precision highp float;void main(){vec4 v=fract(gl_FragCoord.z*vec4(1.,255.,65025.,16581375.));gl_FragColor=v-v.yzww*vec4(1./255.,1./255.,1./255.,0.);}';
+const CITY_SV='attribute vec3 p;varying vec2 u;void main(){u=p.xy;gl_Position=vec4(p.xy,.9999,1.);}';
+const CITY_SF=`precision highp float;varying vec2 u;uniform vec3 fog,top;uniform float night,A,H;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec3 c=mix(fog,top,smoothstep(H,H+1.1,u.y));vec2 g=vec2(u.x*A,u.y)*26.;vec2 i=floor(g);float s=step(.9,h(i))*smoothstep(.12,.0,length(fract(g)-.5));c+=night*s*.9*smoothstep(H,H+.15,u.y);gl_FragColor=vec4(c,1.);}`;
+const City={gl:null,cv:null,key:'',az:.55,el:.42,zoom:1,T:1e4,pick:-9,seen:0,
+  start(){
+    if(this.cv)return !!this.gl;
+    this.cv=document.createElement('canvas');this.cv.style.cssText='display:block;width:100%;height:100%;touch-action:none;cursor:grab';
+    const gl=this.cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:false});if(!gl)return false;
+    this.cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.cv=this.gl=null;this.key='';_cityShot.clear();});
+    const prog=(v,f)=>{const p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(([k,s])=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o)||'shader');gl.attachShader(p,o);});
+      ['p','n','c','x'].forEach((a,i)=>gl.bindAttribLocation(p,i,a));gl.linkProgram(p);const u={};for(let i=0,m=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<m;i++){const nm=gl.getActiveUniform(p,i).name;u[nm]=gl.getUniformLocation(p,nm);}return{p,u};};
+    try{this.main=prog(CITY_VS,CITY_FS);this.depth=prog(CITY_DV,CITY_DF);this.skyP=prog(CITY_SV,CITY_SF);}catch(e){console.warn('city',e.message);return false;}
+    this.buf=gl.createBuffer();this.sq=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.sq);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),gl.STATIC_DRAW);
+    this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,2048,2048,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([a,b])=>gl.texParameteri(gl.TEXTURE_2D,a,b));
+    const rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,2048,2048);
+    this.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,this.tex,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
+    this.gl=gl;this.hands();return true;
+  },
+  load(n,look){
+    const k=n+look;if(k===this.key)return;this.key=k;this.m=cityMesh(n,look);this.shadowT=-1;
+    const gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);gl.bufferData(gl.ARRAY_BUFFER,this.m.data,gl.STATIC_DRAW);this.m.data=null;
+  },
+  light(){
+    const d=appNow(),h=d.getHours();
+    return h<6||h>=20?{night:1,sun:[.45,.75,.4],sunC:[.3,.34,.48],sky:[.24,.26,.4],gnd:[.17,.15,.24],fog:[.2,.17,.38],top:[.03,.04,.14]}
+      :h<8||h>=18?{night:.55,sun:[.8,.36,.45],sunC:[.95,.52,.3],sky:[.55,.46,.62],gnd:[.36,.27,.3],fog:[.98,.68,.52],top:[.38,.3,.62]}
+      :{night:0,sun:[.5,.78,.42],sunC:[.82,.75,.62],sky:[.5,.57,.68],gnd:[.34,.31,.28],fog:[.8,.9,.97],top:[.28,.57,.9]};
+  },
+  cam(asp){
+    const R=this.m.R,d=R*(asp<1.15?3.5:3)*this.zoom,e=[Math.sin(this.az)*Math.cos(this.el)*d,Math.sin(this.el)*d+1,Math.cos(this.az)*Math.cos(this.el)*d];
+    this.eye=e;return m4.mul(m4.persp(.62,asp,1,2600),m4.look(e,[0,R*.06+1,0]));
+  },
+  draw(w,h){
+    const gl=this.gl,m=this.m,c=this.cv,Z=this.light(),l=Math.hypot(...Z.sun),sun=Z.sun.map(v=>v/l);
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+    const S=m.R+3,L=m4.mul(m4.ortho(S,1,S*4),m4.look(sun.map(v=>v*S*2),[0,0,0]));
+    const at=(b,l)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);for(let i=0;i<4;i++){if(l[i]===undefined)gl.disableVertexAttribArray(i);else{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,b===this.sq?0:48,l[i]*4);}}};
+    gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+    const T=Math.min(this.T,m.ords+6),sk=T+'|'+sun;
+    if(this.shadowT!==sk){
+      this.shadowT=sk;gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);gl.viewport(0,0,2048,2048);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(this.depth.p);gl.uniformMatrix4fv(this.depth.u.L,false,L);gl.uniform1f(this.depth.u.T,T);at(this.buf,[0,undefined,undefined,9]);gl.drawArrays(gl.TRIANGLES,0,m.n);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT);
+    let u=this.skyP.u;gl.useProgram(this.skyP.p);gl.depthMask(false);gl.uniform3fv(u.fog,Z.fog);gl.uniform3fv(u.top,Z.top);gl.uniform1f(u.night,Z.night);gl.uniform1f(u.A,w/h);gl.uniform1f(u.H,Math.tan(this.el)/Math.tan(.31));at(this.sq,[0]);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);
+    u=this.main.u;gl.useProgram(this.main.p);this.VP=this.cam(w/h);gl.uniformMatrix4fv(u.V,false,this.VP);gl.uniformMatrix4fv(u.L,false,L);gl.uniform1i(u.S,0);
+    Object.entries({sun,sunC:Z.sunC,sky:Z.sky,gnd:Z.gnd,fog:Z.fog,eye:this.eye}).forEach(([k,v])=>gl.uniform3fv(u[k],v));
+    Object.entries({T,R:m.R,B:m.edge,night:Z.night,snow:appNow().getMonth()===11?1:0,K:this.pick,tm:(performance.now()/1000)%1000}).forEach(([k,v])=>gl.uniform1f(u[k],v));
+    at(this.buf,[0,3,6,9]);gl.drawArrays(gl.TRIANGLES,0,m.n);
+  },
+  // The building under a finger: the one whose middle is nearest on screen.
+  near(px,py,w,h){
+    let b=-1,best=Math.max(20,w*.04)**2;const V=this.VP,see=(x,y,z,o,k)=>{const q=[0,1,3].map(r=>V[r]*x+V[4+r]*y+V[8+r]*z+V[12+r]),d=((q[0]/q[2]*.5+.5)*w-px)**2+((.5-q[1]/q[2]*.5)*h-py)**2;if(d/k<best){best=d/k;b=o;}};
+    this.m.spots.forEach(([x,y,z,o])=>see(x,y,z,o,1));[-3,-1,1,3].forEach(x=>[4.4,6.2].forEach(y=>see(x,y,0,0,2)));return b;
+  },
+  hands(){
+    const c=this.cv,ps=new Map();let moved=0,gap=0;
+    c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);ps.set(e.pointerId,[e.clientX,e.clientY]);if(ps.size===1)moved=0;gap=0;this.last=performance.now();};
+    c.onpointermove=e=>{
+      const o=ps.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];ps.set(e.pointerId,[e.clientX,e.clientY]);this.last=performance.now();
+      if(ps.size>1){const[a,b]=[...ps.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)this.near1(gap/g);gap=g;moved=99;}
+      else{moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){this.az-=dx*.008;this.el=Math.max(.12,Math.min(1.35,this.el+dy*.006));}}
+      this.wake();
+    };
+    const up=e=>{if(ps.delete(e.pointerId)&&e.type==='pointerup'&&moved<=6&&!ps.size&&this.tap){const r=c.getBoundingClientRect();this.tap(this.near(e.clientX-r.left,e.clientY-r.top,r.width,r.height));this.wake();}gap=0;};
+    c.onpointerup=up;c.onpointercancel=up;c.onwheel=e=>{e.preventDefault();this.near1(Math.exp(e.deltaY*.0012));this.last=performance.now();this.wake();};
+  },
+  near1(k){this.zoom=Math.max(.3,Math.min(1.35,this.zoom*k));},
+  /* Turns slowly by itself for a while and then rests: a still picture spends no battery. */
+  wake(){if(!this.raf&&this.cv&&this.cv.isConnected)this.raf=requestAnimationFrame(()=>this.tick());},
+  tick(){
+    this.raf=0;const c=this.cv;if(!this.gl||!c||!c.isConnected||!STATE.showCity)return;
+    const now=performance.now(),dt=Math.min(60,now-(this.at||now));this.at=now;
+    const r=c.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1),still=balStill(),idle=now-this.last;
+    const full=this.m.ords+6,grow=this.T<full;if(grow)this.T=still?full:this.T+dt*full/Math.min(3500,1200+full*40);
+    if(!still&&(idle<0||idle>2500)&&idle<30000)this.az+=dt*.00009;
+    this.draw(Math.max(2,Math.round(r.width*k)),Math.max(2,Math.round(r.height*k)));
+    if(grow||(!still&&idle<30000))this.wake();else this.at=0;
+  }
+};
+// A picture of it for the card, taken once and kept while nothing changes.
+const _cityShot=new Map();
+function cityShot(n,look){
+  const Z=City.light.call(City),k=[n,look,Z.night,appNow().getMonth()===11].join();
+  if(_cityShot.has(k))return _cityShot.get(k);
+  if(!City.start())return'';
+  const o=[City.az,City.el,City.zoom,City.T,City.pick];
+  Object.assign(City,{az:.55,el:.36,zoom:.86,T:1e4,pick:-9});City.load(n,look);City.draw(900,520);
+  const u=City.cv.toDataURL('image/jpeg',.88);[City.az,City.el,City.zoom,City.T,City.pick]=o;
+  if(_cityShot.size>5)_cityShot.clear();_cityShot.set(k,u);return u;
 }
 const cityCount=n=>t(n===1?'city-one':'city-n').replace('{n}',n.toLocaleString());
 function cityCard(){
-  const y=todayKey().slice(0,4),l=cityYears()[y],b=bt('card2','',()=>{STATE.cityYear=y;STATE.cityPick=null;STATE.showCity=true;render();});
+  const y=todayKey().slice(0,4),l=cityYears()[y],b=bt('card2','',()=>{STATE.cityYear=y;STATE.cityPick=null;City.T=0;STATE.showCity=true;render();});
   b.dataset.tut='city-card';b.style.cssText='display:block;width:100%;padding:0;overflow:hidden;text-align:inherit;cursor:pointer;color:inherit;font:inherit';
-  const c=dv('city '+lookClass());c.style.borderRadius='0';c.innerHTML=citySvg(l,'cc').svg;b.appendChild(c);
+  const im=document.createElement('img');im.alt='';im.className='city-img';b.appendChild(im);
+  // After the page is on screen: the first picture takes a moment to build.
+  setTimeout(()=>{if(!im.isConnected)return;const u=cityShot(l.length,lookClass());if(u)im.src=u;else im.remove();if(STATE.showCity)cityMount();},30);
   const r=dv('rowb');r.style.padding='10px 12px';r.appendChild(sp('md w7','🏛️ '+t('city-title')));r.appendChild(sp('sm dim',cityCount(l.length)));b.appendChild(r);
   return b;
 }
 const lookClass=()=>['stoa-gold','stoa-night'].find(k=>document.body.classList.contains(k))||'';
+let cityMount=()=>{};
 function renderCityModal(){
   const close=()=>{STATE.showCity=false;render();};
   const ov=dv('fi');ov.classList.add('ovl');closeOnBackdrop(ov,close);
-  const card=dv('card');card.style.cssText='max-width:560px;width:100%;margin:auto';card.dataset.tut='city-win';ov.appendChild(card);
+  const card=dv('card');card.style.cssText='max-width:760px;width:100%;margin:auto';card.dataset.tut='city-win';ov.appendChild(card);
   const all=cityYears(),ys=Object.keys(all).sort(),y=all[STATE.cityYear]?STATE.cityYear:todayKey().slice(0,4),days=all[y],i=ys.indexOf(y);
   const hd=dv('rowb mb8');hd.appendChild(sp('ctit','🏛️ '+t('city-title')));hd.appendChild(bt('btn-icon','✕',close));card.appendChild(hd);
   if(ys.length>1){
-    const go=d=>()=>{STATE.cityYear=ys[i+d];STATE.cityPick=null;render();},n=dv('row gap10 mb8');n.style.cssText+=';justify-content:center;align-items:center';
+    const go=d=>()=>{STATE.cityYear=ys[i+d];STATE.cityPick=null;City.T=0;render();},n=dv('row gap10 mb8');n.style.cssText+=';justify-content:center;align-items:center';
     const a=bt('btn-ghost btn-sm','‹',go(-1)),b=bt('btn-ghost btn-sm','›',go(1));a.disabled=i<1;b.disabled=i>=ys.length-1;a.title=t('city-prev');b.title=t('city-next');
     n.appendChild(a);n.appendChild(sp('md w7 mo',y));n.appendChild(b);card.appendChild(n);
   }
-  const box=dv('city '+lookClass()),say=dv('sm dim ctr mt8');say.style.minHeight='1.4em';say.dataset.city='say';
-  let pic;
-  const draw=()=>{
-    const p=STATE.cityPick;pic=citySvg(days,'cw',{big:true,pick:p});box.innerHTML=pic.svg;
-    if(!p){say.textContent=t(days.length?'city-tap':'city-empty');return;}
-    const e=STATE.history.find(d=>d.date===p),pts=p===todayKey()?null:e&&CALC.liveScore(e,STATE.history);
-    say.textContent=capFirst(new Date(p+'T12:00:00').toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{weekday:'long',day:'numeric',month:'long'}))+(pts===null||pts===undefined?'':' · '+pts.toLocaleString()+' pts');
+  const box=dv('city'),say=dv('sm dim ctr mt8');say.style.minHeight='1.4em';say.dataset.city='say';
+  const tell=()=>{
+    const p=STATE.cityPick;City.pick=p===null||p===undefined?-9:p;
+    if(!days.length||!(p>=0)){say.textContent=t(days.length?'city-tap':'city-empty');return;}
+    if(p<CITY_TEMPLE){City.pick=-9;say.textContent=t('city-great').replace('{n}',Math.min(CITY_TEMPLE,days.length)).replace('{m}',CITY_TEMPLE);return;}
+    const k=days[p],e=STATE.history.find(d=>d.date===k),pts=k===todayKey()||!e?'':' · '+CALC.liveScore(e,STATE.history).toLocaleString()+' pts';
+    say.textContent=capFirst(new Date(k+'T12:00:00').toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{weekday:'long',day:'numeric',month:'long'}))+pts;
   };
-  box.onclick=e=>{const s=box.firstChild,q=s.getBoundingClientRect(),d=pic.near((e.clientX-q.left)/q.width*400,(e.clientY-q.top)/q.height*290);if(d)hapticTap(12);STATE.cityPick=d;draw();};
-  draw();card.appendChild(box);card.appendChild(say);
-  card.appendChild(dv('md w7 ctr mt8',cityCount(days.length)));
+  cityMount=()=>{
+    if(!box.isConnected)return;
+    if(!City.start()){box.style.height='auto';box.textContent=t('city-no3d');return;}
+    City.load(days.length,lookClass());City.tap=o=>{if(o>=0)hapticTap(12);STATE.cityPick=o<0?null:o;tell();};
+    if(City.cv.parentNode!==box){box.prepend(City.cv);City.last=performance.now()-2500;}
+    City.at=0;City.wake();
+  };
+  setTimeout(()=>cityMount(),0);
+  if(appNow().getMonth()===11&&!balStill())for(let k=0;k<18;k++){const f=sp('city-fl','');f.style.cssText=`left:${(k*61+13)%100}%;animation-delay:-${(k*1.7%9).toFixed(1)}s;animation-duration:${8+k%5}s;width:${2+k%3}px;height:${2+k%3}px`;box.appendChild(f);}
+  tell();card.appendChild(box);card.appendChild(say);
+  card.appendChild(dv('md w7 ctr mt4',cityCount(days.length)));
   card.appendChild(dv('xs dimmer ctr mt4',t('city-sub')));
   return ov;
 }
@@ -15340,15 +15562,17 @@ function sleepCalc(cur,what,v){
 }
 function sleepWrite(s,n){Object.assign(s,n);['bedAt','wakeAt'].forEach(k=>{if(!s[k])delete s[k];});}
 /* 🌙 tapped and still waiting for ☀️: {hm, min, mine}. mine = that night belongs to today. */
+// Lying down between 7 am and 7 pm is a nap, up to five hours of it: longer than that, by day too, was the night's sleep.
+const NAP_MAX=300,napHour=d=>d.getHours()>=7&&d.getHours()<19;
 function bedPending(){
   const p=STATE.planner&&STATE.planner.bed;if(!p||!p.at)return null;
   const min=Math.round((CLOCK.now()-p.at)/60000);if(min<0||min>36*60)return null;
   const d=new Date(new Date(p.at).toLocaleString('en-US',{timeZone:appTZ()}));
-  return{hm:fmtTime(d),min,mine:(d.getHours()>=12?dayAdd(isoDate(d),1):isoDate(d))===todayKey()};
+  return{hm:fmtTime(d),min,nap:napHour(d)&&min<=NAP_MAX,mine:(d.getHours()>=12?dayAdd(isoDate(d),1):isoDate(d))===todayKey()};
 }
 function bedGo(){
   STATE.planner.bed={at:CLOCK.now()};savePlanner();render();
-  flashToast(t('slp-night'),t('cal-undo'),()=>{delete STATE.planner.bed;savePlanner();render();});
+  flashToast(t(napHour(appNow())?'slp-siesta':'slp-night'),t('cal-undo'),()=>{delete STATE.planner.bed;savePlanner();render();});
 }
 function bedWake(){
   checkDayRollover();           // a phone waking up may still hold yesterday
@@ -15356,7 +15580,7 @@ function bedWake(){
   delete STATE.planner.bed;
   let msg;
   if(p.min<15)msg=t('slp-short');
-  else if(s.sleepDuration>0){   // the night is already written: this was one more sleep
+  else if(p.nap||s.sleepDuration>0){   // by day, or with the night already written
     const v=(s.napDuration||0)+p.min;
     if(overDayLimit('nap',v))msg=t('dur-day-max');else{s.napDuration=v;msg=t('slp-nap').replace('{d}',fmtDur(p.min));}
   }else{
@@ -15379,7 +15603,7 @@ let _slpCfg=false;
 /* ═══ SLEEP CARD ═══ */
 function renderSleepCard(sk_,todayStatus){
   const sl=STATE.today.sleep;const card=dv('card s12');card.dataset.tut='sleep-card';card.appendChild(sp('ctit',t('sleep-lbl')));
-  const pend=bedPending(),shown=pend&&pend.mine&&!sl.bedAt&&!sl.sleepDuration?pend.hm:'';
+  const pend=bedPending(),shown=pend&&pend.mine&&!pend.nap&&!sl.bedAt&&!sl.sleepDuration?pend.hm:'';
   const br=dv('row gap8 mt8 mb10');br.style.flexWrap='wrap';br.dataset.tut='sleep-btn';
   if(pend&&pend.min<=BED_MAX){
     br.appendChild(sp('sm w6',t('slp-since').replace('{h}',hmSay(pend.hm))));
@@ -18437,7 +18661,7 @@ function renderRules(onClose){
   // [title, lines]: folded, one topic each.
   const more=es?[
     ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Antes de las 10:30 ganas ${n('+'+FLAG_EXTRA_MAX)} más.`,'Tu racha lo multiplica.']],
-    ['😴 Tu sueño',['En Puntaje, toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.','También puedes escribir las horas, o solo cuánto dormiste.','Temprano es antes de las 11 p.m. y tarde es después de la 1 a.m. Tú puedes cambiarlo.','La noche cuenta para el día en que despiertas.']],
+    ['😴 Tu sueño',['En Puntaje, toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.','Si te acuestas entre 7 a.m. y 7 p.m. y duermes hasta 5 horas, cuenta como siesta.','También puedes escribir las horas, o solo cuánto dormiste.','Temprano es antes de las 11 p.m. y tarde es después de la 1 a.m. Tú puedes cambiarlo.','La noche cuenta para el día en que despiertas.']],
     ['🏆 Metas largas',['De una semana, tres meses o un año.','¿No sabes cuál? Toca 🪄 y Stay Purple te pone una que tienes cerca.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`]],
     ['📅 Calendario del día',['Tu día, hora por hora. Arrastra una tarea para ponerle hora.','🪄 Acomoda todo tu día: a la hora en que sueles hacer cada cosa y con lo que sueles tardar.','¿No te gustó? Toca 🪄 otra vez y lo hace distinto.','Las horas que pusiste tú no se mueven.','🧹 Quita las horas, menos las de tareas que se repiten cada ciertas horas.']],
     ['🏷️ Tags (etiquetas)',['Ponle uno a tu tarea y Stay Purple sabe qué es:','🏁🏆🏁 Meta del día','🌞🌻 Rutina de la mañana','👔💼 Trabajo. El tiempo que cronometres se suma solo.','🚨1️⃣ Urgente e importante','👑2️⃣ Importante, sin prisa','🤖3️⃣ Urgente, poco importante','🤏🏼4️⃣ Ni urgente ni importante','Estos no se pueden borrar ni renombrar. 🔒']],
@@ -18447,7 +18671,7 @@ function renderRules(onClose){
     tm.length&&[tmT,['Tienes 30 minutos al día a precio base.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
     ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stay Purple te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
     ['🔢 Tareas que se cuentan',['Pon «Contar hasta 8 vasos» al crear o editar tu tarea.','Toca + por cada uno. Al llegar a 8 se tacha sola.','Si te pasas, se ve 🎉, pero no da más puntos.','Si se repite, cada día empieza de cero.']],
-    ['🏛️ Tu ciudad',['Está en Estadísticas.','Cada día morado pone una stoa.','Un día malo no te quita ninguna.','Cada año empieza una ciudad nueva. Las de antes se quedan.']],
+    ['🏛️ Tu ciudad',['Está en Estadísticas.','Tus primeros 10 días morados levantan la gran stoa.','Después, cada día morado pone un edificio.','Un día malo no te quita nada.','Cada año empieza una ciudad nueva. Las de antes se quedan.']],
     ['🛍️ Tienda',['Gasta tus puntos aquí. Está en Puntaje.','🎁 Antojos: algo que quieres, al precio que tú le pongas.','🧊 Congelar: salva una racha si fallas un día. Se compra antes.','🎨 Para tu app: otra lluvia, otra stoa, otro sonido.','Al comprar bajan tus puntos. El mes sigue diciendo cuánto ganaste.']],
     ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas positivas no se rompen.','Los gustos cuestan su precio base, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas positivas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['⚖️ Balanza',['Está en Estadísticas. Compara lo que ganas con lo que gastas.','¿Pesan más tus gustos? A enfocarse.','¿Pesa más tu disciplina? Date un gusto.']],
@@ -18455,7 +18679,7 @@ function renderRules(onClose){
     ['☁️ ¿Dónde se guarda?',['Se guarda solo.','Sin cuenta: solo en este aparato.','Con cuenta: en todos tus aparatos.']]
   ]:[
     ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one color.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your streak multiplies it.']],
-    ['😴 Your sleep',['In Score, tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.','You can also write the times, or just how long you slept.','Early is before 11 PM and late is after 1 AM. You can change that.','A night counts for the day you wake up.']],
+    ['😴 Your sleep',['In Score, tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.','Lie down between 7 AM and 7 PM and sleep up to 5 hours, and it counts as a nap.','You can also write the times, or just how long you slept.','Early is before 11 PM and late is after 1 AM. You can change that.','A night counts for the day you wake up.']],
     ['🏆 Long goals',['For a week, three months or a year.','Not sure which? Tap 🪄 and Stay Purple sets one you are close to.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`]],
     ['📅 Day calendar',['Your day, hour by hour. Drag a task to give it a time.','🪄 Plans your whole day: each thing at your usual time, for as long as it usually takes you.','Did not like it? Tap 🪄 again for another way.','The times you set yourself do not move.','🧹 Clears the times, except for tasks that repeat every few hours.']],
     ['🏷️ Tags (labels)',['Put one on your task and Stay Purple knows what it is:','🏁🏆🏁 Goal of the day','🌞🌻 Morning routine','👔💼 Work. The time you track is added by itself.','🚨1️⃣ Urgent and important','👑2️⃣ Important, no rush','🤖3️⃣ Urgent, not very important','🤏🏼4️⃣ Not urgent, not important','These cannot be deleted or renamed. 🔒']],
@@ -18465,7 +18689,7 @@ function renderRules(onClose){
     tm.length&&[tmT,['You have 30 minutes a day at base price.','Your pomodoros give you more, depending on your best color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
     ['🍅 Pomodoro',['Press Start and focus. Stay Purple tells you when to rest.','With 🔁 it keeps going by itself, with breaks.','With a stopwatch running it keeps going by itself, with no breaks.']],
     ['🔢 Tasks you count',['Set “Count up to 8 glasses” when you add or edit a task.','Tap + for each one. At 8 it checks itself off.','Go over and you see 🎉, but no extra points.','If it repeats, each day starts from zero.']],
-    ['🏛️ Your city',['It is in Stats.','Each purple day adds a stoa.','A bad day never takes one away.','Each year starts a new city. The old ones stay.']],
+    ['🏛️ Your city',['It is in Stats.','Your first 10 purple days raise the great stoa.','After that, each purple day adds a building.','A bad day never takes anything away.','Each year starts a new city. The old ones stay.']],
     ['🛍️ Shop',['Spend your points here. It is in Score.','🎁 Treat list: something you want, at the price you choose.','🧊 Freeze: saves a streak if you miss a day. Buy it ahead.','🎨 Looks: another rain, another stoa, another sound.','Buying spends your points. The month still shows how much you earned.']],
     ['🏖️ Vacation',['Bad day, or a day off? Buy a vacation day with your points.','That day goes up one color and your positive streaks do not end.','Treats cost their base price, but their streaks keep going. A "without…" streak does end if you do it.','If you did nothing, your positive streaks are paused.','The more days in a row and the more streaks you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
     ['⚖️ Balance',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
