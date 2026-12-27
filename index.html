@@ -1298,7 +1298,7 @@ const TUT_STAGES={
                 // More than one task written and not all of them done: the day is not purple yet.
                 altIf:()=>!isPurpleDay(), altText:'tut1-notyet'},
     // Logging one moves on by itself; Next is there for whoever wants none now.
-    {id:'rew',  tab:'score', opens:['tabScore','rewards'], target:'[data-tut="rew-card"]', text:'tut1-rew', manual:true, soft:true, auto:()=>STATE.today.penalties.length},
+    {id:'rew',  tab:'score', opens:['tabScore','rewards'], target:'[data-tut="rew-card"]', text:'tut1-rew', altIf:rewardsChanged, altText:'tut1-rew-alt', manual:true, soft:true, auto:()=>STATE.today.penalties.length},
     // Whether one was logged or not: where to come back for it.
     {id:'where', tab:'score', opens:['tabScore','rewards'], target:'[data-tut="tab-score"]', text:'tut1-where', manual:true, look:true},
     {id:'next1', tab:'plan', target:()=>document.querySelector('[data-help="day"]')||document.querySelector('#stoic-title'), manual:true, look:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
@@ -1322,7 +1322,7 @@ const TOURS={
       {id:'sleep',  tab:'score', target:'[data-tut="sleep-card"]', text:'tr-sleep',  manual:true, auto:()=>STATE.today.sleep.sleepDuration},
       {id:'work',   tab:'score', target:'[data-tut="work-card"]',  text:'tr-work',   manual:true, auto:()=>STATE.today.work.workDuration},
       {id:'rewards',tab:'score', target:'[data-tut="rew-card"]',   text:'tr-rew',    manual:true},
-      {id:'rewards2',tab:'score',target:'[data-tut="rew-card"]',   text:'tr-rew2',   manual:true}
+      {id:'rewards2',tab:'score',target:'[data-tut="rew-card"]',   text:'tr-rew2',   altIf:rewardsChanged, altText:'tr-rew3', manual:true}
     ]},
   pomo:{custom:[{id:'pomoNote',tab:'plan',target:'[data-tut="pomo-card"]',manual:true,free:true,text:'tour-pomo-note'}]},
   sw:{custom:[{id:'swNote',tab:'plan',target:'[data-tut="sw-card"]',manual:true,free:true,text:'tr-sw'}]},
@@ -2619,8 +2619,8 @@ en:{
   'rw-new':'Something you want to cut back on','rw-add':'+ Add','rw-full':'Eight is the limit.',
   'rw-locked':'One of each category. Fixed: your whole history was scored with these costs. The name and the icon are yours.',
   'rw-tier-warn':'Changing the weight re-scores every day you have ever logged this on. Continue?',
-  'rw-del':'Remove from the list','rw-del-warn':'Remove {n}? Its entries go with it — {d} logged day(s) will be re-scored without it. Nothing else changes.',
-  'rw-note':'Weight sets what one costs and how good a day has to be to charge it at base. The first three are fixed, one of each.',
+  'rw-del':'Remove from the list','rw-del-warn2':'Remove {n}? Its entries ({d} days) and the points you earned for skipping it will be deleted.\n\nJust want it to be something else? Change its name and icon instead.','rw-del-warn':'Remove {n}? Its entries go with it — {d} logged day(s) will be re-scored without it. Nothing else changes.',
+  'rw-note':'Weight sets what one costs and how good a day has to be to charge it at base. The first three have a fixed cost.',
   'edit-note':'Edit note','add-note':'Add note','save-note':'Save note','no-data':'No data logged for this day.',
   'day-title-ph':'Title for the day','day-untitled':'Untitled','ctrl-save':'Click away or Ctrl + Enter to save',
   'clock-off':"⏰ This device's clock is {n} {dir}. Stay Purple corrects for it, so your days and your sync are safe — but the system clock is worth fixing.",
@@ -2765,7 +2765,7 @@ en:{
   'tr-streak':'Streaks: days in a row doing something. The blue fire counts days without red. A red day resets it to zero.',
   'tr-sleep':'Write how long you slept, like 7h30m. Sleep adds points. A late night costs points.',
   'tr-work':'Write your hours of work, like 2.5h. Time you track with the 👔💼 tag is added automatically.',
-  'tr-rew':'Rewards: treats you want to cut back on. They cost points. A day without ☕, 🌐 or 💦 earns you points.',
+  'tr-rew':'Rewards: treats you want to cut back on. They cost points. A day without them earns you points.','tr-rew3':'Use ⚙ to change the name, the icon and how each one is measured, or to remove it.','tut1-rew-alt':'Give yourself a reward for starting 🎁\nPick one from your list and log it here. It costs points.',
   'tr-rew2':'☕ Stimulants: coffee, sugar, alcohol, junk food, weed.\n🌐 Procrastination: time on social media.\n💦 Orgasms: alone or with someone.\nNot your thing? Change them with ⚙.',
   'tr-sw':'It measures how long something takes. When you stop it, you pick the task that gets the time.\nEvery task has its own ⏱ too.',
   'tr-balance':'Your balance: what you earn against what you spend.',
@@ -3009,8 +3009,8 @@ es:{
   'rw-new':'Algo que quieras reducir','rw-add':'+ Agregar','rw-full':'Ocho es el límite.',
   'rw-locked':'Una de cada categoría. Fija: todo tu historial se calculó con estos costos. El nombre y el ícono sí son tuyos.',
   'rw-tier-warn':'Cambiar el peso recalcula todos los días en que la hayas registrado. ¿Continuar?',
-  'rw-del':'Quitar de la lista','rw-del-warn':'¿Quitar {n}? Sus registros se van con ella — {d} día(s) se recalculan sin ella. Nada más cambia.',
-  'rw-note':'El peso define cuánto cuesta y qué tan bueno tiene que ser el día para cobrarla a base. Las primeras tres son fijas, una de cada una.',
+  'rw-del':'Quitar de la lista','rw-del-warn2':'¿Quitar {n}? Se borran sus registros ({d} días) y los puntos que ganaste por no hacerlo.\n\n¿Solo quieres que sea otra cosa? Mejor cámbiale el nombre y el ícono.','rw-del-warn':'¿Quitar {n}? Sus registros se van con ella — {d} día(s) se recalculan sin ella. Nada más cambia.',
+  'rw-note':'El peso define cuánto cuesta y qué tan bueno tiene que ser el día para cobrarla a base. Las primeras tres tienen costo fijo.',
   'edit-note':'Editar nota','add-note':'Agregar nota','save-note':'Guardar nota','no-data':'Sin datos para este día.',
   'day-title-ph':'Título del día','day-untitled':'Sin título','ctrl-save':'Toca fuera o Ctrl + Enter para guardar',
   'clock-off':'⏰ El reloj de este dispositivo va {n} {dir}. Stay Purple lo compensa, así que tus días y tu sincronización están a salvo — pero conviene corregir la hora del sistema.',
@@ -3155,7 +3155,7 @@ es:{
   'tr-streak':'Rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
   'tr-sleep':'Apunta cuánto dormiste, como 7h30m. Dormir suma puntos; desvelarte los quita.',
   'tr-work':'Apunta tus horas de trabajo, como 2.5h. Lo que cronometres con el tag 👔💼 se suma solo.',
-  'tr-rew':'Recompensas: gustos que quieres mantener a raya. Cuestan puntos. Un día sin ☕, 🌐 o 💦 te da puntos.',
+  'tr-rew':'Recompensas: gustos que quieres mantener a raya. Cuestan puntos. Un día sin ellas te da puntos.','tr-rew3':'Con ⚙ cambias el nombre, el ícono y cómo se mide cada una, o la quitas.','tut1-rew-alt':'Date una recompensa por haber empezado 🎁\nElige una de tu lista y regístrala aquí. Se paga con puntos.',
   'tr-rew2':'☕ Estimulantes: café, azúcar, alcohol, comida chatarra, marihuana.\n🌐 Procrastinación: tiempo en redes sociales.\n💦 Orgasmos: solo o acompañado.\n¿No van contigo? ⚙ las cambia.',
   'tr-sw':'Mide cuánto tardas. Al detenerlo, eliges a qué tarea sumarle el tiempo.\nCada tarea también trae su propio ⏱.',
   'tr-balance':'Tu balanza: lo que suma contra lo que resta.',
@@ -3790,6 +3790,7 @@ const CALC={
   /* One price list. What a thing costs you is a fact about the thing. */
   penBase(p){
     const mult=PEN_RATE;
+    if(LEGACY_PEN[p.type]&&!rewardById(p.type))return 0;   // taken off the list
     if(LEGACY_PEN[p.type]&&timedReward(p.type)!==(p.type==='internet'))
       return Math.round(timedReward(p.type)?-mult*(p.details?.minutes||p.count||0):-REWARD_TIERS[rewardById(p.type).tier].base*mult*(p.count||1));
     if(p.type==='drugs')return Math.round(-25*mult*(p.details?.substances||1));
@@ -4095,6 +4096,7 @@ const CALC={
         macStreak=_applyOvr('macanazoPenaltyStreak',macStreak);
         // Clean runs: back one calendar day at a time, so a day never logged ends them.
         if(e.date<todayKey())CLEAN_IDS.forEach(id=>{
+          if(!rewardById(id))return;
           if(dayHasReward(sorted[idx],id)||gaEmptyVac(e))return;   // a 🏖️ day with nothing logged pays nothing and is stepped over
           let c=1;
           for(let i=idx-1;i>=0;i--){
@@ -6715,9 +6717,17 @@ function rewards(){
   p.rewards.sort((a,b)=>
     (REWARD_TIERS[a.tier]?.order||9)-(REWARD_TIERS[b.tier]?.order||9)
     ||(a.builtin?0:1)-(b.builtin?0:1));
-  return p.rewards;
+  return p.rewards.filter(r=>!r.off);
 }
 function rewardById(id){return rewards().find(r=>r.id===id)||null;}
+/* An original taken off the list stays in the planner marked `off`, or it would come back by itself. Nothing
+   counts it: only a goal or medal that already names it still needs its name. */
+function rewardAny(id){return rewardById(id)||(STATE.planner.rewards||[]).find(r=>r.id===id)||null;}
+// How much of one a day holds, and that amount in words: minutes, a count, or a count of something.
+function rewardAmt(d,r){return r.byMinutes?penMinutesOn(d,r.id):(d.penalties||[]).filter(p=>p.type===r.id).reduce((a,p)=>a+(p.count||1),0);}
+function rewardAmtTxt(r,n){return r.byMinutes?fmtDur(n):n+(r.unit?' '+r.unit:'');}
+// The tours name the three originals one by one; true once any of them is not what it shipped as.
+function rewardsChanged(){return REWARD_DEFAULTS.some(d=>{const r=rewardById(d.id);return !isOriginal(r)||r.icon!==d.icon||!!r.byMinutes!==!!d.byMinutes;});}
 // How many logged days would be touched by dropping one — worth saying before.
 function daysWithReward(id){
   const inHist=STATE.history.filter(d=>(d.penalties||[]).some(p=>p.type===id)).length;
@@ -6729,7 +6739,9 @@ function daysWithReward(id){
    showing a raw id and scoring zero. The days are re-scored without them,
    which is the honest reading — those points were only ever that reward's. */
 function purgeReward(id){
-  STATE.planner.rewards=rewards().filter(r=>r.id!==id);
+  const one=rewardById(id);
+  if(one&&one.builtin)one.off=true;
+  else STATE.planner.rewards=STATE.planner.rewards.filter(r=>r.id!==id);
   STATE.today.penalties=(STATE.today.penalties||[]).filter(p=>p.type!==id);
   STATE.history.forEach(d=>{
     if(d.penalties&&d.penalties.some(p=>p.type===id))d.penalties=d.penalties.filter(p=>p.type!==id);
@@ -7126,7 +7138,7 @@ let _gaOpen={},_gaType={},_gaEdit={},_gaReady=false;
 function gaHabit(k){return MEDAL_KINDS.find(x=>x.k===k)||null;}
 /* A habit in a list: its emoji first. The three "without" ones borrow the reward's own icon. */
 const GA_ICON={day:'🟢',morning:'🌞',flags:'🏁',work:'💼',pomodoros:'🍅',earlyBed:'🛏️'};
-function gaKindLabel(m){const ic=m.rw?((rewardById(m.rw)||{}).icon||'🚫'):(GA_ICON[m.k]||'');return (ic?ic+' ':'')+medalName(m);}
+function gaKindLabel(m){const ic=m.rw?((rewardAny(m.rw)||{}).icon||'🚫'):(GA_ICON[m.k]||'');return (ic?ic+' ':'')+medalName(m);}
 /* How one day stands for a habit: true (done), false (not), null (today, still
    open). A day that is not over cannot have failed — except a "without" one that
    already has the thing logged. */
@@ -7180,7 +7192,7 @@ function gaMetrics(){
   rewards().forEach(x=>L.push(['rw:'+x.id,rewardLabel(x)]));
   return L.map(([k,label])=>({k,label}));
 }
-function gaMetricName(m){const x=gaMetrics().find(y=>y.k===m);return x?x.label:m;}
+function gaMetricName(m){const x=gaMetrics().find(y=>y.k===m);if(x)return x.label;const r=m.startsWith('rw:')&&rewardAny(m.slice(3));return r?rewardLabel(r):m;}
 function gaUnit(m){
   if(m==='sleep'||m==='work')return' h';
   if(m==='late'||m==='early')return'%';
@@ -7217,7 +7229,8 @@ function gaAvg(a,endKey){
 }
 function gaFmt(v){return String(Math.round(v*10)/10);}
 // An average of a reward that was deleted: there is nothing left to measure, so it can neither be met nor undone.
-function gaOrphan(g){const m=g.auto&&g.auto.t==='avg'&&g.auto.m||'';return m.startsWith('rw:')&&!rewardById(m.slice(3));}
+function gaOrphan(g){const h=g.auto&&g.auto.h&&gaHabit(g.auto.h);if(h&&h.rw&&!rewardById(h.rw))return true;
+  const m=g.auto&&g.auto.t==='avg'&&g.auto.m||'';return m.startsWith('rw:')&&!rewardById(m.slice(3));}
 function gaEval(g){
   const a=g.auto,tk=gaToday(),dl=goalDeadline(g),map=histMap();
   const r={cur:0,need:a.n,cnt:0,metOn:null,brokenOn:null,closedOn:null,reach:true,bank:!!GA_BANK[a.t]};
@@ -7660,7 +7673,7 @@ function gaForm(kind,redraw){
   const fillHab=ty=>{
     const rw=ty==='without'?true:ty==='days'?false:null;
     sHab.innerHTML='';
-    MEDAL_KINDS.filter(m=>rw===null||!!m.rw===rw).forEach(m=>{const o=document.createElement('option');o.value=m.k;o.textContent=gaKindLabel(m);sHab.appendChild(o);});
+    MEDAL_KINDS.filter(m=>(!m.rw||rewardById(m.rw))&&(rw===null||!!m.rw===rw)).forEach(m=>{const o=document.createElement('option');o.value=m.k;o.textContent=gaKindLabel(m);sHab.appendChild(o);});
   };
   let plan=null;
   const upd=()=>{
@@ -12960,7 +12973,7 @@ const MEDAL_KINDS=[
    one that shipped. */
 function medalName(kind){
   if(!kind.rw)return t(kind.name);
-  const r=rewardById(kind.rw);
+  const r=rewardAny(kind.rw);
   return isOriginal(r)?t(kind.name):t('sk-without')+' '+rewardName(r);
 }
 function tierOf(n){return MILESTONES.find(x=>x.n===n)||MILESTONES[0];}
@@ -12973,7 +12986,7 @@ function dayFacts(entry,isToday){
     return{status:live.status,morning:!!STATE.today.morningCompleted,flags:!!STATE.today.flagCompleted,
       work:STATE.today.work?.workDuration||0,
       pomodoros:STATE.today.pomodoros||0,earlyBed:!!STATE.today.sleep?.sleptEarly,
-      drugs:pens.some(p=>p.type==='drugs'),proc:dayHasReward(STATE.today,'internet'),org:pens.some(p=>p.type==='macanazo')};   // the first 30 min are not a slip
+      drugs:dayHasReward(STATE.today,'drugs'),proc:dayHasReward(STATE.today,'internet'),org:dayHasReward(STATE.today,'macanazo')};   // the first 30 min are not a slip
   }
   const pens=entry.penalties||[];
   return{status:entry.status,
@@ -12981,7 +12994,7 @@ function dayFacts(entry,isToday){
     flags:!!entry.streaks?.some(s=>s.type==='flags'&&s.active),
     work:entry.workDuration||0,
     pomodoros:entry.pomodoros||0,earlyBed:!!entry.sleptEarly,
-    drugs:pens.some(p=>p.type==='drugs'),proc:dayHasReward(entry,'internet'),org:pens.some(p=>p.type==='macanazo')};
+    drugs:dayHasReward(entry,'drugs'),proc:dayHasReward(entry,'internet'),org:dayHasReward(entry,'macanazo')};
 }
 /* Every medal ever earned, worked out from the days themselves rather than
    kept in a list somewhere. Fixing a day you logged wrong re-earns — or
@@ -13001,6 +13014,7 @@ function medalsByDate(){
     if(!isToday&&(!e||e._gap)){MEDAL_KINDS.forEach(m=>run[m.k]=0);return;}
     const f=dayFacts(e,isToday);
     MEDAL_KINDS.forEach(m=>{
+      if(m.rw&&!rewardById(m.rw))return;
       if(vacSkips(m,e,isToday))return;
       // It forgives the good runs only: a "without" medal has to be true.
       if(!m.ok(f)){if(!vacDay||m.rw)run[m.k]=0;return;}
@@ -14455,8 +14469,8 @@ function renderPomCard(sk_,todayStatus){
   card.appendChild(ct);
   // What today's own pomodoro count already bought: freeMinsFor is the same
   // calculation minsMult charges by, just read out instead of only acted on.
-  const rwProc=rewardById('internet');
-  const nmProc=rwProc?rewardName(rwProc):(STATE.lang==='es'?'Procrastinación':'Procrastination');
+  const timedRw=rewards().filter(r=>r.byMinutes),one=timedRw.length===1?rewardName(timedRw[0]).toLowerCase():'';
+  const icRw=timedRw.map(r=>r.icon||'').join('')||'⏱';
   // When the day's colour is what holds it down (the pomodoros alone would allow more), it says so.
   const capped=!!bestOf(STATE.today)&&freeMinsFor(val,{...STATE.today,_best:null,best:null})>freeMinsFor(val,STATE.today);
   const bc=bestOf(STATE.today);
@@ -14464,11 +14478,11 @@ function renderPomCard(sk_,todayStatus){
   const bcEn={red:'red 🔴',yellow:'yellow 🟡',green:'green 🟢',purple:'purple 🟣'}[bc]||'';
   const capMins=bc?COLOR_CAP_MINS[bc]:0;
   const allowLine=STATE.lang==='es'
-    ?`🌐 hasta ${fmtDur(freeMinsFor(val,STATE.today))} de ${nmProc.toLowerCase()} a precio base hoy`+(capped?` · tope ${capMins} mins por ${bcEs}`:'')
-    :`🌐 up to ${fmtDur(freeMinsFor(val,STATE.today))} of ${nmProc.toLowerCase()} at base price today`+(capped?` · cap ${capMins} mins for ${bcEn}`:'');
+    ?`${icRw} hasta ${fmtDur(freeMinsFor(val,STATE.today))} de ${one||'cada una'} a precio base hoy`+(capped?` · tope ${capMins} mins por ${bcEs}`:'')
+    :`${icRw} up to ${fmtDur(freeMinsFor(val,STATE.today))} of ${one||'each'} at base price today`+(capped?` · cap ${capMins} mins for ${bcEn}`:'');
   if(STATE.pomo&&STATE.pomo.minutesToday>0){
-    card.appendChild(dv('xs dimmer mt6',`⏱ ${STATE.pomo.minutesToday} min ${t('pomo-from-timer')} · ${allowLine}`));
-  }else{
+    card.appendChild(dv('xs dimmer mt6',`⏱ ${STATE.pomo.minutesToday} min ${t('pomo-from-timer')}${timedRw.length?' · '+allowLine:''}`));
+  }else if(timedRw.length){
     card.appendChild(dv('xs dimmer mt6',allowLine));
   }
   return card;
@@ -15070,9 +15084,9 @@ function renderCalendar(onPick){
    and the emoji are the built-in rewards at each weight. */
 function discEmojis(status){
   if(status==='red')return'⤵️';
-  if(status==='yellow')return'☕💸';
-  if(status==='green')return'☕🌐💸';
-  if(status==='purple')return'☕🌐💦🌙💸';
+  // One at each weight: the first of yours that this color makes cheap.
+  const seen=new Set(),ic=rewards().filter(r=>rewardForgives(r).includes(status)&&!seen.has(r.tier)&&seen.add(r.tier)).map(r=>r.icon||'').join('');
+  if(ic||status==='purple')return ic+(status==='purple'?'🌙':'')+'💸';
   return'';
 }
 function discTooltip(status){
@@ -15768,19 +15782,17 @@ function renderCharts(sc,isEs){
   /* The same filled-in day list the total adds up: a day never logged is a
      red −1,000 and is drawn as one, rather than leaving a hole in the line
      that makes a bad stretch look like no stretch at all. */
-  const countOf=(day,type)=>(day.penalties||[]).filter(p=>p.type===type).reduce((a,p)=>a+(p.count||1),0);
+  const rwNow=rewards(),amts=d=>{const o={};rwNow.forEach(r=>o[r.id]=rewardAmt(d,r));return o;};
   const days=[...histMap().values()].filter(d=>d.date!==tk)
     .map(d=>({date:d.date,pts:CALC.liveScore(d,STATE.history),status:d._gap?'red':(d.status||'red'),gap:!!d._gap,
       pomodoros:d.pomodoros||0,workMin:d.workDuration||0,sleepMin:d.sleepDuration||0,
       sleptEarly:!!d.sleptEarly,sleptLate:!!d.sleptLate,
-      tasksDone:d.completedTasks||0,procMin:penMinutesOn(d,'internet'),
-      drugsCount:countOf(d,'drugs'),orgCount:countOf(d,'macanazo')}))
+      tasksDone:d.completedTasks||0,rw:amts(d)}))
     .concat([{date:tk,pts:sc.total,status:sc.status,gap:false,
       pomodoros:STATE.today.pomodoros||0,workMin:STATE.today.work?.workDuration||0,
       sleepMin:STATE.today.sleep?.sleepDuration||0,
       sleptEarly:!!STATE.today.sleep?.sleptEarly,sleptLate:!!STATE.today.sleep?.sleptLate,
-      tasksDone:STATE.today.completed||0,procMin:penMinutesOn(STATE.today,'internet'),
-      drugsCount:countOf(STATE.today,'drugs'),orgCount:countOf(STATE.today,'macanazo')}])
+      tasksDone:STATE.today.completed||0,rw:amts(STATE.today)}])
     .sort((a,b)=>a.date.localeCompare(b.date));
   if(days.length<2)return null;
 
@@ -15831,8 +15843,8 @@ function renderCharts(sc,isEs){
       const status=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
       out.unshift({date:g[0].date,date2:g[k-1].date,n:k,gap:false,status,
         pts:Math.round(avg('pts')),pomodoros:r1('pomodoros'),workMin:Math.round(avg('workMin')),
-        sleepMin:Math.round(avg('sleepMin')),tasksDone:r1('tasksDone'),procMin:Math.round(avg('procMin')),
-        drugsCount:r1('drugsCount'),orgCount:r1('orgCount'),
+        sleepMin:Math.round(avg('sleepMin')),tasksDone:r1('tasksDone'),
+        rw:Object.fromEntries(rwNow.map(r=>{const v=g.reduce((s,d)=>s+d.rw[r.id],0)/g.length;return[r.id,r.byMinutes?Math.round(v):Math.round(v*10)/10];})),
         sleptEarly:g.filter(d=>d.sleptEarly).length>k/2,sleptLate:g.filter(d=>d.sleptLate).length>k/2});
     }
     return out;
@@ -16225,44 +16237,26 @@ function renderCharts(sc,isEs){
     tableVal:d=>String(d.tasksDone)
   });
 
-  // ── 10. The named reward measured in minutes, per day ───────────────────
-  // Procrastination by default, but this is whichever timed reward you kept
-  // the built-in id for — same reasoning renderStats already uses to name it.
-  _chartBuilders.procrastination=()=>{
-    const rwProc=rewardById('internet');
-    const nmProc=rwProc?rewardName(rwProc):(isEs?'Procrastinación':'Procrastination');
-    return barChart({
-      id:'procrastination',
-      title:isEs?`${nmProc} por día`:`${nmProc} per day`,
-      sub:isEs?`${fmtDur(win.reduce((s,d)=>s+d.procMin,0))} en total, en estos ${win.length} días.`
-              :`${fmtDur(win.reduce((s,d)=>s+d.procMin,0))} total, over these ${win.length} days.`,
-      valueOf:d=>d.procMin,
-      barColor:'var(--ng)',
-      tableCol:nmProc,
-      tableVal:d=>fmtDur(d.procMin)
-    });
-  };
-
-  // ── 11 & 12. The two count-based built-in rewards, per day ──────────────
-  // Whatever you renamed them to — same reasoning as the minutes one above.
-  [['drugs','drugsCount','var(--cy)'],['macanazo','orgCount','var(--cp)']].forEach(([rid,key,color])=>{
-    _chartBuilders[rid]=()=>{
-      const r=rewardById(rid);
-      const nm=r?rewardName(r):rid;
+  // ── 10 on. One per reward on your list, measured the way you chose ──────
+  const rwChart=r=>r.id==='internet'?'procrastination':r.id;
+  const rwColor={internet:'var(--ng)',drugs:'var(--cy)',macanazo:'var(--cp)'};
+  const rwOrder=[...['internet','drugs','macanazo'].map(rewardById).filter(Boolean),...rwNow.filter(r=>!r.builtin)];
+  rwOrder.forEach(r=>{
+    _chartBuilders[rwChart(r)]=()=>{
+      const nm=rewardName(r),tot=rewardAmtTxt(r,win.reduce((s,d)=>s+d.rw[r.id],0));
       return barChart({
-        id:rid,
+        id:rwChart(r),
         title:isEs?`${nm} por día`:`${nm} per day`,
-        sub:isEs?`${win.reduce((s,d)=>s+d[key],0)} en total, en estos ${win.length} días.`
-                :`${win.reduce((s,d)=>s+d[key],0)} total, over these ${win.length} days.`,
-        valueOf:d=>d[key],
-        barColor:color,
+        sub:isEs?`${tot} en total, en estos ${win.length} días.`:`${tot} total, over these ${win.length} days.`,
+        valueOf:d=>d.rw[r.id],
+        barColor:rwColor[r.id]||'var(--ac)',
         tableCol:nm,
-        tableVal:d=>String(d[key])
+        tableVal:d=>rewardAmtTxt(r,d.rw[r.id])
       });
     };
   });
 
-  _chartOrder=['dayByDay','heatmap','daySplit','typicalWeek','running','sleep','pomodoros','work','tasks','procrastination','drugs','macanazo'];
+  _chartOrder=['dayByDay','heatmap','daySplit','typicalWeek','running','sleep','pomodoros','work','tasks',...rwOrder.map(rwChart)];
   _chartOrder.forEach(id=>chartsGrid.appendChild(_chartBuilders[id]()));
   // The expanded chart, if any, is rebuilt from these same fresh builders —
   // right here, so an edit that changed the numbers (Edit History, most
@@ -16904,7 +16898,8 @@ function renderStats(total,sc){
   /* Minutes wasted are kept in the penalty's count, the way every stored
      penalty keeps its number. This looked for a `duration` that nothing has
      ever written, so the total read zero however much was logged. */
-  const totalProcMin=STATE.history.reduce((s,d)=>s+(d.penalties?.filter(p=>p.type==='internet'&&timedReward('internet')).reduce((a,p)=>a+(p.count||p.details?.minutes||0),0)||0),0);
+  const totRw=rewardById('internet')||rewards()[0];
+  const totalRw=STATE.history.reduce((s,d)=>s+rewardAmt(d,totRw),0);
 
   // Sleep
   /* Naps are sleep. The score already pays them as sleep (see liveParts), but
@@ -16980,15 +16975,15 @@ function renderStats(total,sc){
      that reward is renameable, so the joke could end up being about a habit it
      has nothing to do with. The numbers are the same either way; only the
      wording is held back until the name earns it. See isOriginal(). */
-  const grave=rewardById('macanazo');
+  const grave=rewardById('macanazo')||rewards().pop();   // or the heaviest one left
   const graveLbl=rewardLabel(grave);           // raw, for the hover title
   const graveEsc=escapeHtml(graveLbl);         // for the tiles, which use innerHTML
-  const graveFun=isOriginal(grave);
+  const graveFun=isOriginal(grave)&&!grave.byMinutes&&!grave.unit;
   let bestOrgDay=null,bestOrgCount=0;
-  sortedH.filter(d=>!d._gap).forEach(d=>{const c=d.penalties?.filter(p=>p.type==='macanazo').length||0;if(c>bestOrgCount){bestOrgCount=c;bestOrgDay=d.date;}});
+  sortedH.filter(d=>!d._gap).forEach(d=>{const c=rewardAmt(d,grave);if(c>bestOrgCount){bestOrgCount=c;bestOrgDay=d.date;}});
   const hornEverStr=bestOrgDay?fmtShort(bestOrgDay):'—';
   const hornEverSub=bestOrgDay
-    ?(graveFun?bestOrgCount+' '+(isEs?'orgasmo(s)':'orgasm(s)'):bestOrgCount+' × '+graveEsc)
+    ?(graveFun?bestOrgCount+' '+(isEs?'orgasmo(s)':'orgasm(s)'):grave.byMinutes||grave.unit?escapeHtml(rewardAmtTxt(grave,bestOrgCount)):bestOrgCount+' × '+graveEsc)
     :(isEs?'Sin datos':'No data');
   const hornEverLbl=graveFun?(isEs?'Día más cachondo (ever)':'Horniest day')
     :(isEs?'Día con más '+graveEsc:'Peak day for '+graveEsc);
@@ -17002,7 +16997,7 @@ function renderStats(total,sc){
   sortedH.filter(d=>!d._gap).forEach(d=>{
     const dow=new Date(d.date+'T12:00:00').getDay();
     dowWork[dow].push(d.workDuration||0);
-    dowOrg[dow].push(d.penalties?.filter(p=>p.type==='macanazo').length||0);
+    dowOrg[dow].push(rewardAmt(d,grave));
   });
   let prodDay=-1,prodAvg=0;
   dowWork.forEach((arr,k)=>{if(!arr.length)return;const a=arr.reduce((x,y)=>x+y,0)/arr.length;if(a>prodAvg){prodAvg=a;prodDay=k;}});
@@ -17011,14 +17006,14 @@ function renderStats(total,sc){
   const prodDayStr=prodDay>=0?dowNames[prodDay]:'—';
   const prodDaySub=prodDay>=0?('⌀ '+fmtDur(Math.round(prodAvg))):(isEs?'Sin datos':'No data');
   const hornDayStr=hornDay>=0?dowNames[hornDay]:'—';
-  const hornDaySub=hornDay>=0?('⌀ '+hornAvg.toFixed(1)):(isEs?'Sin datos':'No data');
+  const hornDaySub=hornDay>=0?('⌀ '+(grave.byMinutes?fmtDur(Math.round(hornAvg)):hornAvg.toFixed(1))):(isEs?'Sin datos':'No data');
 
   // Insight
   let insight='';
   if(totalTracked<3)insight=isEs?'Sigue registrando días para ver estadísticas personalizadas.':'Keep logging days to see personalized insights.';
   else if(momentum>20)insight=isEs?`🚀 Momentum +${momentum}% — tu última semana supera tu promedio histórico.`:`🚀 Momentum +${momentum}% — your last week beats your all-time average.`;
   else if(momentum<-20)insight=isEs?`📉 Semana difícil (${momentum}%). El progreso no es una línea recta.`:`📉 Tough week (${momentum}%). Progress isn't linear.`;
-  else if(dfPct===100)insight=isEs?`🌟 100% de tus días sin ${nmDrugs}. Disciplina consistente.`:`🌟 100% of your days without ${nmDrugs}. Consistent discipline.`;
+  else if(rwDrugs&&dfPct===100)insight=isEs?`🌟 100% de tus días sin ${nmDrugs}. Disciplina consistente.`:`🌟 100% of your days without ${nmDrugs}. Consistent discipline.`;
   else if(pfStrk>7)insight=isEs?`✨ ${pfStrk} días sin penalizaciones. ¡Racha limpia!`:`✨ ${pfStrk} days with no rewards. Clean streak!`;
   else if(totalPoms>50)insight=isEs?`🍅 ${totalPoms} pomodoros = ${Math.round(totalPoms*25/60)}h de trabajo enfocado.`:`🍅 ${totalPoms} pomodoros = ${Math.round(totalPoms*25/60)}h of focused work.`;
   else insight=isEs?'📊 Construyendo historial. Más datos = mejores estadísticas.':'📊 Building history. More data = better insights.';
@@ -17289,7 +17284,7 @@ function renderStats(total,sc){
                       :fmtD(bestPomDay)+' — '+bestPomCount+' pomodoros, more than any other day'):''),
     statCard(t('poms-day'),String(pomPerDay),'var(--ac)',null),
     statCard(t('best-morn-lbl'),bestMornStrk+'d','var(--cg)',null,'xl',spanOf(bestMornStrk,mornEnd)),
-    statCard(t('total-proc-lbl'),fmtDur(totalProcMin),'var(--ng)',null)
+    statCard(totRw.id==='internet'&&isOriginal(totRw)?t('total-proc-lbl'):'Total: '+escapeHtml(rewardLabel(totRw)),rewardAmtTxt(totRw,totalRw),'var(--ng)',null)
   ));
 
   // ── 5. The grave reward, its peak day and its peak weekday ───────────────
@@ -17615,13 +17610,16 @@ function renderStats(total,sc){
     if(avgSleepMin>0&&avgSleepMin<420)add(75,'😴',
       `Duermes ${fmtDur(avgSleepMin)} en promedio. Cada minuto vale +1, así que media hora más son ~30 pts diarios — casi 1,000 al mes, sin hacer nada extra. Y la racha de dormir temprano es la forma más rentable de sacar puntos que hay.`,
       `You sleep ${fmtDur(avgSleepMin)} on average. Every minute is +1, so half an hour more is ~30 pts a day — nearly 1,000 a month for nothing extra. And the early-bed streak is the most profitable source of points there is.`);
-    if(procFreePct<70)add(70,rwProc?.icon||'🌐',
+    if(rwProc&&!rwProc.byMinutes&&procFreePct<70)add(70,rwProc.icon||'⚠️',
+      `${100-procFreePct}% de tus días llevan ${nmProc}, y cuestan × los días seguidos que llevas. Cortar uno solo rompe el multiplicador.`,
+      `${100-procFreePct}% of your days carry ${nmProc}, and they cost × how many days in a row you have had them. Breaking one day breaks the multiplier.`);
+    if(rwProc&&rwProc.byMinutes&&procFreePct<70)add(70,rwProc?.icon||'🌐',
       `Caíste en ${nmProc} en ${100-procFreePct}% de tus días. Los primeros ${FREE_MINS_BASE} minutos no cuentan como recaída ni suben la racha; de ahí para arriba sí, aunque los pomodoros que metas ese día abaraten lo que te cuesta: si vas a caer, que sea corto.`,
       `You logged ${nmProc} on ${100-procFreePct}% of your days. The first ${FREE_MINS_BASE} minutes are not a slip and do not build the streak; above that they do, even though pomodoros logged that day can still cut what it costs: if you are going to slip, keep it short.`);
     if(workPct<50)add(65,'💼',
       `Solo registraste trabajo en ${workPct}% de tus días. La racha de trabajo multiplica cada minuto, y basta con no romperla.`,
       `You logged work on only ${workPct}% of your days. The work streak multiplies every minute, and it only needs to stay alive.`);
-    if(dfPct<70)add(60,rwDrugs?.icon||'☕',
+    if(rwDrugs&&dfPct<70)add(60,rwDrugs?.icon||'☕',
       `${100-dfPct}% de tus días llevan ${nmDrugs}, y cuestan × los días seguidos que llevas. Cortar uno solo rompe el multiplicador.`,
       `${100-dfPct}% of your days carry ${nmDrugs}, and they cost × how many days in a row you have had them. Breaking one day breaks the multiplier.`);
     if(pomPerDay<2)add(55,'🍅',
@@ -17724,7 +17722,9 @@ function renderRules(onClose){
   const es=STATE.lang==='es';
   const n=v=>`<span class="ac w6">${v}</span>`,no=v=>`<span class="ng w6">${v}</span>`;
   const rw=rewards().map(r=>`${escapeHtml(rewardLabel(r))} ${no(r.byMinutes?`−${PEN_RATE}`:'−'+rewardCost(r).toLocaleString())}${r.byMinutes?(es?' por minuto':' per minute'):''}`);
-  const cl=CLEAN_IDS.map(id=>`${escapeHtml(rewardById(id).icon||'')} ${n('+'+cleanBase(id))}`).join(' · ');
+  const cl=CLEAN_IDS.filter(id=>rewardById(id)).map(id=>`${escapeHtml(rewardById(id).icon||'')} ${n('+'+cleanBase(id))}`).join(' · ');
+  const tm=rewards().filter(r=>r.byMinutes),tmAs=tm.length===1&&tm[0].id==='internet'&&isOriginal(tm[0]);
+  const tmT=tmAs?(es?'🌐 Redes sociales':'🌐 Social media'):tm.map(r=>escapeHtml(rewardLabel(r))).join(' · ');
   const c100='×'+Math.round(capPenStreak(100));
   // [title, lines]: always in view.
   const top=es?[
@@ -17752,8 +17752,8 @@ function renderRules(onClose){
     ['🏷️ Tags (etiquetas)',['Ponle uno a tu tarea y Stay Purple sabe qué es:','🏁🏆🏁 Meta del día','🌞🌻 Rutina de la mañana','👔💼 Trabajo. El tiempo que cronometres se suma solo.','🚨1️⃣ Urgente e importante','👑2️⃣ Importante, sin prisa','🤖3️⃣ Urgente, poco importante','🤏🏼4️⃣ Ni urgente ni importante','Estos no se pueden borrar ni renombrar. 🔒']],
     ['🎨 Puntos por color',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'Repetir color varios días lo hace crecer.','En un buen día los gustos no suben por la racha: 🟡 los ligeros, 🟢 los medios, 🟣 los grandes.']],
     ['🔥 Cuánto multiplica una racha',[`Lo bueno: 9 días ${n('×'+multAt(9))} · 100 días ${n('×'+multAt(100))}`,`Los gustos: 7 días ${no('×7')} · 100 días ${no(c100)}`,'En un día rojo, lo bueno se paga normal.']],
-    ['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos salen al terminar el día. Ya son tuyos.']],
-    ['🌐 Redes sociales',['Tienes 30 minutos al día a precio base.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
+    cl&&['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos salen al terminar el día. Ya son tuyos.']],
+    tm.length&&[tmT,['Tienes 30 minutos al día a precio base.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
     ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stay Purple te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
     ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas positivas no se rompen.','Los gustos cuestan su precio base, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas positivas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['⚖️ Balanza',['Está en Estadísticas. Compara lo que ganas con lo que gastas.','¿Pesan más tus gustos? A enfocarse.','¿Pesa más tu disciplina? Date un gusto.']],
@@ -17766,8 +17766,8 @@ function renderRules(onClose){
     ['🏷️ Tags (labels)',['Put one on your task and Stay Purple knows what it is:','🏁🏆🏁 Goal of the day','🌞🌻 Morning routine','👔💼 Work. The time you track is added by itself.','🚨1️⃣ Urgent and important','👑2️⃣ Important, no rush','🤖3️⃣ Urgent, not very important','🤏🏼4️⃣ Not urgent, not important','These cannot be deleted or renamed. 🔒']],
     ['🎨 Points for your color',[`🟡 ${n('+10')} · 🟢 ${n('+40')} · 🟣 ${n('+100')} · 🔴 ${no('−10')}`,'The same color several days in a row pays more.','On a good day, streaks do not make treats cost more: 🟡 light ones, 🟢 medium ones, 🟣 big ones.']],
     ['🔥 How much a streak multiplies',[`Good things: 9 days ${n('×'+multAt(9))} · 100 days ${n('×'+multAt(100))}`,`Treats: 7 days ${no('×7')} · 100 days ${no(c100)}`,'On a red day, good things pay the normal amount.']],
-    ['✨ A prize for skipping it',[`A whole day without: ${cl}`,'You get the points when the day ends. They are yours to keep.']],
-    ['🌐 Social media',['You have 30 minutes a day at base price.','Your pomodoros give you more, depending on your best color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
+    cl&&['✨ A prize for skipping it',[`A whole day without: ${cl}`,'You get the points when the day ends. They are yours to keep.']],
+    tm.length&&[tmT,['You have 30 minutes a day at base price.','Your pomodoros give you more, depending on your best color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
     ['🍅 Pomodoro',['Press Start and focus. Stay Purple tells you when to rest.','With 🔁 it keeps going by itself, with breaks.','With a stopwatch running it keeps going by itself, with no breaks.']],
     ['🏖️ Vacation',['Bad day, or a day off? Buy a vacation day with your points.','That day goes up one color and your positive streaks do not end.','Treats cost their base price, but their streaks keep going. A "without…" streak does end if you do it.','If you did nothing, your positive streaks are paused.','The more days in a row and the more streaks you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
     ['⚖️ Balance',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
@@ -17777,7 +17777,7 @@ function renderRules(onClose){
   const lines=l=>`<div class="s6">${l.map(x=>`<div>${x}</div>`).join('')}</div>`;
   body.innerHTML='<div class="s16 dim">'+top.map(([ttl,l],i)=>`<div${i?' style="margin-top:26px"':''}><div class="lg ac w7 mb6">${ttl}</div>${lines(l)}</div>`).join('')+
     `<hr class="dv"><div><div class="lg ac w7">🔎 ${es?'¿Quieres saber más?':'Want to know more?'}</div><div class="xs dimmer mb10">${es?'Toca un tema.':'Tap a topic.'}</div>`+
-    more.map(([ttl,l])=>`<details class="rule-d"><summary>${ttl}</summary>${lines(l)}</details>`).join('')+'</div>'+
+    more.filter(Boolean).map(([ttl,l])=>`<details class="rule-d"><summary>${ttl}</summary>${lines(l)}</details>`).join('')+'</div>'+
     `<hr class="dv"><div class="xs dimmer ctr">Stay Purple · ${es?'Hecho por':'Made by'} JuanFer</div></div>`;
   body.querySelectorAll('.rule-d').forEach((d,i)=>{d.open=_ruleOpen.has(i);d.addEventListener('toggle',()=>{if(d.isConnected)_ruleOpen[d.open?'add':'delete'](i);});});
   wrap.appendChild(body);return wrap;
@@ -17819,7 +17819,13 @@ function renderRewardsModal(){
       const ico=ip('text','',r.icon||'','🙂');
       ico.style.cssText='flex:0 0 46px;text-align:center';
       // Cut at three letters it broke the longer emojis: one of those is kept whole, and alone.
-      ico.onchange=()=>{const v=ico.value.trim();r.icon=v.length<=3?v:_seg?[..._seg.segment(v)][0].segment:clip(v,3);r.iconSet=true;savePlanner();draw();};
+      // Typed beside the old one, the new one wins: the old one is taken out first.
+      ico.onfocus=()=>ico.select();ico.dataset.rwIcon=r.id;
+      ico.onchange=()=>{
+        const v=ico.value.trim(),left=(r.icon?v.replace(r.icon,''):v).trim()||v;
+        r.icon=left.length<=3?left:_seg?[..._seg.segment(left)].pop().segment:clip(left,3);
+        r.iconSet=true;savePlanner();draw();
+      };
       const nm=ip('text','',rewardName(r),'');
       nm.style.cssText='flex:1;min-width:120px';
       /* Typing the original name back in undoes the rename outright rather than
@@ -17838,7 +17844,7 @@ function renderRewardsModal(){
          that refuses to move is worse than no control, so they get a label. */
       if(r.builtin){
         const lbl=sp('xs dimmer',t(REWARD_TIERS[r.tier].name));
-        lbl.style.cssText='flex:0 0 90px;text-align:center;cursor:help';
+        lbl.style.cssText='flex:0 0 64px;text-align:center;cursor:help';
         lbl.title=t('rw-locked');
         top.appendChild(lbl);
       }else{
@@ -17851,9 +17857,11 @@ function renderRewardsModal(){
           r.tier=tierSel.value;savePlanner();draw();
         };
         top.appendChild(tierSel);
+      }
+      if(rewards().length>1){
         const del=bt('btn-icon','🗑',()=>{
           const days=daysWithReward(r.id);
-          if(!confirm(t('rw-del-warn').replace('{n}',rewardName(r))
+          if(!confirm(t(r.builtin?'rw-del-warn2':'rw-del-warn').replace('{n}',rewardName(r))
             .replace('{d}',days)))return;
           purgeReward(r.id);
           if(STATE.penType===r.id)STATE.penType=(rewards()[0]||{}).id||'drugs';
@@ -17908,13 +17916,19 @@ function renderRewardsModal(){
     panel.appendChild(legend);
 
     if(rewards().length<REWARD_MAX){
+      const gone=(STATE.planner.rewards||[]).filter(r=>r.off);
+      if(gone.length){
+        const back=dv('row gap6 mt10');back.style.flexWrap='wrap';
+        gone.forEach(r=>back.appendChild(bt('btn-ghost btn-xs','↩ '+rewardLabel(r),()=>{delete r.off;savePlanner();commit();draw();})));
+        panel.appendChild(back);
+      }
       const add=dv('row gap6 mt10');add.style.flexWrap='wrap';
       const ni=ip('text','','',t('rw-new'));ni.style.cssText='flex:1;min-width:140px';
       const ti_=sk('',Object.keys(REWARD_TIERS).map(k=>[k,t(REWARD_TIERS[k].name)]),'light');
       ti_.style.cssText='flex:0 0 130px';
       const go=()=>{
         const v=ni.value.trim();if(!v)return;
-        rewards().push({id:'rw_'+uid(),icon:'⚠️',name:v,tier:ti_.value,renamed:true});
+        STATE.planner.rewards.push({id:'rw_'+uid(),icon:'⚠️',name:v,tier:ti_.value,renamed:true});
         savePlanner();draw();
       };
       ni.onkeydown=e=>{if(e.key==='Enter')go();};
@@ -18895,7 +18909,7 @@ async function importExtTime(){
   /* Not held back in a hidden tab: being in another tab is exactly when this
      time is being spent, and waiting to be looked at let a day close without it. */
   if(_extTimeBusy||_extTimeMissing||!STATE.authed||!syncFresh())return;
-  if(!timedReward('internet'))return;                      // counted by times: minutes have nowhere to go
+  if(!rewardById('internet')||!timedReward('internet'))return;                      // counted by times: minutes have nowhere to go
   if(!SB.init()||!SB.pulledOk)return;
   const day=todayKey();
   if(STATE.today._date&&STATE.today._date!==day)return;     // the day is rolling over: not yet
