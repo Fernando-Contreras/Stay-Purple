@@ -237,3 +237,6 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 ## Dos pestañas del mismo navegador (2026-12-27)
 - Comparten `localStorage`, también `st_sync_base`. Una pestaña leía la nota que acababa de escribir la otra, creía que su copia vieja era lo nuevo y la subía encima: se perdían tareas y cambios. Ahora cada pestaña guarda su nota en memoria (`_baseTxt`) y, al guardar, deja en el disco sus datos junto con SU nota (`keepSyncBase`, `storeSyncBase`). Si la nota ya no está en el disco (cerrar sesión, borrar todo), tampoco vale la de memoria.
 - Se probó con un Supabase falso y dos pestañas del MISMO origen; con `localhost` y `127.0.0.1` este error no se ve.
+
+## Ciudad (2026-12-27)
+- Parte 1: `cityYears()` saca los días morados del historial y `citySvg()` los dibuja (Estadísticas). No guarda nada. Parte 2, si Juan la pide: edificios comprados con puntos.

@@ -416,6 +416,15 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 .cal-flag-ico{position:absolute;top:1px;right:2px;font-size:14px;z-index:3;line-height:1}
 .cal-note{font-size:11px;line-height:1;margin-top:2px;pointer-events:none}   /* in the flow, under the points: the corners are the medal's and the flag's */
 .cal-stoa{display:inline-block;width:1.5em;height:1.35em;margin:0 .15em;vertical-align:-.2em}
+.city{--sa:#ede9fe;--sb:#c4b5fd;--sc:#8b5cf6;--sd:#5b21b6;position:relative;border-radius:14px;overflow:hidden;line-height:0}
+.city>svg{display:block;width:100%;height:auto}
+[data-tut=city-card] .city>svg{aspect-ratio:400/290;max-height:300px}
+.city.stoa-gold{--sa:#ffe9a3;--sb:#f2c94c;--sc:#d4a017;--sd:#a87b0c}.city.stoa-night{--sa:#c7d2fe;--sb:#8ea2f5;--sc:#5b6fd6;--sd:#3a4aa8}
+.city-new{animation:cityup .7s cubic-bezier(.2,1.3,.4,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes cityup{from{transform:scaleY(0);opacity:0}}
+.city-fl{animation:cityfl 9s linear infinite}
+@keyframes cityfl{from{transform:translateY(-20px)}to{transform:translateY(320px)}}
+@media(prefers-reduced-motion:reduce){.city-new,.city-fl{animation:none}}
 .cal-stoa.whole{--sa:#ddd6fe;--sb:#b9a5fb;--sc:#8b5cf6;--sd:#6d3fe0}
 body.light:not(.purple-day) .cal-stoa.whole{--sa:#a78bfa;--sb:#8b5cf6;--sc:#7c3aed;--sd:#5b21b6}
 .cal-medal{position:absolute;top:1px;left:2px;font-size:12px;z-index:3;line-height:1;filter:drop-shadow(0 0 4px rgba(255,255,255,.25))}
@@ -1565,10 +1574,10 @@ function tutMarkDone(stages){
   tutSaveOnboard();
 }
 // Whatever a step left open, so the next thing is not behind it.
-const TUT_WINDOWS=['showGoals','showWeek','showCal','showStatsDetail','showRewards','showVac','showShop','histDay'];
+const TUT_WINDOWS=['showGoals','showWeek','showCal','showStatsDetail','showRewards','showVac','showShop','showCity','histDay'];
 // The page each is drawn on. Opened from the other one it stays open unseen, and turns up
 // on top of whatever comes next when the page changes.
-const TUT_WIN_TAB={showGoals:'plan',showWeek:'plan',showCal:'plan',showStatsDetail:'stats',showRewards:'score',showVac:'score',showShop:'score',histDay:'diary'};
+const TUT_WIN_TAB={showGoals:'plan',showWeek:'plan',showCal:'plan',showStatsDetail:'stats',showRewards:'score',showVac:'score',showShop:'score',showCity:'stats',histDay:'diary'};
 function tutCloseAll(){
   _addFormDirty=null;
   STATE.showAddForm=false;STATE.editingRem=null;STATE.selecting=false;STATE.addPrefill=null;STATE.calDay=null;STATE.swPick=false;
@@ -2999,7 +3008,7 @@ en:{
   'goal-earned':'earned from goals','goal-daily':'Goals to crush','flags-today':'Goals of the day','goal-none-for':'No goal scheduled for:','goal-daily-none':'No goals of the day yet.',
   'cap-note':'Your positive streaks pay by square root — 100 days is ×{n} — so they never stop growing. Reward streaks too: ×{p} at 7 days, and still growing.',
   'src-title':'Where your points come from','src-tasks':'Tasks','src-morning':'Morning','src-flags':'Goals',
-  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','cnt-lbl':'Count up to','cnt-unit':'of what? glasses','cnt-less':'One less','cnt-more':'Add','cnt-type':'Type how many','cnt-ask':'How many so far?','cnt-add':'How many do you want to add?','shop-title':'🛍️ Shop','shop-have':'your points. Buying spends them. The month still shows what you earned.','shop-buy':'Buy · {n}','shop-short':'{n} to go','shop-ok':'Buy {w} for {n} points?','shop-wants':'🎁 Treat list','shop-wants-sub':'Something you really want, at the price you choose. Get enough points and it is yours.','shop-want-ph':'What do you want? 🎧 Headphones','shop-price-ph':'Price in points','shop-s':'Small','shop-m':'Medium','shop-l':'Big','shop-sizes':'Small is about a week of your points. Medium, a month. Big, three months.','shop-save':'Save','shop-cancel':'Cancel','shop-add':'+ Add something you want','shop-got':'Bought ({n})','shop-yours':'🛍️ It is yours! You earned it.','shop-ice':'🧊 Freeze a streak','shop-ice-sub':'Buy it before you need it. If you miss a day, it saves that streak once, by itself. It costs 100 for each day of the streak.','shop-run':'{n} days','shop-run-1':'1 day','ice-last':'saved on {d}','ice-on':'🧊 Protected','ice-got':'🧊 Done. That streak is protected.','ice-none':'When you have a streak going, you can protect it here.','ice-saved':'🧊 Your ice saved your streak: {s}','shop-looks':'🎨 Looks','shop-looks-sub':'Buy it once and it is yours.','look-rain':'Purple day rain','look-stoa':'Your stoa','look-sound':'Sound when you check off','look-try':'Try it','look-on':'✓ In use','look-use':'Use','look-rain-base':'Lavender','look-rain-sakura':'Cherry blossom','look-rain-snow':'Snow','look-rain-leaf':'Autumn','look-stoa-base':'Marble','look-stoa-gold':'Gold','look-stoa-night':'Night','look-sound-base':'Classic','look-sound-drop':'Water drop','look-sound-wood':'Wood','look-sound-box':'Music box',
+  'quota-near':'This device has used {n}% of its space. Download a backup of your data.','quota-full':'This device ran out of space and did NOT save the last change. Download a backup now.','cnt-lbl':'Count up to','cnt-unit':'of what? glasses','cnt-less':'One less','cnt-more':'Add','cnt-type':'Type how many','cnt-ask':'How many so far?','cnt-add':'How many do you want to add?','city-title':'Your city','city-one':'1 purple day','city-n':'{n} purple days','city-tap':'Tap a stoa to see its day.','city-empty':'Your first purple day puts up the first stoa.','city-sub':'Each purple day adds a stoa. A bad day never takes one away.','city-prev':'Previous year','city-next':'Next year','shop-title':'🛍️ Shop','shop-have':'your points. Buying spends them. The month still shows what you earned.','shop-buy':'Buy · {n}','shop-short':'{n} to go','shop-ok':'Buy {w} for {n} points?','shop-wants':'🎁 Treat list','shop-wants-sub':'Something you really want, at the price you choose. Get enough points and it is yours.','shop-want-ph':'What do you want? 🎧 Headphones','shop-price-ph':'Price in points','shop-s':'Small','shop-m':'Medium','shop-l':'Big','shop-sizes':'Small is about a week of your points. Medium, a month. Big, three months.','shop-save':'Save','shop-cancel':'Cancel','shop-add':'+ Add something you want','shop-got':'Bought ({n})','shop-yours':'🛍️ It is yours! You earned it.','shop-ice':'🧊 Freeze a streak','shop-ice-sub':'Buy it before you need it. If you miss a day, it saves that streak once, by itself. It costs 100 for each day of the streak.','shop-run':'{n} days','shop-run-1':'1 day','ice-last':'saved on {d}','ice-on':'🧊 Protected','ice-got':'🧊 Done. That streak is protected.','ice-none':'When you have a streak going, you can protect it here.','ice-saved':'🧊 Your ice saved your streak: {s}','shop-looks':'🎨 Looks','shop-looks-sub':'Buy it once and it is yours.','look-rain':'Purple day rain','look-stoa':'Your stoa','look-sound':'Sound when you check off','look-try':'Try it','look-on':'✓ In use','look-use':'Use','look-rain-base':'Lavender','look-rain-sakura':'Cherry blossom','look-rain-snow':'Snow','look-rain-leaf':'Autumn','look-stoa-base':'Marble','look-stoa-gold':'Gold','look-stoa-night':'Night','look-sound-base':'Classic','look-sound-drop':'Water drop','look-sound-wood':'Wood','look-sound-box':'Music box',
   'vac-lbl':'🏖️ Vacation','src-vac':'Vacation','vac-title':'🏖️ Vacation','vac-what':'Pay points and the day goes up one color: never red. Your good streaks are safe. Rewards cost their base price.','vac-2d':'2 days ago','vac-today':'Today','vac-yday':'Yesterday','vac-buy':'Buy · {n}','vac-undo':'Remove','vac-have':'🏖️ Bought · {n}','vac-short':'Not enough: you have {n} points in total.','vac-rule':'Only bought with points you already have. Each day in a row costs 50% more. It adds what your streaks get back and part of what you save on rewards. It never gives you points for your treats. Bought on the day itself, the streaks are not charged. For older days: Edit history.','vac-ok':'🏖️ Vacation for {d}: it costs {n} points. Buy it?','vac-s-base':'Base','vac-s-rescue':'Streaks','vac-s-extra':'Rewards','vac-r-base':'Vacation price','vac-r-rescue':'Streaks it saves','vac-r-extra':'Part of what you save on rewards','vac-r-total':'Total','rem-search':'🔍 Search tasks','rem-nohit':'No open tasks match.','src-colred':'Red days','src-clean':'Without rewards','src-pom':'Pomodoros','src-work':'Work','src-sleep':'Sleep','src-color':'Day color',
   'src-rewards':'Rewards','src-late':'Late nights','src-gaps':'Days not logged','src-none':'Log a few days first.',
   'goal-nudge':'Your biggest goals are your compass',
@@ -3391,7 +3400,7 @@ es:{
   'goal-earned':'ganados en metas','goal-daily':'Metas por exterminar','flags-today':'Metas del día','goal-none-for':'Sin meta programada para:','goal-daily-none':'No hay metas del día marcadas.',
   'cap-note':'Tus rachas positivas pagan por raíz cuadrada — 100 días valen ×{n} — así que nunca dejan de crecer. Las de recompensa también: ×{p} a los 7 días, y siguen subiendo.',
   'src-title':'De dónde salen tus puntos','src-tasks':'Tareas','src-morning':'Mañanas','src-flags':'Metas',
-  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','cnt-lbl':'Contar hasta','cnt-unit':'¿de qué? vasos','cnt-less':'Uno menos','cnt-more':'Sumar','cnt-type':'Escribir cuántos','cnt-ask':'¿Cuánto llevas?','cnt-add':'¿Cuánto quieres sumar?','shop-title':'🛍️ Tienda','shop-have':'tus puntos. Al comprar, bajan. El mes sigue diciendo lo que ganaste.','shop-buy':'Comprar · {n}','shop-short':'Te faltan {n}','shop-ok':'¿Comprar {w} por {n} puntos?','shop-wants':'🎁 Antojos','shop-wants-sub':'Algo que quieres de verdad, al precio que tú le pongas. Junta los puntos y es tuyo.','shop-want-ph':'¿Qué se te antoja? 🎧 Audífonos','shop-price-ph':'Precio en puntos','shop-s':'Chico','shop-m':'Mediano','shop-l':'Grande','shop-sizes':'Chico es como una semana de tus puntos. Mediano, un mes. Grande, tres meses.','shop-save':'Guardar','shop-cancel':'Cancelar','shop-add':'+ Agregar un antojo','shop-got':'Comprados ({n})','shop-yours':'🛍️ ¡Es tuyo! Te lo ganaste.','shop-ice':'🧊 Congelar una racha','shop-ice-sub':'Cómpralo antes de necesitarlo. Si fallas un día, salva esa racha una vez, solito. Cuesta 100 por cada día de la racha.','shop-run':'{n} días','shop-run-1':'1 día','ice-last':'te salvó el {d}','ice-on':'🧊 Protegida','ice-got':'🧊 Listo. Esa racha está protegida.','ice-none':'Cuando tengas una racha, aquí la puedes proteger.','ice-saved':'🧊 Tu hielo salvó tu racha: {s}','shop-looks':'🎨 Para tu app','shop-looks-sub':'Se compra una vez y es tuyo.','look-rain':'Lluvia del día morado','look-stoa':'Tu stoa','look-sound':'Sonido al tachar','look-try':'Probar','look-on':'✓ En uso','look-use':'Usar','look-rain-base':'Lavanda','look-rain-sakura':'Flor de cerezo','look-rain-snow':'Nieve','look-rain-leaf':'Otoño','look-stoa-base':'Mármol','look-stoa-gold':'Oro','look-stoa-night':'Noche','look-sound-base':'Clásico','look-sound-drop':'Gotita','look-sound-wood':'Madera','look-sound-box':'Cajita de música',
+  'quota-near':'Este dispositivo ya usó {n}% de su espacio. Descarga un respaldo de tus datos.','quota-full':'Este dispositivo se quedó sin espacio y NO guardó el último cambio. Descarga un respaldo ya.','cnt-lbl':'Contar hasta','cnt-unit':'¿de qué? vasos','cnt-less':'Uno menos','cnt-more':'Sumar','cnt-type':'Escribir cuántos','cnt-ask':'¿Cuánto llevas?','cnt-add':'¿Cuánto quieres sumar?','city-title':'Tu ciudad','city-one':'1 día morado','city-n':'{n} días morados','city-tap':'Toca una stoa para ver su día.','city-empty':'Tu primer día morado pone la primera stoa.','city-sub':'Cada día morado pone una stoa. Un día malo no te quita ninguna.','city-prev':'Año anterior','city-next':'Año siguiente','shop-title':'🛍️ Tienda','shop-have':'tus puntos. Al comprar, bajan. El mes sigue diciendo lo que ganaste.','shop-buy':'Comprar · {n}','shop-short':'Te faltan {n}','shop-ok':'¿Comprar {w} por {n} puntos?','shop-wants':'🎁 Antojos','shop-wants-sub':'Algo que quieres de verdad, al precio que tú le pongas. Junta los puntos y es tuyo.','shop-want-ph':'¿Qué se te antoja? 🎧 Audífonos','shop-price-ph':'Precio en puntos','shop-s':'Chico','shop-m':'Mediano','shop-l':'Grande','shop-sizes':'Chico es como una semana de tus puntos. Mediano, un mes. Grande, tres meses.','shop-save':'Guardar','shop-cancel':'Cancelar','shop-add':'+ Agregar un antojo','shop-got':'Comprados ({n})','shop-yours':'🛍️ ¡Es tuyo! Te lo ganaste.','shop-ice':'🧊 Congelar una racha','shop-ice-sub':'Cómpralo antes de necesitarlo. Si fallas un día, salva esa racha una vez, solito. Cuesta 100 por cada día de la racha.','shop-run':'{n} días','shop-run-1':'1 día','ice-last':'te salvó el {d}','ice-on':'🧊 Protegida','ice-got':'🧊 Listo. Esa racha está protegida.','ice-none':'Cuando tengas una racha, aquí la puedes proteger.','ice-saved':'🧊 Tu hielo salvó tu racha: {s}','shop-looks':'🎨 Para tu app','shop-looks-sub':'Se compra una vez y es tuyo.','look-rain':'Lluvia del día morado','look-stoa':'Tu stoa','look-sound':'Sonido al tachar','look-try':'Probar','look-on':'✓ En uso','look-use':'Usar','look-rain-base':'Lavanda','look-rain-sakura':'Flor de cerezo','look-rain-snow':'Nieve','look-rain-leaf':'Otoño','look-stoa-base':'Mármol','look-stoa-gold':'Oro','look-stoa-night':'Noche','look-sound-base':'Clásico','look-sound-drop':'Gotita','look-sound-wood':'Madera','look-sound-box':'Cajita de música',
   'vac-lbl':'🏖️ Vacación','src-vac':'Vacación','vac-title':'🏖️ Vacación','vac-what':'Paga puntos y el día sube un color: nunca es rojo. Tus rachas buenas no se pierden. Recompensas a precio base.','vac-2d':'Antier','vac-today':'Hoy','vac-yday':'Ayer','vac-buy':'Comprar · {n}','vac-undo':'Quitar','vac-have':'🏖️ Comprado · {n}','vac-short':'No te alcanza: tienes {n} puntos en total.','vac-rule':'Solo se compra con puntos que ya tienes. Cada día seguido cuesta 50% más. Se suma lo que salvan tus rachas y parte de lo que ahorras en recompensas. Nunca te regala puntos por tus gustos. Si la compras el mismo día, no pagas lo de las rachas. Para días más atrás: Editar historial.','vac-ok':'🏖️ Vacación para {d}: cuesta {n} puntos. ¿La compras?','vac-s-base':'Base','vac-s-rescue':'Rachas','vac-s-extra':'Recompensas','vac-r-base':'Precio de la vacación','vac-r-rescue':'Rachas que te salva','vac-r-extra':'Parte de lo que ahorras en recompensas','vac-r-total':'Total','rem-search':'🔍 Buscar pendiente','rem-nohit':'No hay pendientes con eso.','src-colred':'Días rojos','src-clean':'Sin recompensas','src-pom':'Pomodoros','src-work':'Trabajo','src-sleep':'Sueño','src-color':'Color del día',
   'src-rewards':'Recompensas','src-late':'Trasnoches','src-gaps':'Días sin registrar','src-none':'Registra unos días primero.',
   'goal-nudge':'Tus metas más grandes son tu brújula',
@@ -5061,7 +5070,7 @@ function isEditing(){
      unfinished action held entirely on screen — a redraw underneath it is the
      same interruption an overlay blinking out would be. */
   return ['taskTree','histDay','restoreList','showTZ','showRules','showSyncPanel','showGoals','showFlags',
-          'showAddForm','showRewards','selecting','showWeek','showTagMgr','showCal','swPick','swMove','showDelAcct','showDebug','showVac','showShop','showWrapped']
+          'showAddForm','showRewards','selecting','showWeek','showTagMgr','showCal','swPick','swMove','showDelAcct','showDebug','showVac','showShop','showCity','showWrapped']
     .some(k=>STATE[k]);
 }
 /* The sync itself never waits — only the redraw does. What the cloud brought
@@ -14241,6 +14250,7 @@ function renderApp(){
   if(STATE.showRules)wrap.appendChild(renderRulesModal());
   if(STATE.showVac)wrap.appendChild(renderVacModal());
   if(STATE.showShop)wrap.appendChild(renderShopModal());
+  if(STATE.showCity)wrap.appendChild(renderCityModal());
   if(STATE.showWrapped)wrap.appendChild(renderWrappedModal());
   if(STATE.showDelAcct)wrap.appendChild(renderDelAcctModal());
   if(STATE.showDebug&&debugAllowed())wrap.appendChild(renderDebugModal());
@@ -14819,6 +14829,87 @@ function rainPic(id){const r=LOOKS.rain.find(x=>x.id===id);return r&&r.ic?emojiP
 
 const _want={id:'',title:'',price:'',open:false};
 let _wantsOld=false;
+/* ── THE CITY ──
+   One small stoa for each purple day of the year. Only drawn: it is read off the days every time and nothing
+   about it is kept, so it cannot lose or break anything, and a day corrected later corrects it too. The first
+   goes in the middle and the rest around it, and the ground widens as they come: it always fits whole. */
+function cityYears(){
+  const y={},now=todayKey().slice(0,4);y[now]=[];
+  STATE.history.forEach(d=>{if(d.status==='purple'&&d.date!==todayKey())(y[d.date.slice(0,4)]=y[d.date.slice(0,4)]||[]).push(d.date);});
+  if(isPurpleDay())y[now].push(todayKey());
+  Object.values(y).forEach(l=>l.sort());
+  return y;
+}
+// Blocks of four by four with a street between them; without them a full year was a carpet.
+const cityStreet=(i,j)=>((i%5)+5)%5===2||((j%5)+5)%5===2;
+// Lots from the middle out, one ring at a time.
+function cityLots(h){
+  const o=[[0,0]];
+  for(let k=1;k<=h;k++){
+    for(let a=-k;a<k;a++)o.push([a,-k]);for(let a=-k;a<k;a++)o.push([k,a]);
+    for(let a=k;a>-k;a--)o.push([a,k]);for(let a=k;a>-k;a--)o.push([-k,a]);
+  }
+  return o;
+}
+function citySvg(days,id,opt){
+  opt=opt||{};
+  let h=2,lots=cityLots(2).filter(l=>!cityStreet(...l));
+  while(lots.length<days.length)lots=cityLots(++h).filter(l=>!cityStreet(...l));
+  const now=appNow(),hr=now.getHours(),night=hr<7||hr>=19,snow=now.getMonth()===11,side=2*h+1,w=180/side,cx=200,cy=172;
+  const at=([i,j])=>[cx+(i-j)*w,cy+(i+j)*w/2],f=n=>n.toFixed(1);
+  const sky=night?['#0b1030','#3b2a6b']:['#8ec5ff','#e9e4ff'],gr=snow?(night?['#8f9bc9','#a5b0d8']:['#eef3ff','#dfe7f8']):(night?['#1f4a3a','#255744']:['#86c98a','#79bd7e']);
+  let o=`<svg viewBox="0 0 400 290" preserveAspectRatio="xMidYMid ${opt.big?'meet':'slice'}" aria-hidden="true"><defs><linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><symbol id="${id}s" viewBox="0 0 100 90" class="stoa-svg">${STOA_PARTS.join('')}</symbol></defs><rect width="400" height="290" fill="url(#${id}k)"/>`;
+  if(night){
+    for(let i=0;i<26;i++)o+=`<circle cx="${(i*83+17)%400}" cy="${(i*47+9)%95}" r="${i%4?.8:1.4}" fill="#fff" opacity="${i%3?.5:.9}"/>`;
+    o+='<circle cx="340" cy="40" r="15" fill="#fdf6d8"/><circle cx="333" cy="36" r="13" fill="#141539"/>';
+  }else o+='<circle cx="340" cy="40" r="17" fill="#ffd95a"/><g fill="#fff" opacity=".8"><ellipse cx="80" cy="44" rx="30" ry="9"/><ellipse cx="98" cy="37" rx="18" ry="9"/></g>';
+  o+=`<path d="M20 ${cy}L200 ${cy+90}V${cy+104}L20 ${cy+14}Z" fill="#7a5a43"/><path d="M380 ${cy}L200 ${cy+90}V${cy+104}L380 ${cy+14}Z" fill="#5d4332"/>`;
+  const road=snow?(night?'#6f7aa8':'#c3cce0'):(night?'#4a4668':'#e3d3ad');
+  cityLots(h).forEach(l=>{const[x,y]=at(l);o+=`<path d="M${f(x)} ${f(y-w/2)}L${f(x+w)} ${f(y)}L${f(x)} ${f(y+w/2)}L${f(x-w)} ${f(y)}Z" fill="${cityStreet(...l)?road:gr[Math.abs(l[0]+l[1])%2]}"/>`;});
+  const sw=w*1.2,sh=sw*.9;
+  days.map((d,n)=>({d,n,p:lots[n],a:at(lots[n])})).sort((a,b)=>a.a[1]-b.a[1]||a.a[0]-b.a[0]).forEach(({d,a:[x,y]})=>{
+    if(night)o+=`<ellipse cx="${f(x)}" cy="${f(y+w*.08)}" rx="${f(w*.85)}" ry="${f(w*.42)}" fill="#ffd27a" opacity=".45"/>`;
+    const nu=opt.big&&d===todayKey();
+    if(d===opt.pick)o+=`<path d="M${f(x)} ${f(y-w/2)}L${f(x+w)} ${f(y)}L${f(x)} ${f(y+w/2)}L${f(x-w)} ${f(y)}Z" fill="#ffd95a"/>`;
+    o+=`<g${nu&&!opt.pick?' class="city-new"':''}><use href="#${id}s" x="${f(x-sw/2)}" y="${f(y+w*.3-sh)}" width="${f(sw)}" height="${f(sh)}"/></g>`;
+  });
+  if(snow&&opt.big)for(let i=0;i<22;i++)o+=`<circle class="city-fl" style="animation-delay:-${(i*1.7%9).toFixed(1)}s;animation-duration:${8+i%5}s" cx="${(i*61+13)%400}" cy="0" r="${1+i%3*.5}" fill="#fff" opacity=".85"/>`;
+  return{svg:o+'</svg>',near(px,py){let b=null,m=1e9;days.forEach((d,n)=>{const[x,y]=at(lots[n]),q=(x-px)**2+(y-sh*.3-py)**2;if(q<m){m=q;b=d;}});return m<=Math.max(16,w)**2?b:null;}};
+}
+const cityCount=n=>t(n===1?'city-one':'city-n').replace('{n}',n.toLocaleString());
+function cityCard(){
+  const y=todayKey().slice(0,4),l=cityYears()[y],b=bt('card2','',()=>{STATE.cityYear=y;STATE.cityPick=null;STATE.showCity=true;render();});
+  b.dataset.tut='city-card';b.style.cssText='display:block;width:100%;padding:0;overflow:hidden;text-align:inherit;cursor:pointer;color:inherit;font:inherit';
+  const c=dv('city '+lookClass());c.style.borderRadius='0';c.innerHTML=citySvg(l,'cc').svg;b.appendChild(c);
+  const r=dv('rowb');r.style.padding='10px 12px';r.appendChild(sp('md w7','🏛️ '+t('city-title')));r.appendChild(sp('sm dim',cityCount(l.length)));b.appendChild(r);
+  return b;
+}
+const lookClass=()=>['stoa-gold','stoa-night'].find(k=>document.body.classList.contains(k))||'';
+function renderCityModal(){
+  const close=()=>{STATE.showCity=false;render();};
+  const ov=dv('fi');ov.classList.add('ovl');closeOnBackdrop(ov,close);
+  const card=dv('card');card.style.cssText='max-width:560px;width:100%;margin:auto';card.dataset.tut='city-win';ov.appendChild(card);
+  const all=cityYears(),ys=Object.keys(all).sort(),y=all[STATE.cityYear]?STATE.cityYear:todayKey().slice(0,4),days=all[y],i=ys.indexOf(y);
+  const hd=dv('rowb mb8');hd.appendChild(sp('ctit','🏛️ '+t('city-title')));hd.appendChild(bt('btn-icon','✕',close));card.appendChild(hd);
+  if(ys.length>1){
+    const go=d=>()=>{STATE.cityYear=ys[i+d];STATE.cityPick=null;render();},n=dv('row gap10 mb8');n.style.cssText+=';justify-content:center;align-items:center';
+    const a=bt('btn-ghost btn-sm','‹',go(-1)),b=bt('btn-ghost btn-sm','›',go(1));a.disabled=i<1;b.disabled=i>=ys.length-1;a.title=t('city-prev');b.title=t('city-next');
+    n.appendChild(a);n.appendChild(sp('md w7 mo',y));n.appendChild(b);card.appendChild(n);
+  }
+  const box=dv('city '+lookClass()),say=dv('sm dim ctr mt8');say.style.minHeight='1.4em';say.dataset.city='say';
+  let pic;
+  const draw=()=>{
+    const p=STATE.cityPick;pic=citySvg(days,'cw',{big:true,pick:p});box.innerHTML=pic.svg;
+    if(!p){say.textContent=t(days.length?'city-tap':'city-empty');return;}
+    const e=STATE.history.find(d=>d.date===p),pts=p===todayKey()?null:e&&CALC.liveScore(e,STATE.history);
+    say.textContent=capFirst(new Date(p+'T12:00:00').toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{weekday:'long',day:'numeric',month:'long'}))+(pts===null||pts===undefined?'':' · '+pts.toLocaleString()+' pts');
+  };
+  box.onclick=e=>{const s=box.firstChild,q=s.getBoundingClientRect(),d=pic.near((e.clientX-q.left)/q.width*400,(e.clientY-q.top)/q.height*290);if(d)hapticTap(12);STATE.cityPick=d;draw();};
+  draw();card.appendChild(box);card.appendChild(say);
+  card.appendChild(dv('md w7 ctr mt8',cityCount(days.length)));
+  card.appendChild(dv('xs dimmer ctr mt4',t('city-sub')));
+  return ov;
+}
 function renderShopModal(){
   const close=()=>{STATE.showShop=false;render();};
   const ov=dv('fi');ov.classList.add('ovl');closeOnBackdrop(ov,close);
@@ -17646,6 +17737,7 @@ function renderStats(total,sc){
   const headline=dv('card mt12');
   headline.appendChild(renderBalance(sc));
   headline.appendChild(topRow);
+  headline.appendChild(cityCard());
   _statsTop=headline;
 
   // Everything from here down is the DETAIL: every tile, every run, every
@@ -18343,6 +18435,7 @@ function renderRules(onClose){
     tm.length&&[tmT,['Tienes 30 minutos al día a precio base.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
     ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stay Purple te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
     ['🔢 Tareas que se cuentan',['Pon «Contar hasta 8 vasos» al crear o editar tu tarea.','Toca + por cada uno. Al llegar a 8 se tacha sola.','Si te pasas, se ve 🎉, pero no da más puntos.','Si se repite, cada día empieza de cero.']],
+    ['🏛️ Tu ciudad',['Está en Estadísticas.','Cada día morado pone una stoa.','Un día malo no te quita ninguna.','Cada año empieza una ciudad nueva. Las de antes se quedan.']],
     ['🛍️ Tienda',['Gasta tus puntos aquí. Está en Puntaje.','🎁 Antojos: algo que quieres, al precio que tú le pongas.','🧊 Congelar: salva una racha si fallas un día. Se compra antes.','🎨 Para tu app: otra lluvia, otra stoa, otro sonido.','Al comprar bajan tus puntos. El mes sigue diciendo cuánto ganaste.']],
     ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas positivas no se rompen.','Los gustos cuestan su precio base, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas positivas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
     ['⚖️ Balanza',['Está en Estadísticas. Compara lo que ganas con lo que gastas.','¿Pesan más tus gustos? A enfocarse.','¿Pesa más tu disciplina? Date un gusto.']],
@@ -18360,6 +18453,7 @@ function renderRules(onClose){
     tm.length&&[tmT,['You have 30 minutes a day at base price.','Your pomodoros give you more, depending on your best color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
     ['🍅 Pomodoro',['Press Start and focus. Stay Purple tells you when to rest.','With 🔁 it keeps going by itself, with breaks.','With a stopwatch running it keeps going by itself, with no breaks.']],
     ['🔢 Tasks you count',['Set “Count up to 8 glasses” when you add or edit a task.','Tap + for each one. At 8 it checks itself off.','Go over and you see 🎉, but no extra points.','If it repeats, each day starts from zero.']],
+    ['🏛️ Your city',['It is in Stats.','Each purple day adds a stoa.','A bad day never takes one away.','Each year starts a new city. The old ones stay.']],
     ['🛍️ Shop',['Spend your points here. It is in Score.','🎁 Treat list: something you want, at the price you choose.','🧊 Freeze: saves a streak if you miss a day. Buy it ahead.','🎨 Looks: another rain, another stoa, another sound.','Buying spends your points. The month still shows how much you earned.']],
     ['🏖️ Vacation',['Bad day, or a day off? Buy a vacation day with your points.','That day goes up one color and your positive streaks do not end.','Treats cost their base price, but their streaks keep going. A "without…" streak does end if you do it.','If you did nothing, your positive streaks are paused.','The more days in a row and the more streaks you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],
     ['⚖️ Balance',['It is in Stats. It compares what you earn with what you spend.','Treats weigh more? Time to focus.','Discipline weighs more? Treat yourself.']],
