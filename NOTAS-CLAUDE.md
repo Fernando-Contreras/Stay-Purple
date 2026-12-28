@@ -255,5 +255,5 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Las cuentas borradas se llevan lo suyo solas (`on delete cascade`).
 
 ## Metas: fecha y promedios (2026-12-27)
-- Toda meta abierta dice su último día (`goal-ends`, `dayText`). El año solo sale si faltan más de 180 días.
+- Toda meta abierta dice solo «⏳ quedan N días» (`goal-ends`). Sin fechas: Juan, «es demasiado texto».
 - Promedios de dormir temprano/tarde: se guardan en % pero se dicen en noches (`gaIsPct`, `gaPctNights`). Mientras corre la ventana de una meta con `auto.r`, la barra son los días: llena y sin cerrar parecía descompuesta.
