@@ -249,5 +249,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - La cuota de Supabase es de toda la organización: la comparte otro proyecto.
 - Para volver a montarlo: correr `supabase/circle.sql` en el SQL Editor (tablas y permisos) y subir la función `circle-push` (avisos; usa los mismos secretos que `stoic-push`). Sin el SQL la app recibe 404 y no muestra nada; sin la función todo sirve menos los avisos.
 - Nadie lee las tablas directo: solo las funciones `circle_*`, que sacan quién pregunta de la sesión. Nunca mandar nombres de tareas, recompensas ni diario.
+- La racha 🔥 del círculo = días seguidos en verde o morado (`colorRuns.green` + hoy); la vacación se salta. Se escribe con palabras, no solo «🔥 10»: Juan no sabía qué era.
+- Antes de entrar se dice que todos ven a todos y que cualquiera puede invitar (`cir-see`, `cir-private`, `cir-link`).
 - Un día en rojo todavía en curso se comparte gris (`none`), a propósito: sin pena ni competencia. Un círculo por persona, 8 máximo.
 - Las cuentas borradas se llevan lo suyo solas (`on delete cascade`).
