@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     const msg = n.what === "purple"
       ? { title: es ? `💜 ¡${n.name} logró su día morado!` : `💜 ${n.name} got a purple day!`, body: es ? "Toca para echarle porras." : "Tap to cheer them on." }
       : { title: es ? `${n.emoji} ${n.name} te echó porras` : `${n.emoji} ${n.name} cheered you on`, body: "" };
-    const payload = JSON.stringify({ ...msg, tag: `circle-${n.what}-${n.name}-${n.day}`, url: "./" });
+    const payload = JSON.stringify({ ...msg, tag: `circle-${n.what}-${n.emoji}-${n.name}-${n.day}`, url: "./#circle" });
     for (const s of (subs ?? []).filter((x: any) => x.user_id === n.to_user)) {
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 43200 });

@@ -81,13 +81,15 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Stay Purple', {
+  // Something from the circle: an open app is told too, so it shows it without waiting.
+  const about = /^circle-/.test(d.tag || '') ? self.clients.matchAll({ type: 'window' }).then(l => l.forEach(c => c.postMessage({ circle: 'news' }))) : null;
+  e.waitUntil(Promise.all([about, self.registration.showNotification(d.title || 'Stay Purple', {
     body: d.body || '',
     tag: d.tag || 'stoic-task',
     icon: './icons/icon-192.png',
     badge: './icons/icon-192.png',
     data: { url: d.url || './' }
-  }));
+  })]));
 });
 
 self.addEventListener('notificationclick', e => {
@@ -96,7 +98,7 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
       for (const c of list) {
-        if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.focus();
+        if (c.url.startsWith(self.registration.scope) && 'focus' in c) { if (/#circle$/.test(target)) c.postMessage({ circle: 'open' }); return c.focus(); }
       }
       return self.clients.openWindow(target);
     })

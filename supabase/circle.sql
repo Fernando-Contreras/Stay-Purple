@@ -38,8 +38,14 @@ create table if not exists public.circle_notes (
   emoji text not null default '',
   at timestamptz not null default now(),
   sent_at timestamptz,
-  primary key (from_user, to_user, day, what)
+  off boolean not null default false,   -- taken back; kept, so sending it again the same day is not announced twice
+  primary key (from_user, to_user, day, what, emoji)
 );
+-- For a circle set up before several cheers a day were possible.
+alter table public.circle_notes add column if not exists off boolean not null default false;
+alter table public.circle_notes drop constraint if exists circle_notes_pkey;
+alter table public.circle_notes add constraint circle_notes_pkey primary key (from_user, to_user, day, what, emoji);
+drop function if exists public.circle_cheer(uuid, text);
 create index if not exists circle_notes_to on public.circle_notes(to_user, day);
 
 alter table public.circles enable row level security;
@@ -75,10 +81,10 @@ begin
   return jsonb_build_object('in', true, 'code', c.code, 'owner', c.owner = me.user_id, 'members', (
     select jsonb_agg(jsonb_build_object('id', m.id, 'me', m.user_id = me.user_id, 'name', m.name,
       'day', d.day, 'color', d.color, 'done', d.done, 'total', d.total, 'streak', d.streak,
-      'mine', (select n.emoji from public.circle_notes n where n.from_user = me.user_id and n.to_user = m.user_id and n.day = d.day and n.what = 'cheer'),
+      'mine', (select coalesce(jsonb_agg(n.emoji), '[]'::jsonb) from public.circle_notes n where n.from_user = me.user_id and n.to_user = m.user_id and n.day = d.day and n.what = 'cheer' and not n.off),
       'cheers', coalesce((select jsonb_agg(jsonb_build_object('name', f.name, 'emoji', n.emoji) order by n.at)
         from public.circle_notes n join public.circle_members f on f.user_id = n.from_user
-        where n.to_user = m.user_id and n.day = d.day and n.what = 'cheer'), '[]'::jsonb)
+        where n.to_user = m.user_id and n.day = d.day and n.what = 'cheer' and not n.off), '[]'::jsonb)
       ) order by m.user_id <> me.user_id, m.joined_at, m.id)
     from public.circle_members m
     left join lateral (select * from public.circle_days x where x.user_id = m.user_id and x.day > current_date - 7 order by x.day desc limit 1) d on true
@@ -155,8 +161,8 @@ begin
   return public.circle_state();
 end $$;
 
--- One cheer a day for each friend, on the day they are showing; another emoji replaces it, and none takes it back.
-create or replace function public.circle_cheer(p_member uuid, p_emoji text) returns jsonb language plpgsql security definer set search_path = '' as $$
+-- Each emoji once a day for each friend, on the day they are showing; p_on false takes that one back, no emoji takes all.
+create or replace function public.circle_cheer(p_member uuid, p_emoji text, p_on boolean default true) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare me public.circle_members; f public.circle_members; dd date;
 begin
   select * into me from public.circle_members where user_id = auth.uid();
@@ -165,9 +171,10 @@ begin
   if coalesce(p_emoji, '') not in ('', '💜', '👏', '🔥') then raise exception 'bad-emoji'; end if;
   select max(day) into dd from public.circle_days where user_id = f.user_id and day > current_date - 7;
   if dd is null then raise exception 'no-day'; end if;
-  if coalesce(p_emoji, '') = '' then delete from public.circle_notes where from_user = me.user_id and to_user = f.user_id and day = dd and what = 'cheer';
+  if coalesce(p_emoji, '') = '' or not coalesce(p_on, true) then
+    update public.circle_notes set off = true where from_user = me.user_id and to_user = f.user_id and day = dd and what = 'cheer' and (emoji = p_emoji or coalesce(p_emoji, '') = '');
   else insert into public.circle_notes(from_user, to_user, day, what, emoji) values (me.user_id, f.user_id, dd, 'cheer', p_emoji)
-    on conflict (from_user, to_user, day, what) do update set emoji = excluded.emoji; end if;
+    on conflict (from_user, to_user, day, what, emoji) do update set off = false; end if;
   return public.circle_state();
 end $$;
 
@@ -175,15 +182,15 @@ end $$;
 create or replace function public.circle_take_notes(p_user uuid) returns table(to_user uuid, what text, emoji text, name text, lang text, day date)
 language sql security definer set search_path = '' as $$
   with t as (update public.circle_notes n set sent_at = now()
-    where n.from_user = p_user and n.sent_at is null and n.at > now() - interval '1 day' returning n.*)
+    where n.from_user = p_user and n.sent_at is null and not n.off and n.at > now() - interval '1 day' returning n.*)
   select t.to_user, t.what, t.emoji, f.name, m.lang, t.day from t
     join public.circle_members f on f.user_id = t.from_user join public.circle_members m on m.user_id = t.to_user
 $$;
 
 revoke execute on function public.circle_after_leave(), public.circle_name(text), public.circle_state(), public.circle_create(text, text), public.circle_join(text, text, text),
-  public.circle_rename(text), public.circle_leave(), public.circle_remove(uuid), public.circle_share(date, text, int, int, int, text), public.circle_cheer(uuid, text), public.circle_take_notes(uuid)
+  public.circle_rename(text), public.circle_leave(), public.circle_remove(uuid), public.circle_share(date, text, int, int, int, text), public.circle_cheer(uuid, text, boolean), public.circle_take_notes(uuid)
   from public, anon, authenticated;
 grant execute on function public.circle_state(), public.circle_create(text, text), public.circle_join(text, text, text), public.circle_rename(text), public.circle_leave(),
-  public.circle_remove(uuid), public.circle_share(date, text, int, int, int, text), public.circle_cheer(uuid, text) to authenticated;
+  public.circle_remove(uuid), public.circle_share(date, text, int, int, int, text), public.circle_cheer(uuid, text, boolean) to authenticated;
 grant execute on function public.circle_take_notes(uuid) to service_role;
 notify pgrst, 'reload schema';

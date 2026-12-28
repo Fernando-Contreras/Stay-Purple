@@ -246,6 +246,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 
 ## Círculo de amigos (2026-12-27, idea de Jo)
 - **Prendido el 2026-12-27**: `circle.sql` aplicado y `circle-push` desplegada en el proyecto (falta ver un aviso real en un celular).
+- Porras (2026-12-28): se pueden mandar varias al mismo amigo; cada emoji avisa una vez al día (quitarlo deja `off`, para no avisar dos veces). Lo que llegó sin verlo sale en pantalla al abrir o volver (`Circle.news`, `st_circle_seen`).
 - La cuota de Supabase es de toda la organización: la comparte otro proyecto.
 - Para volver a montarlo: correr `supabase/circle.sql` en el SQL Editor (tablas y permisos) y subir la función `circle-push` (avisos; usa los mismos secretos que `stoic-push`). Sin el SQL la app recibe 404 y no muestra nada; sin la función todo sirve menos los avisos.
 - Nadie lee las tablas directo: solo las funciones `circle_*`, que sacan quién pregunta de la sesión. Nunca mandar nombres de tareas, recompensas ni diario.
