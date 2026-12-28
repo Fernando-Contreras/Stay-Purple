@@ -8172,7 +8172,8 @@ function renderPlanner(){
   // to a summary that already says the same thing was one control too many.
   const gstats=dv('row gap6 mt10');gstats.dataset.tut='goal-tiles';
   GOAL_KINDS.forEach(kind=>{
-    const list=goalsOf(kind);
+    // The open ones and those reached today, as in the list: tomorrow they are history and leave the count.
+    const list=goalsOf(kind).filter(g=>!g.doneOn||g.doneOn===tk);
     const done=list.filter(g=>g.doneOn).length;
     const all=done&&done===list.length;
     const tile=bt('goal-tile','',()=>{STATE.showGoals=true;render();});
@@ -9795,8 +9796,8 @@ function buildGoals(redraw){
     const card=dv('card');
     /* A goal ticked off stays right here, struck through, for the day it was
        finished, and the next day it drops into the "done" toggle below, newest
-       first, never hidden for good. goalsOf keeps counting it until its own
-       window ends: that is for the 3/8 counters, not for this list. */
+       first, never hidden for good. goalsOf keeps it until its own window
+       ends: that is for the tasks that point at it, not for this list nor the tiles. */
     const capCount=goalsInProgress(kind);   // only the ones still in progress take a place
     const list=goals().filter(g=>g.kind===kind)
       .sort((a,b)=>(!!a.doneOn-!!b.doneOn)||(a.doneOn&&b.doneOn?b.doneOn.localeCompare(a.doneOn):0));
