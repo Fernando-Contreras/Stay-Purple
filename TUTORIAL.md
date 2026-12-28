@@ -93,9 +93,10 @@ Los textos de cada paso salen de las claves `tr-*`, `tut2-*`, `tut3-*`, `tour-*`
 - Las de días pagan 1,000 por día en un banco: caen juntos al llegar al número; si se corta antes, 25%.
 - Si una meta con banco se cierra sin cumplirse sale una tarjeta con lo cobrado y un botón para intentarla otra vez con 80% de la meta.
 - Tocar la pestaña en la que ya estás: si estás arriba te baja hasta abajo; si no, te sube.
-- Metas de promedio: «📉 Promedio por día» (bajar o subir tus horas de sueño, de trabajo, una recompensa…) medido en 7, 30 o 90 días, contados desde que la escribes. Se cumple sola al lograrlo.
+- Metas de promedio: «📉 Promedio por día» (bajar o subir tus horas de sueño, de trabajo, una recompensa…) medido en 7, 30 o 90 días, contados desde que la escribes. Se cumple sola al lograrlo. Las de dormir temprano o tarde se dicen en noches («al menos 3 de cada 30»), no en %. Mientras corren sus días, la barra son los días y abajo dice si vas bien y desde cuándo se puede cumplir.
 - Metas de horas o veces: pagan máximo 1,000 por cada hora o vez pedida; las de sueño, por cada 8 horas (`gaCap`).
 - La cinta de metas que rueda en Plan solo muestra las que no están abajo, en «Meta del día». Si todas están abajo, no sale.
+- Cada meta abierta dice su fecha: ⏳ «Tienes hasta el 2 de enero · quedan 6 días» (hoy cuenta).
 - Las metas de días dicen «vale 3,000 · no baja»: pagan 1,000 por cada día pedido, sin importar cuándo.
 - El nombre de una meta automática no se edita. En Plan, tocarlo abre la ventana de Metas justo en esa meta; el de una manual sí se edita ahí mismo.
 
