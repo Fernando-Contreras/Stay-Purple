@@ -258,3 +258,10 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 ## Metas: fecha y promedios (2026-12-27)
 - Toda meta abierta dice solo «⏳ quedan N días» (`goal-ends`). Sin fechas: Juan, «es demasiado texto».
 - Promedios de dormir temprano/tarde: se guardan en % pero se dicen en noches (`gaIsPct`, `gaPctNights`). Mientras corre la ventana de una meta con `auto.r`, la barra son los días: llena y sin cerrar parecía descompuesta.
+
+## Dosis con hora (2026-12-28)
+- `times` en una tarea que se cuenta: una hora por vez (hasta 12). `r.time` siempre es la de la siguiente que falta (`doseSync`), así lista, calendario y avisos la siguen solos.
+- El cuadrito suma de una en una (hasta 30); con cuentas grandes (pasos) termina la tarea.
+- «Cada hora» ya no se ofrece al crear; las tareas que ya lo usan siguen igual y se pueden editar.
+- `stoic-push` solo avisa de la siguiente que falta: si la primera no se marca, la segunda no avisa.
+- Dormir: siesta desde 10 min, noche desde 30.
