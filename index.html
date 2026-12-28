@@ -15503,8 +15503,8 @@ function bedWake(){
   const p=bedPending(),s=STATE.today.sleep;if(!p)return;
   delete STATE.planner.bed;
   let msg;
-  const nap=p.nap||s.sleepDuration>0;
-  if(p.min<(nap?10:30))msg=t('slp-short');   // a short nap is a nap; half an hour in bed at night is not a night
+  const nap=p.nap||s.sleepDuration>0||p.min<30;   // half an hour in bed at night is not a night: it is a nap
+  if(p.min<10)msg=t('slp-short');
   else if(nap){   // by day, or with the night already written
     const v=(s.napDuration||0)+p.min;
     if(overDayLimit('nap',v))msg=t('dur-day-max');else{s.napDuration=v;msg=t('slp-nap').replace('{d}',fmtDur(p.min));}

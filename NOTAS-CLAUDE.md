@@ -263,5 +263,5 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - `times` en una tarea que se cuenta: una hora por vez (hasta 12). `r.time` siempre es la de la siguiente que falta (`doseSync`), así lista, calendario y avisos la siguen solos.
 - El cuadrito suma de una en una (hasta 30); con cuentas grandes (pasos) termina la tarea.
 - «Cada hora» ya no se ofrece al crear; las tareas que ya lo usan siguen igual y se pueden editar.
-- `stoic-push` solo avisa de la siguiente que falta: si la primera no se marca, la segunda no avisa.
-- Dormir: siesta desde 10 min, noche desde 30.
+- `stoic-push` (`hoursOf`) avisa cada hora de `times` que falte, aunque la anterior no se haya marcado.
+- Dormir: menos de 10 min no se anota; de noche, entre 10 y 30 min cuenta como siesta.

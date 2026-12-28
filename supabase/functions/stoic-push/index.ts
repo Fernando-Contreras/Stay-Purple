@@ -55,6 +55,15 @@ function localNow(tz: string) {
   };
 }
 
+// The hours a task has to announce today. A task counted with an hour for each (doses) announces every one
+// not taken yet, so forgetting to tick the first does not silence the second; `time` alone is only the next.
+function hoursOf(r: any, date: string): string[] {
+  if (!Array.isArray(r.times) || !r.times.length || !(r.countTo > 0) || r.repeat?.unit === "hour") return [r.time];
+  const c = r.tally;
+  const fresh = !c || (r.repeat && c.d !== date && (r.repeat.unit === "day" || c.n >= r.countTo));
+  return r.times.slice(fresh ? 0 : Math.floor(c.n || 0));
+}
+
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-cron-secret",
@@ -125,8 +134,10 @@ Deno.serve(async (req) => {
     const { data: sent } = await sb.from("push_sent").select("key").eq("user_id", uid).gte("sent_at", since);
     const sentSet = new Set((sent ?? []).map((s: any) => s.key));
 
-    const due = reminders.filter((r) => {
-      if (r.done || r.due !== date || !/^\d{1,2}:\d{2}$/.test(r.time || "")) return false;
+    const turns = reminders.filter((r) => !r.done && r.due === date)
+      .flatMap((r) => hoursOf(r, date).map((time) => ({ ...r, time })));
+    const due = turns.filter((r) => {
+      if (!/^\d{1,2}:\d{2}$/.test(r.time || "")) return false;
       const [h, m] = r.time.split(":").map(Number);
       const at = h * 60 + m;
       return at <= min && min - at <= WINDOW_MIN && !sentSet.has(`${r.id}|${r.due}|${r.time}`);
@@ -137,7 +148,7 @@ Deno.serve(async (req) => {
       const payload = JSON.stringify({
         title: `🕐 ${r.time}`,
         body: String(r.title || "").slice(0, 160),
-        tag: `stoic-${r.id}`,
+        tag: r.times ? `stoic-${r.id}-${r.time}` : `stoic-${r.id}`,
         url: "./",
       });
       let delivered = 0;
