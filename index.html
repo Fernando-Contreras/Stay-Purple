@@ -143,10 +143,12 @@ body.scrolled .tabbar::before{opacity:1}
 .help-q.new{color:var(--ac);border-color:var(--acb)}
 .help-q.new::before{content:'';position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
 .ga-mark{flex-shrink:0;font-size:18px;line-height:1.2}
-.title-hint{display:block;margin:6px auto 8px;padding:7px 14px;border-radius:99px;border:1px solid var(--acb);background:var(--acd);color:var(--ac);font-size:14px;font-weight:600;max-width:100%}
-.title-hint span{display:inline-block;font-size:20px;animation:tutUp 1s ease-in-out infinite}
+.title-hint{display:block;margin:2px auto 6px;padding:2px 10px;border:0;background:none;color:var(--ac);font-size:13px;font-weight:600}
 body.light:not(.purple-day) .title-hint{color:#7a5a00}
-@media(prefers-reduced-motion:reduce){.title-hint span{animation:none}}
+/* No left or top: it falls right after the name's last letter, wherever that is, and takes no room. The finger comes from the upper right. */
+.title-hand{position:absolute;margin:-.26em 0 0 -.34em;font-size:.95em;line-height:1;letter-spacing:0;pointer-events:none;text-shadow:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));transform:rotate(45deg);animation:titleTap 1.6s ease-in-out infinite}
+@keyframes titleTap{0%,55%,100%{transform:translate(.22em,-.22em) rotate(45deg)}22%{transform:translate(0,0) rotate(45deg) scale(.86)}34%{transform:translate(.05em,-.05em) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.title-hand{animation:none}}
 /* The purple day is one and the same over a black page and a white one: a pale lilac under white cards
    hardly showed, and was not the same prize. So the light theme goes dark for it, text and all. */
 /* Purple is earned: on a purple day every surface takes the same soft tint, over a glow that drifts very
@@ -2634,7 +2636,7 @@ function todayKey(){
 /* ═══ TRANSLATIONS i18n ═══ */
 const T={
 en:{
-  'title-hint':'Tap the name: 🇲🇽 ES, light mode and rules','lang-btn':'🇲🇽 ES','snd-on':'🔊 Sounds','snd-off':'🔇 Sound off','Auto-saved':'Saved','Synced':'☁️ Synced','Local':'💾 Local',
+  'title-hint':'Tap for settings','lang-btn':'🇲🇽 ES','snd-on':'🔊 Sounds','snd-off':'🔇 Sound off','Auto-saved':'Saved','Synced':'☁️ Synced','Local':'💾 Local',
   'sync-broken':'⚠️ NOT SYNCING — this browser only','sync-fix':'Log out and back in to reconnect',
   'sync-held':'🛑 UPLOAD ON HOLD — this device looks out of date','sync-held-fix':'This device has fewer days than the cloud, so uploading was stopped to protect your data. Open this panel and use Download from cloud to get the good copy.',
   'push-warn':'You are about to REPLACE the cloud with what is in this browser.\n\nThis browser: {local} days\nCloud: {cloud} days\n\nThe cloud has more. Continue anyway?',
@@ -3026,7 +3028,7 @@ en:{
   'ej-dur':'e.g. 2h30m',
 },
 es:{
-  'title-hint':'Toca el nombre: 🇺🇸 EN, modo claro y reglas','lang-btn':'🇺🇸 EN','snd-on':'🔊 Sonidos','snd-off':'🔇 Sin sonido','Auto-saved':'Guardado','Synced':'☁️ Sincronizado','Local':'💾 Local',
+  'title-hint':'Toca para ver ajustes','lang-btn':'🇺🇸 EN','snd-on':'🔊 Sonidos','snd-off':'🔇 Sin sonido','Auto-saved':'Guardado','Synced':'☁️ Sincronizado','Local':'💾 Local',
   'sync-broken':'⚠️ SIN SINCRONIZAR — solo en este navegador','sync-fix':'Cierra sesión y vuelve a entrar para reconectar',
   'sync-held':'🛑 SUBIDA DETENIDA — este dispositivo se ve desactualizado','sync-held-fix':'Este dispositivo tiene menos días que la nube, así que se detuvo la subida para proteger tus datos. Abre este panel y usa Descargar de la nube para bajar la copia buena.',
   'push-warn':'Estás a punto de REEMPLAZAR la nube con lo que hay en este navegador.\n\nEste navegador: {local} días\nNube: {cloud} días\n\nLa nube tiene más. ¿Continuar de todos modos?',
@@ -14231,8 +14233,8 @@ function renderApp(){
   /* New people did not find the language: it lives behind the title, which does not look like a button.
      Whether they did the tutorial or skipped it, a hand points at it until it is pressed once. */
   if(titleHintOn()){
-    const h=bt('title-hint',' '+t('title-hint'),()=>hdr.querySelector('#stoic-title').click());h.prepend(sp('','👆'));
-    hdr.querySelector('#stoic-title').after(h);
+    const ti=hdr.querySelector('#stoic-title'),hand=sp('title-hand','👇');hand.setAttribute('aria-hidden','true');ti.appendChild(hand);
+    ti.after(bt('title-hint',t('title-hint'),()=>ti.click()));
   }
   // Light/dark, language and the tutorial live in the title's window (see renderRules).
   hdr.querySelector('#stoic-title').dataset.tut='title-btn';
