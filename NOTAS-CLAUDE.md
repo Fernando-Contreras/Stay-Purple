@@ -265,3 +265,9 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - «Cada hora» ya no se ofrece al crear; las tareas que ya lo usan siguen igual y se pueden editar.
 - `stoic-push` (`hoursOf`) avisa cada hora de `times` que falte, aunque la anterior no se haya marcado.
 - Dormir: menos de 10 min no se anota; de noche, entre 10 y 30 min cuenta como siesta.
+
+## Reiniciar y la nube (2026-12-28, le paso a Jo)
+- «Reiniciar» se anota en `planner._wiped` («hora|cuenta»). La nube puede encogerse por eso, y el otro aparato suelta lo de antes (`dropBeforeWipe`) y conserva lo creado despues. Antes el seguro `would-shrink` detenia la subida para siempre.
+- Un invitado que reinicia NO lleva la marca: si no, al entrar vaciaria su cuenta.
+- Restaurar un respaldo o un archivo conserva la marca que ya habia. Si se pierde, la nube borraria lo restaurado.
+- El dia del reinicio no hay respaldo automatico (`wipedToday`): taparia el bueno de ese dia.

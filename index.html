@@ -4816,15 +4816,45 @@ function mergeClosedDay(le,re,bt){
   out._ts=CLOCK.now();
   return out;
 }
+/* ── "Reset" and the cloud ──
+   Emptying the app looked like lost days to the guard in _pushNow (would-shrink), so nothing that device did
+   afterwards went up, and the other device brought the old days back. The reset is now written down in the
+   planner (_wiped, 'time|account'): the cloud is allowed to shrink, and a device that still holds what was
+   there before lets go of it. Only for a signed-in account: a guest who resets and then signs in must not
+   empty the account. */
+function wipeAt(p){const m=/^(\d+)\|(.+)$/.exec(p&&p._wiped||'');return m&&m[2]===SB.userId()?+m[1]:0;}
+const wipeDay=at=>new Date(at).toLocaleDateString('en-CA',{timeZone:appTZ()});
+// No automatic backup the day of a reset: it would go over the good one of that same day.
+function wipedToday(){const at=wipeAt(STATE.planner);return !!at&&wipeDay(at)===todayKey();}
+const blankDay=()=>({completed:0,target:0,morningCompleted:false,flagCompleted:false,pomodoros:0,penalties:[],
+  sleep:{sleepDuration:0,napDuration:0,sleptEarly:false,earlyBedStreak:0},work:{workDuration:0},_manual:{}});
+const blankPomo=()=>({focus:25,brk:5,longBrk:15,cycle:4,running:false,phase:'focus',startedAt:0,elapsed:0,doneInCycle:0,minutesToday:0,day:''});
+// The account was reset from another device: what is here from before goes; what was made after it stays.
+function dropBeforeWipe(mark,at){
+  rescueSnapshot('before-wipe');
+  const day=wipeDay(at),P=STATE.planner||{},born=x=>(x.created||0)>at;
+  STATE.history=(STATE.history||[]).filter(d=>d.date>day);
+  if(!((STATE.today&&STATE.today._date||'')>day))STATE.today={...blankDay(),_date:STATE.today&&STATE.today._date||todayKey(),_ts:0};
+  STATE.diary=Object.fromEntries(Object.entries(STATE.diary||{}).filter(([k])=>k>day));
+  STATE.streakOverrides={};
+  STATE.planner={reminders:(P.reminders||[]).filter(born),goals:(P.goals||[]).filter(born),log:[],bin:[],collapsed:{},_ts:0,_wiped:mark};
+  STATE.pomo=blankPomo();_goalDayMap=null;
+  [K_CLOSED,'st_milestones','st_flame','st_flagfx'].forEach(k=>localStorage.removeItem(k));
+  S.set(K.HIST,STATE.history);S.set(K.TODAY,STATE.today);S.set(K.DIARY,STATE.diary);S.set(K.STREAK_OVR,STATE.streakOverrides);
+  S.set(K.PLANNER,STATE.planner);S.set('st_pomo',STATE.pomo);
+}
 function applyRemote(remote){
   if(!remote) return false;
   if(PRAC)return SB._later();
-  const B=syncBase();
+  let B=syncBase();
   /* A copy older than one this device already settled with is a reply that
      crossed our own write on the way: nothing in it is news, and merging it
      would bring back what was just deleted. */
   if(B&&(remote.saved_at||0)<(B.at||0))return false;
   let changed=false,todayChanged=false;
+  const wHere=wipeAt(STATE.planner),wThere=wipeAt(remote.planner);
+  if(wHere>wThere){SB.cloudDays=0;markUnsent(true);return false;}   // reset here and the cloud does not know yet: ours goes over it
+  if(wThere>wHere){dropBeforeWipe(remote.planner._wiped,wThere);B=null;changed=todayChanged=true;}
   // Before anything else, whose clock: it decides which day each copy is.
   if(_isObj(remote.today)){const was=appTZ();adoptTZ(remote.today);if(was!==appTZ())changed=todayChanged=true;}
   const remoteSavedAt=remote.saved_at||0;
@@ -13773,7 +13803,7 @@ async function finishLogin(){
     SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
     // Save daily backup on login (once per day) — only mark done if it truly succeeded
     const _bkKey='st_last_backup';
-    if(localStorage.getItem(_bkKey)!==todayKey()){
+    if(localStorage.getItem(_bkKey)!==todayKey()&&!wipedToday()){
       SB.saveBackup(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).then(ok=>{
         if(ok) localStorage.setItem(_bkKey,todayKey());
       }).catch(()=>{});
@@ -14588,7 +14618,10 @@ function renderDangerZone(){
       // of two states rather than the file.
       // Only those keys are cleared and written: the session on this device stays, and tokens inside an
       // older file are ignored.
-      BACKUP_KEYS.forEach(k=>{try{localStorage.removeItem(k);if(typeof dump[k]==='string')localStorage.setItem(k,dump[k]);}catch{}});
+      const mark=(STATE.planner||{})._wiped;
+    BACKUP_KEYS.forEach(k=>{try{localStorage.removeItem(k);if(typeof dump[k]==='string')localStorage.setItem(k,dump[k]);}catch{}});
+    // A reset already known stays known, or the cloud would empty what was just brought back.
+    try{const p=JSON.parse(localStorage.getItem('st_planner')||'null');if(p){if(mark)p._wiped=mark;else delete p._wiped;localStorage.setItem('st_planner',JSON.stringify(p));}}catch{}
       // The reload right after used to pull from the cloud and merge those days
       // straight back in, quietly undoing the restore. This flag tells the next
       // boot that this file is the truth: push it up instead of pulling down.
@@ -18803,16 +18836,17 @@ function renderRewardsModal(){
 function wipeEverything(){
   const tk=todayKey();
   STATE.history=[];
-  STATE.today={completed:0,target:0,morningCompleted:false,flagCompleted:false,pomodoros:0,penalties:[],
-    sleep:{sleepDuration:0,napDuration:0,sleptEarly:false,earlyBedStreak:0},work:{workDuration:0},_date:tk,_manual:{}};
+  STATE.today={...blankDay(),_date:tk};
   STATE.diary={};
   STATE.streakOverrides={};
-  STATE.planner={reminders:[],goals:[],log:[],bin:[],collapsed:{},_ts:CLOCK.now()};
+  const uid=STATE.authed&&SB.userId();
+  STATE.planner={reminders:[],goals:[],log:[],bin:[],collapsed:{},_ts:CLOCK.now(),...(uid?{_wiped:CLOCK.now()+'|'+uid}:{})};
+  if(uid)SB.cloudDays=0;   // not lost days: see wipeAt
   localStorage.removeItem(K_CLOSED);
-  STATE.pomo={focus:25,brk:5,longBrk:15,cycle:4,running:false,phase:'focus',startedAt:0,elapsed:0,doneInCycle:0,minutesToday:0,day:''};
+  STATE.pomo=blankPomo();
   STATE.calSel=null;STATE.calYM=null;STATE.scoreYM=null;STATE.histDay=null;STATE.diaryFold={};
   STATE.selected=[];STATE.selecting=false;STATE.bulkUndo=null;
-  [K.TODAY,K.HIST,K.DIARY,K.STREAK_OVR,K.PLANNER,'st_pomo','st_milestones','st_flame','st_flagfx','st_last_backup']
+  [K.TODAY,K.HIST,K.DIARY,K.STREAK_OVR,K.PLANNER,'st_pomo','st_milestones','st_flame','st_flagfx']
     .forEach(k=>localStorage.removeItem(k));
   commit();savePlanner();
 }
@@ -18893,7 +18927,9 @@ function renderRestoreModal(){
       // The task list rides in backups now, so a restore brings it back too.
       if(bk.planner&&typeof bk.planner==='object'){
         const{pomo:_p,...rest}=bk.planner;
+        const mark=(STATE.planner||{})._wiped;   // a reset already known stays known, or it would empty what is being restored
         STATE.planner={reminders:[],...rest};
+        if(mark)STATE.planner._wiped=mark;else delete STATE.planner._wiped;
         S.set(K.PLANNER,STATE.planner);
       }
       S.set(K.HIST,STATE.history);S.set(K.TODAY,STATE.today);
@@ -19140,6 +19176,7 @@ function renderSyncPanel(){
         if(remote.today) STATE.today={...STATE.today,...remote.today};
         if(remote.diary) STATE.diary=remote.diary;
         if(remote.streak_overrides) STATE.streakOverrides=remote.streak_overrides;
+        if(wipeAt(STATE.planner)!==wipeAt(remote.planner)&&_isObj(remote.planner)){const{pomo:_p,...rest}=remote.planner;STATE.planner={reminders:[],...rest};S.set(K.PLANNER,STATE.planner);}
         S.set(K.HIST,STATE.history);S.set(K.TODAY,STATE.today);
         S.set(K.DIARY,STATE.diary);S.set(K.STREAK_OVR,STATE.streakOverrides);
         storeSyncBase(syncBaseOf({...remote,user_id:SB.userId()}));
@@ -19404,7 +19441,7 @@ function bootSynced(){
         applyRemote(remote);
         // Save a daily backup on first boot of each day (if logged in) — only mark done if it truly succeeded
         const _bkKey='st_last_backup';
-        if(localStorage.getItem(_bkKey)!==todayKey()){
+        if(localStorage.getItem(_bkKey)!==todayKey()&&!wipedToday()){
           SB.saveBackup(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).then(ok=>{
             if(ok) localStorage.setItem(_bkKey,todayKey());
           }).catch(()=>{});
@@ -19423,7 +19460,7 @@ function bootSynced(){
 setInterval(()=>{
   if(!STATE.authed||!SB.init())return;
   const key='st_last_backup';
-  if(localStorage.getItem(key)===todayKey())return;
+  if(localStorage.getItem(key)===todayKey()||wipedToday())return;
   SB.saveBackup(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides)
     .then(ok=>{if(ok)localStorage.setItem(key,todayKey());}).catch(()=>{});
 },10*60*1000);
@@ -19597,7 +19634,7 @@ function checkDayRollover(){
   closeDayIfOver();
   SB.push(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
   // Auto-save daily backup at midnight
-  SB.saveBackup(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
+  if(!wipedToday())SB.saveBackup(STATE.history,STATE.today,STATE.diary,STATE.streakOverrides).catch(()=>{});
   render();
 }
 setInterval(()=>{
