@@ -278,3 +278,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - `durBox` = caja que muestra y cambia una duración, sin botón Guardar. En Dormí, «8» son 8 horas.
 - `parseDur` acepta espacios, mayúsculas, coma y 7:15.
 - Juan pide la app simple: nada de párrafos de ayuda en las tarjetas; eso vive en Reglas y tutorial.
+- «Despierto» no se guarda: es cama menos dormido (`awakeOf`). ☀️ descuenta 10 min solo (`FALL_ASLEEP`); las siestas no.
