@@ -271,3 +271,10 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Un invitado que reinicia NO lleva la marca: si no, al entrar vaciaria su cuenta.
 - Restaurar un respaldo o un archivo conserva la marca que ya habia. Si se pierde, la nube borraria lo restaurado.
 - El dia del reinicio no hay respaldo automatico (`wipedToday`): taparia el bueno de ese dia.
+
+## Trabajo por horas y pantallas más compactas (2026-12-28)
+- ▶ guarda `planner.workOn {at}` (se empieza en un aparato y se termina en otro); más de 14 h (`WORK_MAX`) = se olvidó y no cuenta. ⏹ o las dos horas a mano pasan por `workClose` → `workAdd`; la entrada lleva `from`/`to`.
+- `workClose` descuenta el tiempo cronometrado con 👔💼 en ese tramo, porque ya viene en `work.auto`.
+- `durBox` = caja que muestra y cambia una duración, sin botón Guardar. En Dormí, «8» son 8 horas.
+- `parseDur` acepta espacios, mayúsculas, coma y 7:15.
+- Juan pide la app simple: nada de párrafos de ayuda en las tarjetas; eso vive en Reglas y tutorial.
