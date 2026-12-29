@@ -273,7 +273,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - El dia del reinicio no hay respaldo automatico (`wipedToday`): taparia el bueno de ese dia.
 
 ## Trabajo por horas y pantallas más compactas (2026-12-28)
-- ▶ guarda `planner.workOn {at}` (se empieza en un aparato y se termina en otro); más de 14 h (`WORK_MAX`) = se olvidó y no cuenta. ⏹ o las dos horas a mano pasan por `workClose` → `workAdd`; la entrada lleva `from`/`to`.
+- Sin botón ▶/⏹ (Juan, 2026-12-29: repetía el ⏱ de las tareas). «Empecé» guarda `planner.workOn {at}` (se escribe en un aparato y se cierra en otro); más de 14 h (`WORK_MAX`) = se olvidó y no cuenta. Las dos horas pasan por `workClose` → `workAdd`; la entrada lleva `from`/`to`.
 - `workClose` descuenta el tiempo cronometrado con 👔💼 en ese tramo, porque ya viene en `work.auto`.
 - `durBox` = caja que muestra y cambia una duración, sin botón Guardar. En Dormí, «8» son 8 horas.
 - `parseDur` acepta espacios, mayúsculas, coma y 7:15.

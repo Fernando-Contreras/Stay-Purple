@@ -87,7 +87,7 @@ Los textos de cada paso salen de las claves `tr-*`, `tut2-*`, `tut3-*`, `tour-*`
 - Prueba desde la nube (sin la PC de Juan) hecha el 2026-12-09: la app cargó sin errores y este cambio se subió desde la nube.
 
 - 💼 Trabajo automático: el tag de arranque `👔💼` marca tareas de trabajo. El tiempo cronometrado en ellas (`timeLog`, `workAutoMin`) se suma solo al Trabajo del día; a mano se pueden agregar varias entradas (`work.ents`, cada una con ✕). `workDuration` = entradas + cronómetro. Solo el día de hoy se recalcula solo; los días cerrados quedan como se guardaron. Tutorial de Puntaje (`tr-work`), reglas y hint del tag actualizados.
-- 💼 Trabajo por horas: ▶ Empezar / ⏹ Terminar, o escribir «Empecé» y «Terminé», o solo las horas. Varios tramos se suman. Lo cronometrado con `👔💼` dentro del tramo no se paga doble.
+- 💼 Trabajo por horas: escribir «Empecé» y «Terminé», o solo las horas (sin botón ▶/⏹ desde 2026-12-29: para eso está el ⏱ de una tarea). Varios tramos se suman. Lo cronometrado con `👔💼` dentro del tramo no se paga doble.
 - 😴 Sueño: Temprano y Tarde van juntos con su hora (<11pm, >1am) y un solo ✏️ para cambiarlas.
 - Tareas: «＋ nota» y «＋ subtarea» van en el renglón de la fecha.
 
