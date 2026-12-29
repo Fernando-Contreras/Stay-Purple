@@ -279,3 +279,5 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - `parseDur` acepta espacios, mayúsculas, coma y 7:15.
 - Juan pide la app simple: nada de párrafos de ayuda en las tarjetas; eso vive en Reglas y tutorial.
 - «Despierto» no se guarda: es cama menos dormido (`awakeOf`). ☀️ descuenta 10 min solo (`FALL_ASLEEP`); las siestas no.
+- Textos (2026-12-29): una frase por nota, casi siempre menos de 75 letras; el detalle va en Reglas. Los avisos de borrar o reemplazar datos sí dicen todo lo que se pierde.
+- Tareas que se cuentan hasta 30: sin − ni + (el cuadrito suma, el número se toca para corregir). Con más de 30 siguen − y +.
