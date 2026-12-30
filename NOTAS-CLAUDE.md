@@ -288,3 +288,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Trabajo sin contar doble (2026-12-29): los tramos escritos guardan `a`/`b` (ms) en `work.ents`. `workClose` descuenta lo ya cronometrado o ya escrito; `workAutoMin` descuenta el cronómetro que se paró después de escribir el tramo. Si todo ya estaba, dice «Ya estaba contado».
 - Día morado: suena `SFX.purple` (desde `purpleMoment`); espera a que acabe el sonido de la bandera o medalla (`_sndTill`).
 - Barra de pestañas en compu: cápsula flotante (`top:10px`) con un desvanecido detrás, sin banda. En cel sigue abajo.
+- Calendario del día: la dosis que sigue es el bloque normal; las demás horas de `times` salen tenues, también en días por venir.

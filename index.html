@@ -2970,7 +2970,7 @@ en:{
   'wk-late':'Overdue now','wk-opengoals':'Open goals',
   'wk-note':'Your last 7 days against the 7 before.',
   'cal-to-cal':'Day calendar','cal-to-timer':'Back to the timer','cal-today':'Today',
-  'cal-ghost':'next time for a task that repeats every few hours','cal-open':'Open the day calendar','cal-title':'Day calendar',
+  'cal-ghost':'still to come','cal-open':'Open the day calendar','cal-title':'Day calendar',
   'sw-title':'Stopwatch','sw-today':'today','sw-jump-title':'View the logged time, in Stats',
   'sw-to-pomo':'Back to the pomodoro','sw-to-sw':'Stopwatch: time a task, then add it to one',
   'sw-resume':'Resume','sw-add':'➕ Add to a task',
@@ -3362,7 +3362,7 @@ es:{
   'wk-late':'Atrasadas ahora','wk-opengoals':'Metas abiertas',
   'wk-note':'Tus últimos 7 días contra los 7 anteriores.',
   'cal-to-cal':'Calendario del día','cal-to-timer':'Volver al temporizador','cal-today':'Hoy',
-  'cal-ghost':'siguiente vuelta de una tarea que se repite cada tantas horas','cal-open':'Abrir el calendario del día','cal-title':'Calendario del día',
+  'cal-ghost':'todavía falta','cal-open':'Abrir el calendario del día','cal-title':'Calendario del día',
   'sw-title':'Cronómetro','sw-today':'hoy','sw-jump-title':'Ver el tiempo registrado, en Estadísticas',
   'sw-to-pomo':'Volver al pomodoro','sw-to-sw':'Cronómetro: mide el tiempo de una tarea y súmalo a ella',
   'sw-resume':'Continuar','sw-add':'➕ Añadir a una tarea',
@@ -10802,14 +10802,14 @@ let _calStaysOpen=false;   // set by render(): the window was already on screen
    walked back, one step at a time, for as long as the window stays open. */
 let _calUndo=[];
 function calRemember(list){
-  _calUndo.push(list.map(r=>({id:r.id,time:r.time||'',calDur:r.calDur,calAuto:r.calAuto,calLen:r.calLen})));
+  _calUndo.push(list.map(r=>({id:r.id,time:r.time||'',calDur:r.calDur,calAuto:r.calAuto,calLen:r.calLen,times:r.times})));
   if(_calUndo.length>30)_calUndo.shift();
 }
 function calUndoLast(){
   const last=_calUndo.pop();if(!last)return;
   last.forEach(x=>{
     const r=reminders().find(y=>y.id===x.id);
-    if(r){r.time=x.time;['calDur','calAuto','calLen'].forEach(k=>{if(x[k]===undefined)delete r[k];else r[k]=x[k];});r._ts=CLOCK.now();}
+    if(r){r.time=x.time;['calDur','calAuto','calLen','times'].forEach(k=>{if(x[k]===undefined)delete r[k];else r[k]=x[k];});r._ts=CLOCK.now();}
   });
   savePlanner();render();
 }
@@ -11281,6 +11281,25 @@ function renderPomoCalendar(){
       ev.push({r,s,e:Math.min(24*60,s+d),d,ghost:true});
       timedAll.push({id:r.id,time:calFmt(s),calDur:r.calDur,calLen:r.calLen,ghost:true});   // taken for Lay out, too
     }
+  });
+  /* The same for doses: the block is the next one to take, and the hours after it are faint. On a day ahead
+     that will have a turn of it, all of them are. */
+  reminders().forEach(r=>{
+    if(r.done||!r.due||!r.times||!r.times.length||!counted(r)||!passes(r))return;
+    let hs;
+    if(timed.includes(r))hs=r.times.filter(h=>h>r.time);
+    else{
+      if(day<=tk||day<r.due)return;
+      let d=r.due;
+      for(let n=0;r.repeat&&d<day&&n<800;n++){const x=advanceDue(d,r.repeat,d<tk?tk:d).due;if(x<=d)break;d=x;}
+      if(d!==day)return;
+      hs=r.times;
+    }
+    hs.forEach(h=>{
+      const s=calMin(h),d=calDurOf(r);
+      ev.push({r,s,e:Math.min(24*60,s+d),d,ghost:true});
+      timedAll.push({id:r.id,time:h,calDur:r.calDur,calLen:r.calLen,ghost:true});
+    });
   });
   ev.sort((a,b)=>a.s-b.s);
   let grp=null;
