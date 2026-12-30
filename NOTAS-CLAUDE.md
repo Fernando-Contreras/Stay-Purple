@@ -254,6 +254,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - La racha 🔥 del círculo = días seguidos en verde o morado (`colorRuns.green` + hoy); la vacación se salta. Se escribe con palabras, no solo «🔥 10»: Juan no sabía qué era.
 - Antes de entrar se dice que todos ven a todos y que cualquiera puede invitar (`cir-see`, `cir-private`, `cir-link`).
 - Medallas en el círculo (Juan, 2026-12-29): en la misma línea del nombre, antes del 10/34; en celular solo las 2 más altas. Se comparten cuántas por nivel (`circle_members.medals`, `p_medals`), nunca de qué, y sin contar las de «sin…». El puntito es el color del día, no «en línea» (Juan prefirió dejarlo así).
+- La invitación pregunta «Want to be my accountability buddy?» / «¿Quieres ser mi cómplice de hábitos?» (Juan, 2026-12-29). «Cómplice» sirve para cualquier persona; no traducir como «compañero de responsabilidad».
 - La stoa de cada quien va después del 10/34 (Juan, 2026-12-29), con `stoaOf`: sale de color, hechas y total, que ya se compartían. Vacía no pinta nada, pero guarda su lugar.
 - Un día en rojo todavía en curso se comparte gris (`none`), a propósito: sin pena ni competencia. Un círculo por persona, 8 máximo.
 - Las cuentas borradas se llevan lo suyo solas (`on delete cascade`).
