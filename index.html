@@ -2773,7 +2773,7 @@ en:{
   'sync-title':'☁ Cloud Sync — Supabase','logged-in':'✅ Logged in — sync is active.',
   'pick-clear':'Clear','pick-ok':'OK','pick-h':'Hour','pick-m':'Minutes',
   'pull-cloud':'Download from cloud','push-cloud':'Save to cloud',
-  'add-later':'📅 It will show up on {d}.','add-later-rep':'📅 It starts on {d}.\n{r}','add-saved':'Saved for {d} ✓','log-out':'Log out',
+  'someday':'💭 Someday','someday-how':'Without a date it does not count until you give it one.','someday-saved':'💭 Saved for someday ✓ Find it under All.','someday-kids':'Its {n} subtasks wait too.','add-later':'📅 It will show up on {d}.','add-later-rep':'📅 It starts on {d}.\n{r}','add-saved':'Saved for {d} ✓','log-out':'Log out',
   'email-lbl':'Email','pass-lbl':'Password','log-in':'Log In','sign-up':'Sign Up',
   'create-acct':'Create Account','guest-btn':'👀 Try it without an account',
   'google-btn':'Continue with Google','or-email':'or with your email',
@@ -3165,7 +3165,7 @@ es:{
   'sync-title':'☁ Sincronización — Supabase','logged-in':'✅ Sesión activa — sincronizando.',
   'pick-clear':'Quitar','pick-ok':'Listo','pick-h':'Hora','pick-m':'Minutos',
   'pull-cloud':'Descargar de la nube','push-cloud':'Guardar en la nube',
-  'add-later':'📅 Te va a salir el {d}.','add-later-rep':'📅 Empieza el {d}.\n{r}','add-saved':'Guardado para el {d} ✓','log-out':'Cerrar sesión',
+  'someday':'💭 Algún día','someday-how':'Sin fecha no cuenta hasta que le pongas una.','someday-saved':'💭 Guardada para algún día ✓ Está en Todos.','someday-kids':'Sus {n} subtareas también esperan.','add-later':'📅 Te va a salir el {d}.','add-later-rep':'📅 Empieza el {d}.\n{r}','add-saved':'Guardado para el {d} ✓','log-out':'Cerrar sesión',
   'email-lbl':'Correo','pass-lbl':'Contraseña','log-in':'Iniciar sesión','sign-up':'Registrarse',
   'create-acct':'Crear cuenta','guest-btn':'👀 Probar sin cuenta',
   'google-btn':'Continuar con Google','or-email':'o con tu correo',
@@ -5337,7 +5337,12 @@ function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 /* A date with the year left off, written the way the language writes it:
    month first in English, day first in Spanish. 08/19 and 19/08 are the same
    Tuesday, and only one of them reads as a date to the person looking. */
+/* 💭 A task left without a date: a project for one day. It holds a date that never comes, so everything that
+   asks "is it due?" already says no: it does not count, is not late, does not alert, and shows under All. */
+const SOMEDAY='9999-12-31';
+const sayDue=d=>d===SOMEDAY?t('someday'):d;
 function fmtShort(dateStr){
+  if(dateStr===SOMEDAY)return t('someday');
   if(!dateStr)return'';
   const[,m,d]=dateStr.split('-');
   return STATE.lang==='es'?`${d}/${m}`:`${m}/${d}`;
@@ -5585,7 +5590,7 @@ function viewOrder(){
   const hour=(a,b)=>(a.time||'99').localeCompare(b.time||'99');
   return{
     'date-asc':(a,b)=>a.due===b.due?(hour(a,b)||quadRank(a)-quadRank(b)):a.due.localeCompare(b.due),
-    'date-desc':(a,b)=>a.due===b.due?((b.time||'').localeCompare(a.time||'')||quadRank(a)-quadRank(b)):b.due.localeCompare(a.due),
+    'date-desc':(a,b)=>a.due===b.due?((b.time||'').localeCompare(a.time||'')||quadRank(a)-quadRank(b)):(a.due===SOMEDAY)-(b.due===SOMEDAY)||b.due.localeCompare(a.due),
     'prio':(a,b)=>quadRank(a)-quadRank(b)||a.due.localeCompare(b.due)||hour(a,b),
     // numeric:true so hand-numbered titles read 1, 2, 10 rather than 1, 10, 2,
     // and sensitivity:'base' so accents and case do not split the order.
@@ -6141,6 +6146,15 @@ function tallyEl(r,rd,small,going){
   num.textContent=N(n)+'/'+N(r.countTo)+(small?'':what)+(n>r.countTo?' 🎉':'');if(n>=r.countTo)num.style.color='var(--cg)';w.appendChild(num);
   if(!few)w.appendChild(mk('＋',t('cnt-more'),()=>ask(t('cnt-add'),'',v=>set(n+v))));
   return w;
+}
+// 💭 beside the date: takes it off, and says what that means while there is none.
+function somedayBtn(di){
+  let rep='';
+  const say=dv('xs dim mt4 noempty'),show=()=>{say.textContent=di.value||rep?'':t('someday-how');btn.style.display=di.value&&!rep?'':'none';};
+  const btn=bt('btn-ghost btn-xs',t('someday'),()=>{di.value='';['input','change'].forEach(n=>di.dispatchEvent(new Event(n,{bubbles:true})));});
+  btn.type='button';btn.dataset.someday='1';
+  ['input','change'].forEach(n=>di.addEventListener(n,show));show();
+  return{btn,say,rep(v){rep=v;show();}};   // what repeats is never for one day: it starts today
 }
 function countFields(r,ri,ni,hi){
   const el=dv('mt8'),row=dv('row gap6'),say=dv('xs dim mt4');row.style.cssText+=';align-items:center;flex-wrap:wrap';el.dataset.tut='add-count';
@@ -8721,7 +8735,7 @@ function renderPlanner(){
      is on screen) folded today and every other future day into one number
      that had nothing to do with what "más adelante" actually asked. */
   const hidden=peek>0
-    ? open.filter(r=>r.due>viewDate&&passesTags(tagsOf(r))).length
+    ? open.filter(r=>r.due>viewDate&&r.due!==SOMEDAY&&passesTags(tagsOf(r))).length
     : open.length-shownIds.size;
   /* Split out of that same tally whatever is missing purely because its hour
      has not arrived yet, so the count next to the tag filter or "más
@@ -8963,7 +8977,7 @@ function renderPlanner(){
         const tt=sp('sm',x.title);tt.style.color='var(--t3)';tt.style.textDecoration='line-through';
         mid.appendChild(tt);
         const meta=[`✓ ${x.date}`];
-        if(x.due&&x.due!==x.date)meta.push(`${t('rem-was-due')} ${x.due}`);
+        if(x.due&&x.due!==x.date&&x.due!==SOMEDAY)meta.push(`${t('rem-was-due')} ${sayDue(x.due)}`);
         if(x.repeat)meta.push(repeatLabel(x.repeat));
         normTags(x.tags).forEach(tg=>meta.push(escapeHtml(tg)));
         if(gone)meta.push(`<span class="cy">${t('rem-gone')}</span>`);
@@ -11196,7 +11210,7 @@ function renderPomoCalendar(){
   });
   const hiQ=STATE.calHiQ;
   if(hiQ&&day>=tk)reminders().forEach(r=>{
-    if(!r.done&&r.completedOn!==tk&&!r.due&&quadOf(r)===hiQ&&passes(r))untimed.push(r);
+    if(!r.done&&r.completedOn!==tk&&(!r.due||r.due===SOMEDAY)&&quadOf(r)===hiQ&&passes(r))untimed.push(r);
   });
   if(hiQ){
     const hb=dv('card2 mb8');hb.style.cssText+=';display:flex;align-items:center;gap:8px;border-color:var(--acb)';
@@ -11459,7 +11473,7 @@ function attachCalDrag(el,r,kind,day,getScroll,getGrid,tray){
            an hour now. */
         calRemember([r]);
         // One with no date yet (offered from a box of the cross) takes the day it was dropped on.
-        updateReminder(r.id,r.due?{time:calFmt(g.drop.min)}:{time:calFmt(g.drop.min),due:day});
+        updateReminder(r.id,r.due&&r.due!==SOMEDAY?{time:calFmt(g.drop.min)}:{time:calFmt(g.drop.min),due:day});
         render();
       }else if(kind==='block'){
         /* Let go anywhere off the hours and the time comes off — only the time.
@@ -11632,11 +11646,13 @@ function renderReminderEditor(r){
      took the whole width for a number three fields wide, which is the space
      this needed. */
   const r2=dv('row gap6 mt6');r2.style.flexWrap='wrap';
-  const di=ip('date','',r.due,'');di.style.cssText='flex:0 0 148px;min-width:130px';
+  const di=ip('date','',r.due===SOMEDAY?'':r.due,'');di.style.cssText='flex:0 0 148px;min-width:130px';
+  // What repeats needs a day to start from; anything else without a date waits for one.
+  const base=()=>di.value||(r.due===SOMEDAY?todayKey():r.due);
   const hi=ip('time','',r.time||'','');hi.style.cssText='flex:0 0 104px';hi.title=t('rem-time');
   // The quadrant is a tag now (🚨1️⃣ 👑2️⃣ 🤖3️⃣ 🤏🏼4️⃣), picked above with the others.
   onTags=oneQuadTag(picker);
-  r2.appendChild(di);r2.appendChild(hi);box.appendChild(r2);
+  r2.appendChild(di);r2.appendChild(hi);box.appendChild(r2);const sd=somedayBtn(di);r2.appendChild(sd.btn);box.appendChild(sd.say);
 
   /* Choosing a parent by searching. The indent arrow only reaches the row
      directly above, which is no help once sorting has put the two far apart,
@@ -11726,8 +11742,9 @@ function renderReminderEditor(r){
   const md=monthdayPicker(r.repeat&&r.repeat.doms||[]);
   wd.el.style.display=(r.repeat&&r.repeat.unit==='week')?'':'none';
   md.el.style.display=(r.repeat&&r.repeat.unit==='month')?'':'none';
-  const np=nthPicker(r.repeat,()=>di.value||r.due);
+  const np=nthPicker(r.repeat,base);
   np.show(r.repeat?r.repeat.unit:'');
+  sd.rep(ri.value);ri.addEventListener('change',()=>sd.rep(ri.value));
   ri.addEventListener('change',()=>{
     wd.el.style.display=ri.value==='week'?'':'none';
     md.el.style.display=ri.value==='month'?'':'none';
@@ -11751,11 +11768,16 @@ function renderReminderEditor(r){
         // Remember which day of the month was meant, so clamping short months
         // never drags the date down permanently.
         ...(ri.value==='month'||ri.value==='year'
-            ?{dom:new Date((di.value||r.due)+'T12:00:00').getDate()}:{})}:null;
+            ?{dom:new Date(base()+'T12:00:00').getDate()}:{})}:null;
+    const due=nth?snapNthDue(base(),rep):di.value||(rep?base():SOMEDAY);
+    // A project put off takes its open steps along, or they would still weigh on the day.
+    const kids=due===SOMEDAY&&r.due!==SOMEDAY?subtasksOf(r.id).filter(k=>!k.done&&!k.repeat&&k.due!==SOMEDAY).map(k=>[k.id,k.due]):[];
+    kids.forEach(([id])=>updateReminder(id,{due:SOMEDAY}));
+    if(kids.length)setTimeout(()=>flashToast(t('someday-kids').replace('{n}',kids.length),t('cal-undo'),()=>{kids.forEach(([id,d])=>updateReminder(id,{due:d}));render();}),0);
     updateReminder(r.id,{
       tags:picker.get(),
       // The tags carry the goal, the morning and the quadrant (see syncSpecial).
-      due:nth?snapNthDue(di.value||r.due,rep):(di.value||r.due),time:hi.value,
+      due,time:hi.value,
       // Kept whatever the flag is doing — see goalsServedBy.
       goal:picked.size?[...picked]:null,
       ...(cf.get().countTo||r.countTo?cf.get():{}),
@@ -12051,8 +12073,9 @@ function renderBulkBar(visibleIds,redraw){
       STATE.bulkNote=t('sel-repeat-done').replace('{n}',topRows.length).replace('{r}',rpi.options[rpi.selectedIndex].text);
       bulkApply(r=>{
         if(u==='none')return{repeat:null};
-        return{repeat:{unit:u,every:1,
-          ...(u==='month'||u==='year'?{dom:new Date(r.due+'T12:00:00').getDate()}:{})}};
+        const due=r.due===SOMEDAY?todayKey():r.due;   // repeating starts somewhere
+        return{due,repeat:{unit:u,every:1,
+          ...(u==='month'||u==='year'?{dom:new Date(due+'T12:00:00').getDate()}:{})}};
       },rd);
     };
     bar.appendChild(rpi);
@@ -12440,7 +12463,7 @@ function renderReminderRow(r,tk,opts){
   const timePassed=!doneToday&&r.time&&r.due===tk&&
                    (r.due+'T'+r.time)<(tk+'T'+fmtTime(appNow()));
   const dueCls=late?'cr w6':(timePassed?'cr w6':(r.due===tk?'ac w6':''));
-  meta.push(`<span class="${dueCls}">${late?t('rem-was-due')+' ':''}${r.due}${r.time?' · 🕐 '+r.time:''}</span>`);
+  meta.push(`<span class="${dueCls}">${late?t('rem-was-due')+' ':''}${sayDue(r.due)}${r.time&&r.due!==SOMEDAY?' · 🕐 '+r.time:''}</span>`);
   if(r.repeat)meta.push(repeatLabel(r.repeat));
   // Several times a day means the tally matters more than a tick.
   const n=doneCount(r,tk);
@@ -12820,7 +12843,7 @@ function renderAddModal(){
   const applyNlp=()=>{
     const p=parseWhen(ti.value);
     if(!p)return false;
-    if(p.due)di.value=p.due;
+    if(p.due){di.value=p.due;di.dispatchEvent(new Event('change',{bubbles:true}));}
     if(p.time)hi.value=p.time;
     ti.value=p.clean;
     nlp.style.display='none';
@@ -12833,6 +12856,7 @@ function renderAddModal(){
   // making you say it again in a dropdown would be asking twice.
   // (The quadrant comes as its tag, below: STATE.addQuad puts it there already.)
   row2.appendChild(di);row2.appendChild(hi);if(pf.dur)row2.appendChild(du);panel.appendChild(row2);
+  const sd=somedayBtn(di);if(!TUT.run)row2.appendChild(sd.btn);panel.appendChild(sd.say);
   const dl=document.createElement('datalist');dl.id='st-tags';
   allTags().forEach(tg=>{const o=document.createElement('option');o.value=tg;dl.appendChild(o);});
   panel.appendChild(dl);
@@ -12868,6 +12892,7 @@ function renderAddModal(){
     np.show(ri.value);
   });
   panel.appendChild(wd.el);panel.appendChild(md.el);panel.appendChild(np.el);
+  ri.addEventListener('change',()=>sd.rep(ri.value));
   const cf=countFields(null,ri,ni,hi);panel.appendChild(gate(cf.el,'tags'));
   /* With a day still to come, what will happen is said right here: that a list can be left ready
      today for a day ahead is not something one guesses. */
@@ -12883,11 +12908,11 @@ function renderAddModal(){
         // never drags the date down permanently.
         ...(ri.value==='month'||ri.value==='year'
             ?{dom:new Date((di.value||todayKey())+'T12:00:00').getDate()}:{})}:null;
-    return{rep,due:nth?snapNthDue(di.value||todayKey(),rep):(di.value||todayKey())};
+    return{rep,due:nth?snapNthDue(di.value||todayKey(),rep):di.value||(rep?todayKey():SOMEDAY)};
   };
   const showLater=()=>{
     const{rep,due}=plan();
-    later.textContent=due>todayKey()?t(rep?'add-later-rep':'add-later').replace('{d}',dayName(due)).replace('{r}',rep?repeatLabel(rep):''):'';
+    later.textContent=due>todayKey()&&due!==SOMEDAY?t(rep?'add-later-rep':'add-later').replace('{d}',dayName(due)).replace('{r}',rep?repeatLabel(rep):''):'';
   };
   // After the pickers' own handlers, which are what plan() reads.
   ['input','change','click','keyup'].forEach(ev=>panel.addEventListener(ev,showLater));showLater();
@@ -12905,7 +12930,7 @@ function renderAddModal(){
     // The task is in; the popup goes, and the list behind it shows what landed.
     _addFormDirty=null;STATE.showAddForm=false;STATE.addQuad=0;STATE.addPrefill=null;render();
     // On the list of today it would seem to have vanished.
-    if(due>todayKey()&&!TUT.run)tutToast(t('add-saved').replace('{d}',dayName(due)));
+    if(due>todayKey()&&!TUT.run)tutToast(due===SOMEDAY?t('someday-saved'):t('add-saved').replace('{d}',dayName(due)));
   }
   // Enter with a date in the words accepts the suggestion first (the words go,
   // the date box fills in); Enter again adds the task.
@@ -18740,7 +18765,8 @@ function renderRules(onClose){
     cl&&['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos salen al terminar el día. Ya son tuyos.']],
     tm.length&&[tmT,['Tienes 30 minutos al día a precio base.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
     ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stay Purple te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
-    ['↳ Subtareas',['Al terminar las de hoy, la tarea principal se tacha sola.','Si la principal no se repite, espera a que termines todas.','También puedes tacharla tú cuando quieras.']],
+    ['💭 Algún día',['Para proyectos grandes que todavía no tocan.','Quítale la fecha a la tarea: no cuenta hasta que le pongas una.','Las encuentras en Todos.']],
+    ['↳ Subtareas',['Cada una cuenta aparte, en su propia fecha.','Al terminar las de hoy, la tarea principal se tacha sola.','Si la principal no se repite, espera a que termines todas.','También puedes tacharla tú cuando quieras.']],
     ['🔢 Tareas que se cuentan',['Pon «Contar hasta 8 vasos» al crear o editar tu tarea.','Toca el cuadrito por cada uno. Al llegar a 8 se tacha sola.','¿Te equivocaste? Toca el número y corrígelo.','¿Son pocas, como dosis? Puedes ponerle hora a cada una.','Si te pasas, se ve 🎉, pero no da más puntos.','Si se repite, cada día empieza de cero.']],
     ['🛍️ Tienda',['Gasta tus puntos aquí. Está en Puntaje.','🎁 Antojos: algo que quieres, al precio que tú le pongas.','🧊 Congelar: salva una racha si fallas un día. Se compra antes.','🎨 Para tu app: otra lluvia, otra stoa, otro sonido.','Al comprar bajan tus puntos. El mes sigue diciendo cuánto ganaste.']],
     ['🏖️ Vacación',['¿Día malo o de descanso? Cómprale una vacación con tus puntos.','Ese día sube un color y tus rachas positivas no se rompen.','Los gustos cuestan su precio base, pero sus rachas siguen. «Sin…» sí se rompe si lo haces.','Si no hiciste nada, tus rachas positivas se quedan en pausa.','Entre más días seguidos y más rachas salves, más cuesta. Antes de pagar ves el precio.','Si después anotas más gustos ese día, el precio sube solo.',`Está en Puntaje: para hoy o ${VAC_BACK} días atrás. Más atrás: Editar historial.`]],
@@ -18761,7 +18787,8 @@ function renderRules(onClose){
     cl&&['✨ A prize for skipping it',[`A whole day without: ${cl}`,'You get the points when the day ends. They are yours to keep.']],
     tm.length&&[tmT,['You have 30 minutes a day at base price.','Your pomodoros give you more, depending on your best color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
     ['🍅 Pomodoro',['Press Start and focus. Stay Purple tells you when to rest.','With 🔁 it keeps going by itself, with breaks.','With a stopwatch running it keeps going by itself, with no breaks.']],
-    ['↳ Subtasks',['Finish the ones for today and the main task checks itself off.','If the main task does not repeat, it waits for all of them.','You can also check it off yourself anytime.']],
+    ['💭 Someday',['For big projects that are not for now.','Take the date off a task: it does not count until you give it one.','Find them under All.']],
+    ['↳ Subtasks',['Each one counts on its own, on its own date.','Finish the ones for today and the main task checks itself off.','If the main task does not repeat, it waits for all of them.','You can also check it off yourself anytime.']],
     ['🔢 Tasks you count',['Set “Count up to 8 glasses” when you add or edit a task.','Tap the box for each one. At 8 it checks itself off.','Made a mistake? Tap the number and fix it.','Only a few, like doses? You can give each one a time.','Go over and you see 🎉, but no extra points.','If it repeats, each day starts from zero.']],
     ['🛍️ Shop',['Spend your points here. It is in Score.','🎁 Treat list: something you want, at the price you choose.','🧊 Freeze: saves a streak if you miss a day. Buy it ahead.','🎨 Themes: another rain, another stoa, another sound.','Buying spends your points. The month still shows how much you earned.']],
     ['🏖️ Vacation',['Bad day, or a day off? Buy a vacation day with your points.','That day goes up one color and your positive streaks do not end.','Treats cost their base price, but their streaks keep going. A "without…" streak does end if you do it.','If you did nothing, your positive streaks are paused.','The more days in a row and the more streaks you save, the more it costs. You see the price before you pay.','If you log more treats that day, the price goes up by itself.',`It is in Score: for today or ${VAC_BACK} days back. Older days: Edit history.`]],

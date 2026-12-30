@@ -289,3 +289,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Día morado: suena `SFX.purple` (desde `purpleMoment`); espera a que acabe el sonido de la bandera o medalla (`_sndTill`).
 - Barra de pestañas en compu: cápsula flotante (`top:10px`) con un desvanecido detrás, sin banda. En cel sigue abajo.
 - Calendario del día: la dosis que sigue es el bloque normal; las demás horas de `times` salen tenues, también en días por venir.
+
+## 💭 Algún día (2026-12-30)
+- Tarea sin fecha = `due:SOMEDAY` ('9999-12-31'): no cuenta, no se atrasa, no avisa y solo sale en Todos. Para mostrarla usa `sayDue`/`fmtShort`.
+- Al dejar una principal para algún día, se van con ella sus subtareas abiertas que no se repiten (con Deshacer). Lo que se repite siempre tiene fecha.
