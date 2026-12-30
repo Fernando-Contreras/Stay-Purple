@@ -66,6 +66,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Para probar se usa un Supabase falso en Node, con dos pestañas (`localhost` y `127.0.0.1` = dos aparatos). Nunca contra la cuenta real.
 
 ### Tutorial
+- La lista de tutoriales (🎓) se dibuja con las ventanas generales, no dentro de Plan: su botón sale en todas las pestañas (Jo, 2026-12-29).
 - El mapa completo (pasos, textos, cuándo sale cada tour) está en `TUTORIAL.md`. Actualízalo con cada cambio.
 - **Parte 1 «Lo esencial».** Se lanza sola en una cuenta nueva o en modo invitado. Al terminarla se desbloquea todo.
 - **Los ?.** Nada sale solo después de la parte 1: cada lugar tiene un ? (`helpBtn`) que lo explica si se toca. Un lugar nuevo de la app lleva su ?, nunca un aviso que brinque. Solo salen los primeros 10 días registrados (`helpOn`); después, todo sigue en 🎓.

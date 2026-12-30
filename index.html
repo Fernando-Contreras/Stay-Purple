@@ -9026,7 +9026,6 @@ function renderPlanner(){
   if(STATE.showFlags)wrap.appendChild(renderFlagsModal());
   if(STATE.showTagMgr)wrap.appendChild(renderTagManagerModal());
   if(STATE.showWeek)wrap.appendChild(renderWeekReviewModal());
-  if(STATE.showTutMenu)wrap.appendChild(renderTutMenu());
   if(STATE.showCal)wrap.appendChild(renderCalModal());
   if(STATE.swPick||STATE.swMove)wrap.appendChild(renderSwPick());
   return wrap;
@@ -14361,6 +14360,7 @@ function renderApp(){
   /* The rules open over whichever tab you are on. They sit here, above the
      tabs, because the planner returns early below and would never reach them. */
   if(STATE.showRules)wrap.appendChild(renderRulesModal());
+  if(STATE.showTutMenu)wrap.appendChild(renderTutMenu());   // here, not in the Plan: its button is on every tab
   if(STATE.showVac)wrap.appendChild(renderVacModal());
   if(STATE.showShop)wrap.appendChild(renderShopModal());
   if(STATE.showCircle&&!Circle.off)wrap.appendChild(renderCircleModal());
