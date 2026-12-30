@@ -423,8 +423,9 @@ button{cursor:pointer;font-family:var(--ff);font-size:15px;font-weight:600;borde
 body.light:not(.purple-day) .cal-stoa.whole{--sa:#a78bfa;--sb:#8b5cf6;--sc:#7c3aed;--sd:#5b21b6}
 .cal-medal{position:absolute;top:1px;left:2px;font-size:12px;z-index:3;line-height:1;filter:drop-shadow(0 0 4px rgba(255,255,255,.25))}
 /* A phone's cell is about 40px wide: taller cells, so the corner marks get a strip of their own above the number. */
-/* Circle medals share the line with the name: a phone has room for the three highest. */
-@media(max-width:480px){.cir-med span:nth-last-child(n+4){display:none}}
+/* Circle medals share the line with the name: a phone has room for the two highest. */
+@media(max-width:480px){.cir-med span:nth-last-child(n+3){display:none}.cir-med.cir-med{margin-right:4px;gap:2px 6px}}
+.cir-med{margin-right:18px}
 @media(max-width:480px){.cal-medal{font-size:9px;top:2px;left:1px}.cal-flag-ico{font-size:9px;top:2px;right:1px}.cal-c{aspect-ratio:.62;padding-top:9px}.cal-note{font-size:9px;margin-top:1px}}
 .cal-hd{text-align:center;font-size:9px;color:var(--t3);padding:3px 0;text-transform:uppercase;letter-spacing:.05em}
 
@@ -15042,7 +15043,9 @@ function circleRow(m){
   const won=MILESTONES.map((x,i)=>[x,(m.medals||[])[i]||0]).filter(([,n])=>n);
   if(won.length){const g=dv('row sm cir-med');g.dataset.medals='1';g.style.cssText+=';flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:2px 8px';
     won.forEach(([x,n])=>{const s=sp('','');s.style.whiteSpace='nowrap';s.textContent=x.icon+n;s.title=t('ms-'+x.word)+' · '+x.n+' '+t('cir-days');g.appendChild(s);});top.appendChild(g);}
-  if(m.day){const s=sp('sm mo dim','');s.style.whiteSpace='nowrap';s.textContent=`${m.done}/${m.total}`;top.appendChild(s);}
+  if(m.day){const s=sp('sm mo dim','');s.style.whiteSpace='nowrap';s.textContent=`${m.done}/${m.total}`;top.appendChild(s);
+    // The stoa that day built, as in the diary. Its place is kept when empty, so the numbers line up.
+    const whole=m.color==='purple',st=sp('cal-stoa'+(whole?' whole':''),'');st.style.cssText='flex:0 0 1.5em;margin:0';st.innerHTML=stoaSvg(0,stoaOf(whole,m.done,m.total));top.appendChild(st);}
   w.appendChild(top);
   const say=!m.day?t('cir-none'):m.color==='purple'?t('cir-purple'):'';
   const old=m.day&&!today?capFirst(new Date(m.day+'T12:00:00').toLocaleDateString(STATE.lang==='es'?'es-MX':'en-US',{weekday:'long'})):'';
