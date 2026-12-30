@@ -293,3 +293,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 ## 💭 Algún día (2026-12-30)
 - Tarea sin fecha = `due:SOMEDAY` ('9999-12-31'): no cuenta, no se atrasa, no avisa y solo sale en Todos. Para mostrarla usa `sayDue`/`fmtShort`.
 - Al dejar una principal para algún día, se van con ella sus subtareas abiertas que no se repiten (con Deshacer). Lo que se repite siempre tiene fecha.
+
+- Estadísticas (2026-12-30): promedio, últimos 7, mediana, peor día y días en positivo salen solo de días terminados (`shut`), ordenados por fecha; hoy no cuenta. El mejor día sí puede ser hoy.
+- Fechas de las tareas: `sayDue` dice hoy, mañana, ayer o «lun 28 de dic», no 2026-12-28.
+- «Lo que más te pagaría»: una línea por consejo.

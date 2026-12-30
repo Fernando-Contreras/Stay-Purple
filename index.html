@@ -975,6 +975,9 @@ html.zoomed *{touch-action:auto!important}
   .tabbar button{padding:11px 4px;font-size:14px;border-radius:10px;white-space:nowrap;min-width:0}
   @media (max-width:480px){.tabbar{gap:3px;padding-left:4px;padding-right:4px}.tabbar button{padding:11px 2px;font-size:12.5px;flex:1 1 auto!important}}
   @media (max-width:360px){.tabbar button{font-size:11.5px}}
+  /* Small buttons a finger can hit: the look of the list, its filters and tags. */
+  #root .btn-xs{min-height:32px}
+  #root .row.gap6.mb10>button.tagchip{min-height:28px;padding:1px 9px}
   /* The bar is full width down here; the band behind it would only be a
      second background over the same pixels. */
   .tabbar::before,.tabbar::after{display:none}
@@ -5340,7 +5343,14 @@ function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 /* 💭 A task left without a date: a project for one day. It holds a date that never comes, so everything that
    asks "is it due?" already says no: it does not count, is not late, does not alert, and shows under All. */
 const SOMEDAY='9999-12-31';
-const sayDue=d=>d===SOMEDAY?t('someday'):d;
+const sayDue=d=>{
+  if(d===SOMEDAY)return t('someday');
+  const tk=todayKey(),es=STATE.lang==='es';if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return d;
+  if(d===tk)return es?'hoy':'today';
+  if(d===dayAdd(tk,1))return es?'mañana':'tomorrow';
+  if(d===dayAdd(tk,-1))return es?'ayer':'yesterday';
+  return dateWords(d,es,{weekday:'short',day:'numeric',month:'short',...(d.slice(0,4)===tk.slice(0,4)?{}:{year:'numeric'})});
+};
 function fmtShort(dateStr){
   if(dateStr===SOMEDAY)return t('someday');
   if(!dateStr)return'';
@@ -10123,7 +10133,7 @@ function renderPomoCard(){
      count itself (its points, and the −/+ to correct it, for one run without
      the timer) lives in Score. Clicking it jumps there instead of duplicating
      a second, smaller +/- here. */
-  const stat=sp('xs dimmer',`${(p.minutesToday/POMO_UNIT).toFixed(1)} 🍅 · ${p.minutesToday} min`);
+  const stat=sp('xs dimmer',`${+(p.minutesToday/POMO_UNIT).toFixed(1)} 🍅 · ${p.minutesToday} min`);
   stat.style.cursor='pointer';stat.title=t('pomo-jump-title');
   stat.onclick=()=>{
     if(STATE.tab!=='score'){STATE.tab='score';localStorage.setItem('st_tab','score');render();}
@@ -11345,7 +11355,7 @@ function renderPomoCalendar(){
     const late=it.r.due<day;
     if(late){b.classList.add('late');}
     lit(b,it.r);
-    b.title=`${calFmt(it.s)}–${calFmt(it.e%1440)} · ${it.r.title}`+(late?` · ${t('rem-was-due')} ${it.r.due}`:'');
+    b.title=`${calFmt(it.s)}–${calFmt(it.e%1440)} · ${it.r.title}`+(late?` · ${t('rem-was-due')} ${sayDue(it.r.due)}`:'');
     b.appendChild(sp('w6',calFmt(it.s)+' '));
     b.appendChild(document.createTextNode(it.r.title));
     const rs=dv('cal-rs');
@@ -17844,9 +17854,11 @@ function renderStats(total,sc){
   // ── Computed values ──────────────────────────────────────────────────────
   const realDays=STATE.history.filter(d=>!d._gap);
   const allPts=realDays.map(d=>CALC.liveScore(d,STATE.history));
-  const last7=realDays.slice(0,7).map(d=>CALC.liveScore(d,STATE.history));
+  // Averages and the worst day are of finished days: today, barely begun, read as a bad day every morning.
+  const shut=realDays.filter(d=>d.date<todayKey()).sort((a,b)=>a.date<b.date?1:-1);
+  const shutPts=shut.map(d=>CALC.liveScore(d,STATE.history)),last7=shutPts.slice(0,7);
   const best=allPts.length?Math.max(...allPts):0;
-  const worst=allPts.length?Math.min(...allPts):0;
+  const worst=shutPts.length?Math.min(...shutPts):0;
   /* Which day a number came from. A record is worth more when you can see when
      it happened — and a hover is where that belongs, since the tile has room
      for the number and nothing else. */
@@ -17858,7 +17870,7 @@ function renderStats(total,sc){
     const e=new Date(endDate+'T12:00:00'),s=new Date(e);s.setDate(s.getDate()-(len-1));
     return fmtD(isoDate(s))+' → '+fmtD(endDate);
   };
-  const avg=allPts.length?Math.round(allPts.reduce((a,b)=>a+b,0)/allPts.length):0;
+  const avg=shutPts.length?Math.round(shutPts.reduce((a,b)=>a+b,0)/shutPts.length):0;
   const avg7=last7.length?Math.round(last7.reduce((a,b)=>a+b,0)/last7.length):0;
   const totalTracked=STATE.history.filter(d=>!d._gap).length;
   const sortedH=[...STATE.history].sort((a,b)=>new Date(a.date)-new Date(b.date));
@@ -18006,8 +18018,8 @@ function renderStats(total,sc){
   // Insight
   let insight='';
   if(totalTracked<3)insight=isEs?'Sigue registrando días para ver estadísticas personalizadas.':'Keep logging days to see personalized insights.';
-  else if(momentum>20)insight=isEs?`🚀 Momentum +${momentum}% — tu última semana supera tu promedio histórico.`:`🚀 Momentum +${momentum}% — your last week beats your all-time average.`;
-  else if(momentum<-20)insight=isEs?`📉 Semana difícil (${momentum}%). El progreso no es una línea recta.`:`📉 Tough week (${momentum}%). Progress isn't linear.`;
+  else if(momentum>20)insight=isEs?`🚀 Tu semana va ${momentum}% arriba de tu promedio.`:`🚀 Your week is ${momentum}% above your average.`;
+  else if(momentum<-20)insight=isEs?`📉 Tu semana va ${-momentum}% abajo de tu promedio. Pasa.`:`📉 Your week is ${-momentum}% below your average. It happens.`;
   else if(rwDrugs&&dfPct===100)insight=isEs?`🌟 100% de tus días sin ${nmDrugs}. Disciplina consistente.`:`🌟 100% of your days without ${nmDrugs}. Consistent discipline.`;
   else if(pfStrk>7)insight=isEs?`✨ ${pfStrk} días sin penalizaciones. ¡Racha limpia!`:`✨ ${pfStrk} days with no rewards. Clean streak!`;
   else if(totalPoms>50)insight=isEs?`🍅 ${totalPoms} pomodoros = ${Math.round(totalPoms*25/60)}h de trabajo enfocado.`:`🍅 ${totalPoms} pomodoros = ${Math.round(totalPoms*25/60)}h of focused work.`;
@@ -18125,19 +18137,19 @@ function renderStats(total,sc){
      middle of the page, two numbers that were missing fill it: the median,
      which one enormous day cannot drag the way the mean can, and how often a
      day finished above zero at all. */
-  const sortedPts=[...allPts].sort((a,b)=>a-b);
+  const sortedPts=[...shutPts].sort((a,b)=>a-b);
   const median=sortedPts.length
     ? (sortedPts.length%2?sortedPts[(sortedPts.length-1)/2]
        :Math.round((sortedPts[sortedPts.length/2-1]+sortedPts[sortedPts.length/2])/2)):0;
-  const posDays=allPts.filter(v=>v>0).length;
-  const posPct=allPts.length?Math.round(posDays/allPts.length*100):0;
+  const posDays=shutPts.filter(v=>v>0).length;
+  const posPct=shutPts.length?Math.round(posDays/shutPts.length*100):0;
   [[t('best-day'),best,'var(--cg)',fmtD(dayOfPts(best))],
-   [t('worst-day'),worst,'var(--ng)',fmtD(dayOfPts(worst))],
+   [t('worst-day'),worst,'var(--ng)',fmtD((shut[shutPts.indexOf(worst)]||{}).date)],
    [isEs?'Mediana':'Median',median,median>0?'var(--cg)':'var(--ng)',
     isEs?'La mitad de tus días quedan arriba de esto y la mitad abajo. Un solo día enorme no lo mueve, como sí mueve al promedio.'
         :'Half your days land above this and half below. One enormous day cannot drag it the way it drags the mean.'],
    [isEs?'Días en positivo':'Days in the black',posPct+'%',posPct>=50?'var(--cg)':'var(--ng)',
-    isEs?posDays+' de '+allPts.length+' días cerraron arriba de cero':posDays+' of '+allPts.length+' days closed above zero']
+    isEs?posDays+' de '+shutPts.length+' días cerraron arriba de cero':posDays+' of '+shutPts.length+' days closed above zero']
   ].forEach(([l,v,c,when])=>{
     const s=dv('card2 ctr');const n=dv('xxl w7 mo');n.style.color=c;n.textContent=String(v);
     s.appendChild(n);s.appendChild(dv('xs dimmer mt4',l));
@@ -18239,7 +18251,7 @@ function renderStats(total,sc){
   for(let k=sortedH.length-1;k>=0;k--){const d=sortedH[k];if(d._gap||d.status==='red')break;curNonRed++;}
   const momCol=momentum>0?'var(--cg)':(momentum<0?'var(--ng)':'var(--ac)');
   detail.appendChild(grid4(
-    statCard(isEs?'Momentum':'Momentum',(momentum>0?'+':'')+momentum+'%',momCol,
+    statCard(isEs?'Tu semana':'Your week',(momentum>0?'+':'')+momentum+'%',momCol,
       isEs?'últimos 7 vs siempre':'last 7 vs all-time','xl',
       momentum===0&&Math.abs(avg)<100
         ?(isEs?'Tu promedio es aún muy chico para dividir entre él sin decir tonterías.'
@@ -18596,44 +18608,44 @@ function renderStats(total,sc){
   const add=(w,icon,es,en)=>tips.push({w,icon,text:isEs?es:en});
   if(totalTracked>=3){
     if(gapDays>0)add(100,'📅',
-      `Tienes ${gapDays} día(s) sin registrar, y cada uno cuenta como −1,000 y día rojo. Puedes arreglarlos desde el calendario con Editar Historial.`,
-      `You have ${gapDays} unlogged day(s), and each counts as −1,000 and a red day. Fix them from the calendar with Edit History.`);
+       `${gapDays} día(s) sin registrar te cuestan −1,000 cada uno. Corrígelos en Diario.`,
+       `${gapDays} unlogged day(s) cost you −1,000 each. Fix them in Diary.`);
     if(bestMornStrk===0||curMornNow===0)add(85,'🌅',
-      'La rutina matutina es el punto más barato del día: +25 × tu racha, todos los días, por algo que probablemente ya haces. Márcala.',
-      'The morning routine is the cheapest point of the day: +25 × your streak, every day, for something you probably already do. Tick it.');
+       'Haz tu rutina de la mañana: +25 × tu racha.',
+       'Do your morning routine: +25 × your streak.');
     if(lateNights>totalTracked*0.25)add(80,'🌙',
-      `Te desvelaste ${lateNights} de ${totalTracked} días. El trasnoche cuesta × tu racha de desvelo, así que dos seguidos duelen más que dos separados — y un día morado te lo cobra a precio base.`,
-      `You stayed up late on ${lateNights} of ${totalTracked} days. It costs × your late-night streak, so two in a row hurt more than two apart — and a purple day charges it at base.`);
+       `Te desvelaste ${lateNights} de ${totalTracked} días. Dos seguidos cuestan más.`,
+       `You stayed up late on ${lateNights} of ${totalTracked} days. Two in a row cost more.`);
     if(avgSleepMin>0&&avgSleepMin<420)add(75,'😴',
-      `Duermes ${fmtDur(avgSleepMin)} en promedio. Cada minuto vale +1, así que media hora más son ~30 pts diarios — casi 1,000 al mes, sin hacer nada extra. Y la racha de dormir temprano es la forma más rentable de sacar puntos que hay.`,
-      `You sleep ${fmtDur(avgSleepMin)} on average. Every minute is +1, so half an hour more is ~30 pts a day — nearly 1,000 a month for nothing extra. And the early-bed streak is the most profitable source of points there is.`);
+       `Duermes ${fmtDur(avgSleepMin)} en promedio. Media hora más son +30 al día.`,
+       `You sleep ${fmtDur(avgSleepMin)} on average. Half an hour more is +30 a day.`);
     if(rwProc&&!rwProc.byMinutes&&procFreePct<70)add(70,rwProc.icon||'⚠️',
-      `${100-procFreePct}% de tus días llevan ${nmProc}, y cuestan × los días seguidos que llevas. Cortar uno solo rompe el multiplicador.`,
-      `${100-procFreePct}% of your days carry ${nmProc}, and they cost × how many days in a row you have had them. Breaking one day breaks the multiplier.`);
+       `${nmProc}: ${100-procFreePct}% de tus días. Un día sin eso y vuelve a costar menos.`,
+       `${nmProc}: ${100-procFreePct}% of your days. One day off and it costs less again.`);
     if(rwProc&&rwProc.byMinutes&&procFreePct<70)add(70,rwProc?.icon||'🌐',
-      `Caíste en ${nmProc} en ${100-procFreePct}% de tus días. Los primeros ${FREE_MINS_BASE} minutos no cuentan como recaída ni suben la racha; de ahí para arriba sí, aunque los pomodoros que metas ese día abaraten lo que te cuesta: si vas a caer, que sea corto.`,
-      `You logged ${nmProc} on ${100-procFreePct}% of your days. The first ${FREE_MINS_BASE} minutes are not a slip and do not build the streak; above that they do, even though pomodoros logged that day can still cut what it costs: if you are going to slip, keep it short.`);
+       `${nmProc}: ${100-procFreePct}% de tus días. Hasta ${FREE_MINS_BASE} minutos no suben la racha.`,
+       `${nmProc}: ${100-procFreePct}% of your days. Up to ${FREE_MINS_BASE} minutes do not build the streak.`);
     if(workPct<50)add(65,'💼',
-      `Solo registraste trabajo en ${workPct}% de tus días. La racha de trabajo multiplica cada minuto, y basta con no romperla.`,
-      `You logged work on only ${workPct}% of your days. The work streak multiplies every minute, and it only needs to stay alive.`);
+       `Anotaste trabajo solo en ${workPct}% de tus días. Un poco diario mantiene la racha.`,
+       `You logged work on only ${workPct}% of your days. A little each day keeps the streak.`);
     if(rwDrugs&&dfPct<70)add(60,rwDrugs?.icon||'☕',
-      `${100-dfPct}% de tus días llevan ${nmDrugs}, y cuestan × los días seguidos que llevas. Cortar uno solo rompe el multiplicador.`,
-      `${100-dfPct}% of your days carry ${nmDrugs}, and they cost × how many days in a row you have had them. Breaking one day breaks the multiplier.`);
+       `${nmDrugs}: ${100-dfPct}% de tus días. Un día sin eso y vuelve a costar menos.`,
+       `${nmDrugs}: ${100-dfPct}% of your days. One day off and it costs less again.`);
     if(pomPerDay<2)add(55,'🍅',
-      `Vas en ${pomPerDay} pomodoros por día. Cada uno son +${POM_PTS} pts × tu racha, y de paso mantienen viva esa racha.`,
-      `You average ${pomPerDay} pomodoros a day. Each is +${POM_PTS} pts × your streak, and they keep that streak alive.`);
+       `Haces ${pomPerDay} pomodoros al día. Uno más: +${POM_PTS} × tu racha.`,
+       `You do ${pomPerDay} pomodoros a day. One more: +${POM_PTS} × your streak.`);
     if(counts.green>0&&purplePct<20)add(50,'🟣',
-      `Llegas a verde seguido pero solo ${purplePct}% de tus días son morados. Una tarea más cierra el día completo — y un día morado te cobra CUALQUIER recompensa a precio base, hasta la más pesada.`,
-      `You reach green often but only ${purplePct}% of your days are purple. One more task closes the day — and a purple day charges ANY reward at base price, even the heaviest.`);
+       `Solo ${purplePct}% de tus días son morados. Termina todo y tus gustos cuestan menos.`,
+       `Only ${purplePct}% of your days are purple. Finish everything and your treats cost less.`);
     if(goalsOf('week').filter(g=>!g.doneOn).length)add(45,'📅',
-      `Tienes metas semanales abiertas. Se pagan por los días que queden: cerrarlas hoy vale más que cerrarlas mañana, siempre.`,
-      `You have weekly goals open. They pay by the days still left: closing one today is worth more than closing it tomorrow, always.`);
+       'Tienes metas semanales abiertas. Mientras antes las cierres, más pagan.',
+       'You have weekly goals open. The sooner you finish, the more they pay.');
     if(momentum<-20)add(40,'📉',
-      'Tu última semana va por debajo de tu promedio. No hace falta un día perfecto para darle la vuelta: basta con no cerrar ninguno en rojo. Cumplir tus metas del día te garantiza un día ganado.',
-      'Your last week is running below your average. It does not take a perfect day to turn it around: it takes not closing one in red. Annihilating the goals of the day guarantees you the day.');
+       'Tu semana va abajo de tu promedio. Hoy basta con no cerrar en rojo.',
+       'Your week is below your average. Today, just do not close in red.');
     if(hitPct<50&&withTarget.length>=3)add(35,'🎯',
-      `Cierras ${hitPct}% de tu meta diaria en promedio. Una meta pequeña completada vale más que cien grandes sin completar: el color del día sale del porcentaje, no del número.`,
-      `You close ${hitPct}% of your daily target on average. One small target finished is worth more than a hundred big ones left open: the day's color comes from the percentage, not the count.`);
+       `Cumples ${hitPct}% de lo que te pones. Ponte menos y termínalo.`,
+       `You finish ${hitPct}% of what you plan. Plan less and finish it.`);
   }
   tips.sort((a,b)=>b.w-a.w);
   const tbox=dv('card2 mt10');
