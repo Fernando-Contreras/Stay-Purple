@@ -13079,10 +13079,13 @@ function stoaFly(from,to){
   },STOA_FLY_MS);
 }
 const STOA_FLY_MS=950,PURPLE_MS=60000;
+let _rainNo=0;
 function lavRain(kind){
   if(balStill())return;
+  // Trying one in the shop: it takes the place of the one before, instead of falling mixed with it.
+  if(kind!==undefined)document.querySelectorAll('.lav-rain').forEach(x=>x.remove());
   // The first drops are felt, uneven like rain; a second shower on top of one adds none.
-  if(!document.querySelector('.lav-rain'))[250,520,700,1040,1260,1680,2150].forEach(ms=>awake(()=>hapticTap(12),ms));
+  if(!document.querySelector('.lav-rain')){const no=++_rainNo;[250,520,700,1040,1260,1680,2150].forEach(ms=>awake(()=>{if(no===_rainNo)hapticTap(12);},ms));}
   // Each call adds its own shower to the ones still falling; the limit is for an old phone.
   if(document.querySelectorAll('.lav-rain').length>=8)return;
   const pic=rainPic(kind===undefined?lookOf('rain'):kind);
