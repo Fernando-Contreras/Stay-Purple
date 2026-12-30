@@ -285,3 +285,6 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - «Despierto» no se guarda: es cama menos dormido (`awakeOf`). ☀️ descuenta 10 min solo (`FALL_ASLEEP`); las siestas no.
 - Textos (2026-12-29): una frase por nota, casi siempre menos de 75 letras; el detalle va en Reglas. Los avisos de borrar o reemplazar datos sí dicen todo lo que se pierde.
 - Tareas que se cuentan hasta 30: sin − ni + (el cuadrito suma, el número se toca para corregir). Con más de 30 siguen − y +.
+- Trabajo sin contar doble (2026-12-29): los tramos escritos guardan `a`/`b` (ms) en `work.ents`. `workClose` descuenta lo ya cronometrado o ya escrito; `workAutoMin` descuenta el cronómetro que se paró después de escribir el tramo. Si todo ya estaba, dice «Ya estaba contado».
+- Día morado: suena `SFX.purple` (desde `purpleMoment`); espera a que acabe el sonido de la bandera o medalla (`_sndTill`).
+- Barra de pestañas en compu: cápsula flotante (`top:10px`) con un desvanecido detrás, sin banda. En cel sigue abajo.

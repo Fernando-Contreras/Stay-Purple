@@ -126,15 +126,18 @@ html,body{overflow-x:clip}
      bottom on a phone: the score tab is a long page, and having to scroll all
      the way back up to reach the other tab is the kind of small friction that
      stops you looking. The phone rule below overrides this to fixed. */
-  position:sticky;top:0;z-index:40}
+  position:sticky;top:10px;z-index:40}
 /* A centred pill leaves the page showing on both sides of it, and content
-   sliding through that gap is what makes a sticky bar look broken. This is
-   the band behind it: the page background, full width, behind the pill. */
+   sliding through that gap is what makes a sticky bar look broken. Behind it the
+   page fades out towards the top edge, with no line where that ends; ::after is the
+   pill itself again, since what sits at z-index -1 covers its own background. */
 .tabbar::before{content:'';position:absolute;left:50%;transform:translateX(-50%);
-  width:100vw;top:-14px;bottom:-10px;background:var(--bg);z-index:-1;
+  width:100vw;top:-14px;bottom:-22px;background:linear-gradient(var(--bg) 35%,transparent);z-index:-1;pointer-events:none;
   /* Only once something slides under it. */
   opacity:0;transition:opacity .2s}
-body.scrolled .tabbar::before{opacity:1}
+body.scrolled .tabbar::before{opacity:.92}
+.tabbar::after{content:'';position:absolute;inset:0;border-radius:10px;background:var(--sur2);z-index:-1;box-shadow:0 0 0 rgba(0,0,0,0);transition:box-shadow .2s}
+body.scrolled .tabbar::after{box-shadow:0 6px 22px rgba(0,0,0,.32)}
 .tabbar button{white-space:nowrap}
 .apphdr{padding:20px 0 16px}
 .help-q{position:relative;flex:none;width:22px;height:22px;padding:0;border-radius:50%;border:1px solid var(--b2);background:none;color:var(--t3);font-size:12px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0}
@@ -939,7 +942,7 @@ html.zoomed *{touch-action:auto!important}
     gap:8px;box-shadow:0 -8px 24px rgba(0,0,0,.30);
   }
   .tabbar button{padding:7px 8px;font-size:14px;border-radius:10px}
-  .tabbar::before{display:none}
+  .tabbar::before,.tabbar::after{display:none}
   #root{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   #pomo-pill{bottom:calc(58px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px));width:62px;height:62px}
   #sw-pill{bottom:calc(58px + env(safe-area-inset-bottom,0px));right:calc(14px + env(safe-area-inset-right,0px))}
@@ -974,7 +977,7 @@ html.zoomed *{touch-action:auto!important}
   @media (max-width:360px){.tabbar button{font-size:11.5px}}
   /* The bar is full width down here; the band behind it would only be a
      second background over the same pixels. */
-  .tabbar::before{display:none}
+  .tabbar::before,.tabbar::after{display:none}
   /* Room at the bottom so the last row of the page is not sitting under the
      bar, and room at the sides for a rounded screen held in landscape. */
   #root{
@@ -1905,7 +1908,7 @@ function tutTick(){
   // On a big screen the tab bar sticks to the top, and what sits under it is lit but not seen.
   const bar=document.querySelector('.tabbar');
   const barB=bar&&!document.querySelector('.ovl')&&getComputedStyle(bar).position==='sticky'?bar.getBoundingClientRect():null;
-  const safe=barB&&barB.top<=1&&!bar.contains(el)?barB.bottom-oy+8:0;
+  const safe=barB&&barB.top<=15&&!bar.contains(el)?barB.bottom-oy+8:0;
   // On a phone the tab bar is fixed at the bottom: what sits under it is hidden too, and a finger
   // aimed there lands on a tab and leaves the step. Such a target is scrolled up like one off screen.
   const barF=bar&&!document.querySelector('.ovl')&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
@@ -2828,7 +2831,7 @@ en:{
   'tut1-next-old':'That was practice: your account is just as it was 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'That was practice: nothing was saved.\nNow add your first real task with ＋ 💜\nNot sure about a section? Tap its ?',
   'tr-dcol':'Your color depends on how much you finish:\n🔴 less than half · 🟡 half\n🟢 almost all (85%) · 🟣 all\nA better color gives more points.','tr-dflag':'What matters most today? Give it the 🏁🏆🏁 tag: it becomes your Goal of the day.','tr-dtime':'Tap ⏱ on a task to time it. When you stop it, the task is done.','tr-points':'Your points: everything you do adds up here.',
   'tr-streak':'Streaks: days in a row doing something. The blue fire counts days without red. A red day resets it to zero.',
-  'tr-sleep':'Tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.\nOr just write the hours, like 7h30m.\nSleep adds points. A late night costs points.','wk-from':'Started','wk-to':'Finished','wk-len':'Hours','slp-awake':'Awake','slp-awake-bad':'That is the whole night.','slp-bed':'Went to bed','slp-wake':'Woke up','slp-go':'🌙 Going to bed','slp-up':'☀️ I am awake','slp-since':'😴 In bed since {h}','slp-siesta':'😴 Enjoy your nap! Tap ☀️ when you wake up.','slp-night':'🌙 Good night! Tap ☀️ when you wake up.','slp-morning':'☀️ You slept {d}.','slp-nap':'Added {d} to your nap.','slp-short':'That was only a moment. Nothing was logged.','slp-same':'Both times are the same.','slp-need':'Now add the time you woke up, or how long you slept.','slp-long':'That is a lot of hours. Check AM and PM.','slp-cfg':'Change early and late','slp-cfg-e':'Early is before','slp-cfg-l':'Late is after','slp-cfg-bad':'"Late" has to come after "early".',
+  'tr-sleep':'Tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.\nOr just write the hours, like 7h30m.\nSleep adds points. A late night costs points.','wk-from':'Started','wk-dup':'Already counted.','wk-to':'Finished','wk-len':'Hours','slp-awake':'Awake','slp-awake-bad':'That is the whole night.','slp-bed':'Went to bed','slp-wake':'Woke up','slp-go':'🌙 Going to bed','slp-up':'☀️ I am awake','slp-since':'😴 In bed since {h}','slp-siesta':'😴 Enjoy your nap! Tap ☀️ when you wake up.','slp-night':'🌙 Good night! Tap ☀️ when you wake up.','slp-morning':'☀️ You slept {d}.','slp-nap':'Added {d} to your nap.','slp-short':'That was only a moment. Nothing was logged.','slp-same':'Both times are the same.','slp-need':'Now add the time you woke up, or how long you slept.','slp-long':'That is a lot of hours. Check AM and PM.','slp-cfg':'Change early and late','slp-cfg-e':'Early is before','slp-cfg-l':'Late is after','slp-cfg-bad':'"Late" has to come after "early".',
   'tr-work':'Write when you started and finished. The app does the math.\nOr just write the hours, like 4h.',
   'tr-rew':'Rewards: treats you want to cut back on. They cost points. A day without them earns you points.','tr-rew3':'Use ⚙ to change the name, the icon and how each one is measured, or to remove it.','tut1-rew-alt':'Give yourself a reward for starting 🎁\nPick one from your list and log it here. It costs points.',
   'tr-rew2':'☕ Stimulants: coffee, sugar, alcohol, junk food, weed.\n🌐 Procrastination: time on social media.\n💦 Orgasms: alone or with someone.\nNot your thing? Change them with ⚙.',
@@ -3220,7 +3223,7 @@ es:{
   'tut1-next-old':'Era práctica: tu cuenta quedó como estaba 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Era práctica: no se guardó nada.\nAhora agrega tu primera tarea de verdad con ＋ 💜\n¿Dudas con una sección? Toca su ?',
   'tr-dcol':'Tu color depende de cuánto terminas:\n🔴 menos de la mitad · 🟡 la mitad\n🟢 casi todo (85%) · 🟣 todo\nMejor color, más puntos.','tr-dflag':'¿Qué es lo más importante hoy? Ponle el tag 🏁🏆🏁: es tu Meta del día.','tr-dtime':'Toca ⏱ en una tarea para medir tu tiempo. Al pararlo, queda hecha.','tr-points':'Tus puntos: todo lo que haces suma aquí.',
   'tr-streak':'Rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
-  'tr-sleep':'Toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.\nO apunta solo las horas, como 7h30m.\nDormir suma puntos; desvelarte los quita.','wk-from':'Empecé','wk-to':'Terminé','wk-len':'Horas','slp-awake':'Despierto','slp-awake-bad':'Eso es toda la noche.','slp-bed':'Me acosté','slp-wake':'Desperté','slp-go':'🌙 Me voy a dormir','slp-up':'☀️ Ya desperté','slp-since':'😴 En la cama desde {h}','slp-siesta':'😴 ¡Buena siesta! Toca ☀️ al despertar.','slp-night':'🌙 ¡Buenas noches! Toca ☀️ al despertar.','slp-morning':'☀️ Dormiste {d}.','slp-nap':'Sumé {d} a tu siesta.','slp-short':'Fue muy poquito. No anoté nada.','slp-same':'Las dos horas son iguales.','slp-need':'Ahora pon a qué hora despertaste, o cuánto dormiste.','slp-long':'Son muchas horas. Revisa a.m. y p.m.','slp-cfg':'Cambiar temprano y tarde','slp-cfg-e':'Temprano es antes de','slp-cfg-l':'Tarde es después de','slp-cfg-bad':'«Tarde» va después de «temprano».',
+  'tr-sleep':'Toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.\nO apunta solo las horas, como 7h30m.\nDormir suma puntos; desvelarte los quita.','wk-from':'Empecé','wk-dup':'Ya estaba contado.','wk-to':'Terminé','wk-len':'Horas','slp-awake':'Despierto','slp-awake-bad':'Eso es toda la noche.','slp-bed':'Me acosté','slp-wake':'Desperté','slp-go':'🌙 Me voy a dormir','slp-up':'☀️ Ya desperté','slp-since':'😴 En la cama desde {h}','slp-siesta':'😴 ¡Buena siesta! Toca ☀️ al despertar.','slp-night':'🌙 ¡Buenas noches! Toca ☀️ al despertar.','slp-morning':'☀️ Dormiste {d}.','slp-nap':'Sumé {d} a tu siesta.','slp-short':'Fue muy poquito. No anoté nada.','slp-same':'Las dos horas son iguales.','slp-need':'Ahora pon a qué hora despertaste, o cuánto dormiste.','slp-long':'Son muchas horas. Revisa a.m. y p.m.','slp-cfg':'Cambiar temprano y tarde','slp-cfg-e':'Temprano es antes de','slp-cfg-l':'Tarde es después de','slp-cfg-bad':'«Tarde» va después de «temprano».',
   'tr-work':'Escribe a qué hora empezaste y terminaste. La app hace la cuenta.\nO pon solo las horas, como 4h.',
   'tr-rew':'Recompensas: gustos que quieres mantener a raya. Cuestan puntos. Un día sin ellas te da puntos.','tr-rew3':'Con ⚙ cambias el nombre, el ícono y cómo se mide cada una, o la quitas.','tut1-rew-alt':'Date una recompensa por haber empezado 🎁\nElige una de tu lista y regístrala aquí. Se paga con puntos.',
   'tr-rew2':'☕ Estimulantes: café, azúcar, alcohol, comida chatarra, marihuana.\n🌐 Procrastinación: tiempo en redes sociales.\n💦 Orgasmos: solo o acompañado.\n¿No van contigo? ⚙ las cambia.',
@@ -5676,9 +5679,17 @@ function isWorkTask(rid){
   return !!(p&&has(p));
 }
 function workAutoMin(day){
-  const sec=timeLog().filter(e=>e.date===day&&e.sec>0&&isWorkTask(e.rid)).reduce((s,e)=>s+e.sec,0);
+  const ents=((STATE.today&&STATE.today.work||{}).ents||[]).filter(n=>n.a&&n.b);
+  // A timer stopped after its hours were already written by hand: the part inside them is not counted again.
+  const sec=timeLog().filter(e=>e.date===day&&e.sec>0&&isWorkTask(e.rid)).reduce((s,e)=>s+e.sec-secIn(e,spanJoin(ents.filter(n=>n.at<e.at))),0);
   return Math.round(sec/60);
 }
+// Stretches of time [from,to] in ms: overlapping ones joined, and how many seconds of a timed entry fall in them.
+function spanJoin(list){
+  const o=[];list.map(n=>[n.a,n.b]).sort((x,y)=>x[0]-y[0]).forEach(([a,b])=>{const l=o[o.length-1];if(l&&a<=l[1])l[1]=Math.max(l[1],b);else o.push([a,b]);});
+  return o;
+}
+function secIn(e,spans){return spans.reduce((s,[a,b])=>s+Math.max(0,Math.min(e.at,b)-Math.max(e.at-e.sec*1000,a))/1000,0);}
 function starterTagName(s){return s.name;}
 function isStarterTag(s,tg){return tg===s.name||tg===s.es||tg===s.en||(s.old||[]).includes(tg);}
 /* ═══ SPECIAL TAGS ═══
@@ -12996,7 +13007,7 @@ function goOn(){
   dayMood();   // what came in meanwhile (tasks ticked on another device) happens now, in front of you
 }
 document.addEventListener('visibilitychange',()=>document.hidden?holdStill():goOn());
-let _tickAt=0,_moodFrom=0,_moodT=0,_purpleT=0,_wasPurple=false;
+let _tickAt=0,_moodFrom=0,_moodT=0,_purpleT=0,_purpleS=0,_wasPurple=false;
 /* ── THE DAY'S STOA ──
    In the order it goes up: a whole layer at a time, so that half-built it looks like a temple rising and
    not like a ruin. The columns go from the ends to the middle: a middle one taller than the rest was a rude finger. Many small pieces, so that in an ordinary day every task
@@ -13095,6 +13106,8 @@ function purpleTint(on,soft){
 function purpleMoment(){
   if(!isPurpleDay())return;
   purpleTint(true,true);lavRain();
+  // The last task often brings the flag or a medal too: its sound is let finish first.
+  unawake(_purpleS);_purpleS=awake(()=>{if(isPurpleDay())sndPlay('purple');},Math.max(0,Math.min(6000,_sndTill-Date.now())));
   const cl=document.body.classList;cl.remove('calm');
   unawake(_purpleT);_purpleT=awake(()=>cl.add('calm'),PURPLE_MS,true);
 }
@@ -13577,6 +13590,14 @@ const SFX={
     else if(k==='box'){sndBell(c,hz(86),t,.08,.9,.4);sndBell(c,hz(93),t+.09,.06,1.1,.4);}
     else sndPluck(c,hz(79),t,.07,.16,.2);
   },
+  // The day turns purple: a wide warm chord, a harp running up through it and three bells left hanging in the air.
+  purple(c,t){
+    sndPad(c,[hz(38),hz(50),hz(57),hz(64)],t,4.6,.07,.75);
+    sndNoise(c,t+.1,2.6,{f0:1200,f1:7000,q:.6,vel:.035,a:1,send:.8});
+    [62,66,69,74,76,78,81,86].forEach((m,i)=>sndPluck(c,hz(m),t+.1+i*.075,.14,.9,.7));
+    [[81,.85],[88,1.25],[93,1.8]].forEach(([m,dt],i)=>sndBell(c,hz(m),t+dt,.15-i*.025,3.4,.85));
+    sndBell(c,hz(50),t+.85,.22,4.5,.8);
+  },
   // Switching sounds on: a single soft bell, so you know they are.
   hello(c,t){sndBell(c,hz(74),t,.12,1.6,.6);},
   // The seven medals, each with the character of its name.
@@ -13636,8 +13657,10 @@ const SFX={
 /* Played from a press or from something a press caused. A context that is still
    asleep is woken first; if that takes long, the moment has passed and a sound
    with no cause is worse than none. */
+let _sndTill=0;   // until when a sound with a phrase of its own is still being heard
 function sndPlay(name,arg){
   if(!soundOn())return;
+  if(name!=='tick')_sndTill=Date.now()+1900;
   const ctx=audioCtx();if(!ctx)return;
   const asked=Date.now();
   const go=()=>{try{SFX[name](ctx,ctx.currentTime+.04,arg);}catch(e){}};
@@ -15513,10 +15536,12 @@ function workAdd(min,extra){
 function workClose(from,to){
   checkDayRollover();
   delete STATE.planner.workOn;
-  // What was timed on 💼 tasks in that stretch is already counted: it is not paid twice.
-  const timed=timeLog().filter(e=>e.date===todayKey()&&e.sec>0&&isWorkTask(e.rid)&&e.at>from&&e.at<=to).reduce((s,e)=>s+Math.min(e.sec,(e.at-from)/1000),0);
+  // What was timed on 💼 tasks in that stretch, or written by hand already, is not paid twice (see workAutoMin for the other order).
+  const typed=spanJoin((STATE.today.work.ents||[]).filter(n=>n.a&&n.b&&n.b>from&&n.a<to).map(n=>({a:Math.max(n.a,from),b:Math.min(n.b,to)})));
+  const timed=typed.reduce((s,[a,b])=>s+(b-a)/1000,0)
+    +timeLog().filter(e=>e.date===todayKey()&&e.sec>0&&isWorkTask(e.rid)).reduce((s,e)=>s+secIn(e,[[from,to]])-secIn(e,typed),0);
   const len=Math.round((to-from)/60000),min=len-Math.round(timed/60),hm=x=>fmtTime(new Date(new Date(x).toLocaleString('en-US',{timeZone:appTZ()})));
-  const err=len<1?t('slp-short'):min<1?'':workAdd(min,{from:hm(from),to:hm(to)});
+  const err=len<1?t('slp-short'):min<1?t('wk-dup'):workAdd(min,{from:hm(from),to:hm(to),a:from,b:to});
   savePlanner();return err;
 }
 
@@ -18673,7 +18698,7 @@ function renderRules(onClose){
   const more=es?[
     ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Antes de las 10:30 ganas ${n('+'+FLAG_EXTRA_MAX)} más.`,'Tu racha lo multiplica.']],
     ['😴 Tu sueño',['En Puntaje, toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.','Si te acuestas entre 7 a.m. y 7 p.m. y duermes hasta 5 horas, cuenta como siesta.','También puedes escribir las horas, o solo cuánto dormiste.','Temprano es antes de las 11 p.m. y tarde es después de la 1 a.m. Tú puedes cambiarlo.','La noche cuenta para el día en que despiertas.']],
-    ['💼 Tu trabajo',['En Puntaje, escribe a qué hora empezaste y terminaste, o solo cuántas horas.','¿Trabajas a ratos? Usa el ⏱ de una tarea 👔💼: se suma solo.','Si trabajas por partes, se suman.']],
+    ['💼 Tu trabajo',['En Puntaje, escribe a qué hora empezaste y terminaste, o solo cuántas horas.','¿Trabajas a ratos? Usa el ⏱ de una tarea 👔💼: se suma solo.','Si trabajas por partes, se suman. Nada se cuenta doble.']],
     ['🏅 Medallas',['Se ganan por días seguidos, no por puntos.',MILESTONES.map(x=>x.icon+' '+x.n.toLocaleString()).join(' · '),'Cuentan: días sin rojo, trabajo, pomodoros, dormir temprano, rutina de la mañana, metas del día y días sin un gusto.','Si se corta la racha, la medalla se queda.']],
     ['👥 Tu círculo',['Está en Estadísticas. Es un grupo de hasta 8 amigos para echarse porras.','Todos ven de todos: nombre, color del día, cuántas tareas llevan, racha y medallas.','Las medallas de «sin…» no salen ahí.','La racha 🔥 son los días seguidos en verde o morado. Un día de vacación no la rompe.','Nadie ve cuáles son tus tareas, ni tus recompensas, ni tu diario.','Cualquiera del grupo puede invitar. Solo quien lo creó puede sacar a alguien.']],
     ['🏆 Metas largas',['De una semana, tres meses o un año. Cada una dice cuántos días le quedan ⏳.','¿No sabes cuál? Toca 🪄 y Stay Purple te pone una que tienes cerca.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`,`Las de días y las de promedio pagan ${n('1,000')} por día, al lograrlas.`,'Si una de días no se logra, te quedas con el 25% de lo que llevabas.']],
@@ -18694,7 +18719,7 @@ function renderRules(onClose){
   ]:[
     ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one color.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your streak multiplies it.']],
     ['😴 Your sleep',['In Score, tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.','Lie down between 7 AM and 7 PM and sleep up to 5 hours, and it counts as a nap.','You can also write the times, or just how long you slept.','Early is before 11 PM and late is after 1 AM. You can change that.','A night counts for the day you wake up.']],
-    ['💼 Your work',['In Score, write when you started and finished, or just the hours.','Work in short bursts? Use the ⏱ on a 👔💼 task: it adds up by itself.','If you work in parts, they add up.']],
+    ['💼 Your work',['In Score, write when you started and finished, or just the hours.','Work in short bursts? Use the ⏱ on a 👔💼 task: it adds up by itself.','If you work in parts, they add up. Nothing counts twice.']],
     ['🏅 Medals',['They come from days in a row, not from points.',MILESTONES.map(x=>x.icon+' '+x.n.toLocaleString()).join(' · '),'What counts: days without red, work, pomodoros, early nights, morning routine, goals of the day and days without a treat.','If the streak ends, you keep the medal.']],
     ['👥 Your circle',['It is in Stats. It is a group of up to 8 friends who cheer each other on.','Everyone sees everyone: name, color of the day, how many tasks are done, streak and medals.','The “without…” medals are not shown there.','The 🔥 streak is the days in a row in green or purple. A vacation day does not break it.','Nobody sees what your tasks are, or your rewards, or your diary.','Anyone in the group can invite. Only the person who made it can remove someone.']],
     ['🏆 Long goals',['For a week, three months or a year. Each one says how many days are left ⏳.','Not sure which? Tap 🪄 and Stay Purple sets one you are close to.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`,`Goals of days and averages pay ${n('1,000')} per day, when you reach them.`,'Miss a goal of days and you keep 25% of what you had.']],
