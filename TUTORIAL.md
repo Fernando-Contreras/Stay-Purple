@@ -56,6 +56,7 @@ Los ? solo salen los primeros 10 días registrados. Después, los tours se abren
 | Cronómetro `sw` | Título del Cronómetro | swNote |
 | Vacación `vac` | Dentro de la ventana 🏖️ | vacNote: «Vacación: pagas puntos y el día sube un color (nunca rojo). Tus rachas buenas no se pierden y las recompensas van a precio base… Una semana cuesta lo que ahorraste en 30 días.» (un solo paso) |
 | Estadísticas `stats` | En la Balanza | balance, tlCard, statsIn |
+| Medallas `medals` | Título de la caja de medallas, en Estadísticas | medalIn: son por días seguidos, no por puntos (2026-12-29, idea de Jo) |
 | Metas `goals` | Título de la ventana de Metas | goalAdd, goalLink, goalMore |
 | Diario `diary` | Junto al mes | month, diary, dHist |
 | Tu semana `week` | Título de 📊 | weekIn |

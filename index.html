@@ -1349,6 +1349,7 @@ const TOURS={
       {id:'tlCard', tab:'stats', target:'[data-tut="tl-card"]',     text:'tr-tl',      manual:true, free:true},
       {id:'statsIn',tab:'stats', target:'[data-tut="stats-panel"]', text:'tr-stats',   manual:true}
     ]},
+  medals:{custom:[{id:'medalIn',tab:'stats',target:'[data-tut="medal-card"]',text:'tr-medals',manual:true,free:true}]},
   goals:{custom:[
       // One goal, already written, only to be seen: nothing is made by the tutorial. With the week full there is no form: passed over.
       {id:'goalAdd', target:'[data-tut="goal-go"]', win:'showGoals', manual:true, look:true, enter:tutGoalForm, keep:tutGoalForm, show:tutGoalForm,
@@ -2064,7 +2065,7 @@ function planMoreBtn(){
 }
 /* The list of parts: what has been seen and what has not, each one a press away. The first
    part is the written-out walk; the rest are the tours behind each ?. */
-const TUT_WHEN={day:'tutm-day',score:'tutm-score',pomo:'tutm-pomo',sw:'tutm-sw',vac:'tutm-vac',stats:'tutm-stats',goals:'tutm-goals',diary:'tutm-diary',week:'tutm-week',
+const TUT_WHEN={day:'tutm-day',score:'tutm-score',pomo:'tutm-pomo',sw:'tutm-sw',vac:'tutm-vac',stats:'tutm-stats',medals:'tutm-stats',goals:'tutm-goals',diary:'tutm-diary',week:'tutm-week',
   list:'tutm-list',quad:'tutm-quad',form:'tutm-form',cal:'tutm-cal',tags:'tutm-tags',select:'tutm-select'};
 function renderTutMenu(){
   const close=()=>{STATE.showTutMenu=false;render();};
@@ -2700,7 +2701,7 @@ en:{
   'md-day':'Days without red','md-morning':'Morning routine','md-flags':'Goals crushed','md-work':'Work',
   'md-pomodoros':'Pomodoros','md-earlybed':'Early nights',
   'md-cleand':'No stimulants','md-cleanp':'No procrastination','md-cleano':'No orgasm',
-  'medals-title':'Medals','medals-none':'None yet. You earn them with positive streaks, never with rewards.',
+  'medals-title':'Medals','medals-none':'None yet. The first one comes at 10 days in a row.',
   'medals-locked':'Not earned yet',
   'tips-title':'What would earn you the most','tips-none':'Log a few days and this will have something to say.',
   'rem-done-title':'Done','done-tab-today':'Today','done-tab-before':'Before',
@@ -2844,7 +2845,7 @@ en:{
   'tr-daywand':'🪄 plans your day for you, at the times you usually do each thing. Tap it again for another version.',
   'tut-reread':'Replay',
   
-  'tut-tour':'Tour','tour-day':'Your day','tour-score':'Score','tour-pomo':'Pomodoro','tour-sw':'Stopwatch','tour-stats':'Statistics','tour-goals':'Goals','tour-diary':'Diary','tour-week':'Your week','tour-quad':'Quadrants','tour-form':'The full form','tour-cal':'Day calendar','tour-tags':'Tags','tour-select':'Select several','tour-list':'Your list',
+  'tut-tour':'Tour','tour-day':'Your day','tour-score':'Score','tour-pomo':'Pomodoro','tour-sw':'Stopwatch','tour-stats':'Statistics','tour-medals':'Medals','tr-medals':'Medals come from days in a row, not from points.\n10 days in a row of work, pomodoros or your morning routine: you win 🔥.\nKeep going for the next one. Break the streak and you still keep your medals.','tour-goals':'Goals','tour-diary':'Diary','tour-week':'Your week','tour-quad':'Quadrants','tour-form':'The full form','tour-cal':'Day calendar','tour-tags':'Tags','tour-select':'Select several','tour-list':'Your list',
   'tour-pomo-note':'25 minutes of focus, then a break. Each one earns points.','tour-list-quad':'✜ sorts your list into four boxes (the Eisenhower matrix):\n🚨1️⃣ do it now · 👑2️⃣ schedule it\n🤖3️⃣ delegate it · 🤏🏼4️⃣ drop it\nThe tag you give a task decides its box.','tour-list-note':'These buttons only change how you see your list:\n• This day / All\n• ☰ list · ▦ grid · ✜ quadrants\n• the order\n• hide tasks with a time until a few hours before\nYour points do not change.',
  
  
@@ -3092,7 +3093,7 @@ es:{
   'md-day':'Días sin rojo','md-morning':'Rutina matutina','md-flags':'Metas exterminadas','md-work':'Trabajo',
   'md-pomodoros':'Pomodoros','md-earlybed':'Dormir temprano',
   'md-cleand':'Sin estimulantes','md-cleanp':'Sin procrastinar','md-cleano':'Sin orgasmo',
-  'medals-title':'Medallas','medals-none':'Aún ninguna. Las dan las rachas positivas; las recompensas nunca.',
+  'medals-title':'Medallas','medals-none':'Aún ninguna. La primera llega a los 10 días seguidos.',
   'medals-locked':'Aún sin conseguir',
   'tips-title':'Lo que más te pagaría','tips-none':'Registra unos días y aquí aparecerá algo que decirte.',
   'rem-done-title':'Hechas','done-tab-today':'Hoy','done-tab-before':'Antes',
@@ -3236,7 +3237,7 @@ es:{
   'tr-daywand':'🪄 llena tu día solo, a las horas en que sueles hacer cada cosa. Tócala otra vez y lo hace distinto.',
   'tut-reread':'Repaso',
   
-  'tut-tour':'Tour','tour-day':'Tu día','tour-score':'Puntaje','tour-pomo':'Pomodoro','tour-sw':'Cronómetro','tour-stats':'Estadísticas','tour-goals':'Metas','tour-diary':'Diario','tour-week':'Tu semana','tour-quad':'Cuadrantes','tour-form':'El formulario completo','tour-cal':'Calendario del día','tour-tags':'Etiquetas','tour-select':'Elegir varias','tour-list':'Tu lista',
+  'tut-tour':'Tour','tour-day':'Tu día','tour-score':'Puntaje','tour-pomo':'Pomodoro','tour-sw':'Cronómetro','tour-stats':'Estadísticas','tour-medals':'Medallas','tr-medals':'Las medallas son por días seguidos, no por puntos.\n10 días seguidos de trabajo, pomodoros o rutina de la mañana: ganas 🔥.\nSigue y ganas la que sigue. Si se corta la racha, tus medallas se quedan.','tour-goals':'Metas','tour-diary':'Diario','tour-week':'Tu semana','tour-quad':'Cuadrantes','tour-form':'El formulario completo','tour-cal':'Calendario del día','tour-tags':'Etiquetas','tour-select':'Elegir varias','tour-list':'Tu lista',
   'tour-pomo-note':'25 minutos de enfoque y un descanso. Cada uno suma puntos.','tour-list-quad':'✜ acomoda tu lista en cuatro cajas (la matriz de Eisenhower):\n🚨1️⃣ hazla ya · 👑2️⃣ agéndala\n🤖3️⃣ delégala · 🤏🏼4️⃣ suéltala\nEl tag que le pongas a una tarea decide su caja.','tour-list-note':'Estos botones solo cambian cómo ves tu lista:\n• Este día / Todos\n• ☰ lista · ▦ cuadritos · ✜ cuadrantes\n• el orden\n• esconder las que tienen hora hasta unas horas antes\nTus puntos no cambian.',
  
  
@@ -17991,9 +17992,9 @@ function renderStats(total,sc){
   // the bottom of this function — so it is built exactly as before and just
   // handed to a different container.
   const detail=dv('fi');
-  const mbox=dv('card2 mb10');
+  const mbox=dv('card2 mb10');mbox.dataset.tut='medal-card';
   const mh=dv('rowb mb8');
-  mh.appendChild(sp('xs dimmer up ls',t('medals-title')));
+  const mhL=dv('row gap8');mhL.appendChild(sp('xs dimmer up ls',t('medals-title')));mhL.appendChild(helpBtn('medals'));mh.appendChild(mhL);
   mh.appendChild(sp('md mo w7 ac',String(allMedals.length)));
   mbox.appendChild(mh);
   /* All seven, always on the shelf. The ones not yet won stand in silhouette,
@@ -18673,6 +18674,7 @@ function renderRules(onClose){
     ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Antes de las 10:30 ganas ${n('+'+FLAG_EXTRA_MAX)} más.`,'Tu racha lo multiplica.']],
     ['😴 Tu sueño',['En Puntaje, toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.','Si te acuestas entre 7 a.m. y 7 p.m. y duermes hasta 5 horas, cuenta como siesta.','También puedes escribir las horas, o solo cuánto dormiste.','Temprano es antes de las 11 p.m. y tarde es después de la 1 a.m. Tú puedes cambiarlo.','La noche cuenta para el día en que despiertas.']],
     ['💼 Tu trabajo',['En Puntaje, escribe a qué hora empezaste y terminaste, o solo cuántas horas.','¿Trabajas a ratos? Usa el ⏱ de una tarea 👔💼: se suma solo.','Si trabajas por partes, se suman.']],
+    ['🏅 Medallas',['Se ganan por días seguidos, no por puntos.',MILESTONES.map(x=>x.icon+' '+x.n.toLocaleString()).join(' · '),'Cuentan: días sin rojo, trabajo, pomodoros, dormir temprano, rutina de la mañana, metas del día y días sin un gusto.','Si se corta la racha, la medalla se queda.']],
     ['👥 Tu círculo',['Está en Estadísticas. Es un grupo de hasta 8 amigos para echarse porras.','Todos ven de todos: nombre, color del día, cuántas tareas llevan, racha y medallas.','Las medallas de «sin…» no salen ahí.','La racha 🔥 son los días seguidos en verde o morado. Un día de vacación no la rompe.','Nadie ve cuáles son tus tareas, ni tus recompensas, ni tu diario.','Cualquiera del grupo puede invitar. Solo quien lo creó puede sacar a alguien.']],
     ['🏆 Metas largas',['De una semana, tres meses o un año. Cada una dice cuántos días le quedan ⏳.','¿No sabes cuál? Toca 🪄 y Stay Purple te pone una que tienes cerca.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`,`Las de días y las de promedio pagan ${n('1,000')} por día, al lograrlas.`,'Si una de días no se logra, te quedas con el 25% de lo que llevabas.']],
     ['📅 Calendario del día',['Tu día, hora por hora. Arrastra una tarea para ponerle hora.','🪄 Acomoda todo tu día: a la hora en que sueles hacer cada cosa y con lo que sueles tardar.','¿No te gustó? Toca 🪄 otra vez y lo hace distinto.','Las horas que pusiste tú no se mueven.','🧹 Quita las horas, menos las de tareas que se repiten cada ciertas horas.']],
@@ -18693,6 +18695,7 @@ function renderRules(onClose){
     ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one color.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your streak multiplies it.']],
     ['😴 Your sleep',['In Score, tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.','Lie down between 7 AM and 7 PM and sleep up to 5 hours, and it counts as a nap.','You can also write the times, or just how long you slept.','Early is before 11 PM and late is after 1 AM. You can change that.','A night counts for the day you wake up.']],
     ['💼 Your work',['In Score, write when you started and finished, or just the hours.','Work in short bursts? Use the ⏱ on a 👔💼 task: it adds up by itself.','If you work in parts, they add up.']],
+    ['🏅 Medals',['They come from days in a row, not from points.',MILESTONES.map(x=>x.icon+' '+x.n.toLocaleString()).join(' · '),'What counts: days without red, work, pomodoros, early nights, morning routine, goals of the day and days without a treat.','If the streak ends, you keep the medal.']],
     ['👥 Your circle',['It is in Stats. It is a group of up to 8 friends who cheer each other on.','Everyone sees everyone: name, color of the day, how many tasks are done, streak and medals.','The “without…” medals are not shown there.','The 🔥 streak is the days in a row in green or purple. A vacation day does not break it.','Nobody sees what your tasks are, or your rewards, or your diary.','Anyone in the group can invite. Only the person who made it can remove someone.']],
     ['🏆 Long goals',['For a week, three months or a year. Each one says how many days are left ⏳.','Not sure which? Tap 🪄 and Stay Purple sets one you are close to.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`,`Goals of days and averages pay ${n('1,000')} per day, when you reach them.`,'Miss a goal of days and you keep 25% of what you had.']],
     ['📅 Day calendar',['Your day, hour by hour. Drag a task to give it a time.','🪄 Plans your whole day: each thing at your usual time, for as long as it usually takes you.','Did not like it? Tap 🪄 again for another way.','The times you set yourself do not move.','🧹 Clears the times, except for tasks that repeat every few hours.']],
