@@ -1310,6 +1310,10 @@ const tutGoalForm=()=>{
   if(i&&i.value!==n){i.value=n;i.dispatchEvent(new Event('input',{bubbles:true}));}
 };
 const tutGoalShut=()=>{_gaOpen.week=false;_gaType.week=null;render();};
+// The row of the task being lit: its name and its running clock must stay in view.
+const tutTaskRow=()=>{const run=TUT.run,b=run&&run.ctx.nextOpen();return b&&b.closest('.rem-row');};
+// The + the last bubble sends to. An account with days behind it is only told where the 🎓 is.
+const tutLastAdd=()=>helpOn()?document.querySelector('[data-tut="add"]'):null;
 const TUT_STAGES={
   /* One real thing, put off for days: write it, do two minutes of it with its own ⏱, tick it (which
      stops the ⏱), and the day turns purple. Then a reward for having started. Everything else waits
@@ -1320,7 +1324,7 @@ const TUT_STAGES={
     // Writing and adding are one step: the light is on the name, and Add is right there to press.
     {id:'type', win:'showAddForm', target:'[data-tut="add-title"]', soft:true, enter:tutExample('tut1-ex1'), text:'tut1-type', done:c=>c.count()>=1},
     {id:'time', act:true, tab:'plan', target:c=>c.nextTimer(), text:'tut1-time', latch:true, done:c=>c.timing()||c.doneN()>=1},
-    {id:'tick', act:true, tab:'plan', target:c=>c.nextOpen(), text:'tut1-tick', latch:true, done:c=>c.doneN()>=1},
+    {id:'tick', act:true, tab:'plan', target:c=>c.nextOpen(), clear:tutTaskRow, text:'tut1-tick', latch:true, done:c=>c.doneN()>=1},
     {id:'end',  tab:'plan', target:'[data-tut="day-card"]', text:'tut1-end', manual:true, look:true,
                 // More than one task written and not all of them done: the day is not purple yet.
                 altIf:()=>!isPurpleDay(), altText:'tut1-notyet'},
@@ -1328,7 +1332,8 @@ const TUT_STAGES={
     {id:'rew',  tab:'score', opens:['tabScore','rewards'], target:'[data-tut="rew-card"]', text:'tut1-rew', altIf:rewardsChanged, altText:'tut1-rew-alt', manual:true, soft:true, auto:()=>STATE.today.penalties.length},
     // Whether one was logged or not: where to come back for it.
     {id:'where', tab:'score', opens:['tabScore','rewards'], target:'[data-tut="tab-score"]', text:'tut1-where', manual:true, look:true},
-    {id:'next1', tab:'plan', target:()=>document.querySelector('[data-help="day"]')||document.querySelector('#stoic-title'), manual:true, look:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
+    // The + is lit and works: pressing it ends the practice and opens the form for real (see the click listener).
+    {id:'next1', tab:'plan', target:()=>tutLastAdd()||document.querySelector('#stoic-title'), manual:true, look:true, btn:'tut-finish', endsLater:true, text:'tut1-next'}
   ],
 };
 const TUT={run:null,timer:null,L:null,pill:null,typed:{}};
@@ -1405,6 +1410,11 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{
   const run=TUT.run;if(!run||run.hintOnly||run.hint||run.peek!=null)return;
   const s=tutActive(run);
+  if(s&&s.endsLater&&!run.replay&&!run.paused){
+    const add=tutLastAdd();
+    // Not the button's own press: that would open the form of the practice copy, about to be thrown away.
+    if(add&&add.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();tutPart1End();openAddForm();return;}
+  }
   if(s&&s.press){const el=tutEl(run,s);if(el&&el.contains(e.target))run.pressed=s.id;}
 },true);
 
@@ -1790,8 +1800,6 @@ function tutPaint(step){
   b.appendChild(tx);b.appendChild(row);
 }
 
-// The row of the task whose ⏱ a step lights: its name must stay in view.
-
 function tutTick(){
   const run=TUT.run,L=TUT.L;if(!run||!L||run.entering)return;
   // Out of the way of whatever else has the screen: a medal, the login, a recovery, a task
@@ -1942,7 +1950,7 @@ function tutTick(){
     box(dR,h.r,h.t,vw-h.r,h.b-h.t);
   }
   // Only what is there to be read. Gone back to, the rest still works: a day to pick, a number to fix.
-  if(ro||step.look||(step.manual&&!step.done&&!step.auto&&!step.soft&&!step.free))box(L.cover,h.l,h.t,h.r-h.l,h.b-h.t);
+  if(ro||(step.look&&!(step.endsLater&&tutLastAdd()))||(step.manual&&!step.endsLater&&!step.done&&!step.auto&&!step.soft&&!step.free))box(L.cover,h.l,h.t,h.r-h.l,h.b-h.t);
   const ring=L.ring;ring.style.display='';
   ring.style.left=h.l+'px';ring.style.top=h.t+'px';ring.style.width=(h.r-h.l)+'px';ring.style.height=(h.b-h.t)+'px';
   const cx=(h.l+h.r)/2;
@@ -1963,14 +1971,17 @@ function tutTick(){
   }else if(vh-h.b>=need){                 // below: the hand points up at it
     hand.style.display='';hand.textContent='👆';hand.className='tut-hand up';
     hand.style.left=Math.round(Math.max(8,Math.min(cx-15,vw-40)))+'px';hand.style.top=(h.b+4)+'px';
-    place(cx-bw/2,h.b+46);
+    // What must stay seen may go on below what is lit: then the bubble goes under all of it, if it fits.
+    const kp=!cxOv&&step.clear&&step.clear();
+    const kb=kp&&kp.getClientRects().length?rectOf(kp).bottom:0;
+    place(cx-bw/2,kb+10>h.b+46&&kb+10+bh<=vh-8?kb+10:h.b+46);
   }else if(h.t>=need){                    // above: pointing down
     hand.style.display='';hand.textContent='👇';hand.className='tut-hand dn';
     hand.style.left=Math.round(Math.max(8,Math.min(cx-15,vw-40)))+'px';hand.style.top=(h.t-40)+'px';
     // If the step names what must stay seen (the task whose ⏱ is lit), the bubble goes over that instead.
     const kp=!cxOv&&step.clear&&step.clear();
     const kt=kp&&kp.getClientRects().length?rectOf(kp).top:null;
-    place(cx-bw/2,kt!==null&&kt<h.t&&kt>=bh+16?kt-bh-10:h.t-46-bh);
+    place(cx-bw/2,kt!==null&&kt<h.t&&kt>=bh+16?Math.min(kt-10,h.t-46)-bh:h.t-46-bh);
   }else{                                  // no room either way: the bubble takes the emptier end of the screen
     hand.style.display='none';
     const keep=step.clear&&step.clear();
@@ -2834,7 +2845,7 @@ en:{
   
  
   'tut1-end':'Great! This is what a purple day looks like 🟣\nStarting was the hard part.',
-  'tut1-next-old':'That was practice: your account is just as it was 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'That was practice: nothing was saved.\nNow add your first real task with ＋ 💜\nNot sure about a section? Tap its ?',
+  'tut1-next-old':'That was practice: your account is just as it was 💜\nWant to go over something? Tap "Stay Purple", then 🎓.','tut1-next':'That was practice: nothing was saved.\nNot sure about a section? Tap its ?\nNow tap ＋ and add your first real task 💜',
   'tr-dcol':'Your color depends on how much you finish:\n🔴 less than half · 🟡 half\n🟢 almost all (85%) · 🟣 all\nA better color gives more points.','tr-dflag':'What matters most today? Give it the 🏁🏆🏁 tag: it becomes your Goal of the day.','tr-dtime':'Tap ⏱ on a task to time it. When you stop it, the task is done.','tr-points':'Your points: everything you do adds up here.',
   'tr-streak':'Streaks: days in a row doing something. The blue fire counts days without red. A red day resets it to zero.',
   'tr-sleep':'Tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.\nOr just write the hours, like 7h30m.\nSleep adds points. A late night costs points.','wk-from':'Started','wk-dup':'Already counted.','wk-to':'Finished','wk-len':'Hours','slp-awake':'Awake','slp-awake-bad':'That is the whole night.','slp-bed':'Went to bed','slp-wake':'Woke up','slp-go':'🌙 Going to bed','slp-up':'☀️ I am awake','slp-since':'😴 In bed since {h}','slp-siesta':'😴 Enjoy your nap! Tap ☀️ when you wake up.','slp-night':'🌙 Good night! Tap ☀️ when you wake up.','slp-morning':'☀️ You slept {d}.','slp-nap':'Added {d} to your nap.','slp-short':'That was only a moment. Nothing was logged.','slp-same':'Both times are the same.','slp-need':'Now add the time you woke up, or how long you slept.','slp-long':'That is a lot of hours. Check AM and PM.','slp-cfg':'Change early and late','slp-cfg-e':'Early is before','slp-cfg-l':'Late is after','slp-cfg-bad':'"Late" has to come after "early".',
@@ -3226,7 +3237,7 @@ es:{
   
  
   'tut1-end':'¡Súper! Así se ve un día morado 🟣\nLo difícil era empezar.',
-  'tut1-next-old':'Era práctica: tu cuenta quedó como estaba 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Era práctica: no se guardó nada.\nAhora agrega tu primera tarea de verdad con ＋ 💜\n¿Dudas con una sección? Toca su ?',
+  'tut1-next-old':'Era práctica: tu cuenta quedó como estaba 💜\n¿Quieres repasar algo? Toca «Stay Purple» y 🎓.','tut1-next':'Era práctica: no se guardó nada.\n¿Dudas con una sección? Toca su ?\nAhora toca ＋ y agrega tu primera tarea de verdad 💜',
   'tr-dcol':'Tu color depende de cuánto terminas:\n🔴 menos de la mitad · 🟡 la mitad\n🟢 casi todo (85%) · 🟣 todo\nMejor color, más puntos.','tr-dflag':'¿Qué es lo más importante hoy? Ponle el tag 🏁🏆🏁: es tu Meta del día.','tr-dtime':'Toca ⏱ en una tarea para medir tu tiempo. Al pararlo, queda hecha.','tr-points':'Tus puntos: todo lo que haces suma aquí.',
   'tr-streak':'Rachas: días seguidos haciendo algo. El fuego azul cuenta días sin rojo; un día rojo la regresa a cero.',
   'tr-sleep':'Toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.\nO apunta solo las horas, como 7h30m.\nDormir suma puntos; desvelarte los quita.','wk-from':'Empecé','wk-dup':'Ya estaba contado.','wk-to':'Terminé','wk-len':'Horas','slp-awake':'Despierto','slp-awake-bad':'Eso es toda la noche.','slp-bed':'Me acosté','slp-wake':'Desperté','slp-go':'🌙 Me voy a dormir','slp-up':'☀️ Ya desperté','slp-since':'😴 En la cama desde {h}','slp-siesta':'😴 ¡Buena siesta! Toca ☀️ al despertar.','slp-night':'🌙 ¡Buenas noches! Toca ☀️ al despertar.','slp-morning':'☀️ Dormiste {d}.','slp-nap':'Sumé {d} a tu siesta.','slp-short':'Fue muy poquito. No anoté nada.','slp-same':'Las dos horas son iguales.','slp-need':'Ahora pon a qué hora despertaste, o cuánto dormiste.','slp-long':'Son muchas horas. Revisa a.m. y p.m.','slp-cfg':'Cambiar temprano y tarde','slp-cfg-e':'Temprano es antes de','slp-cfg-l':'Tarde es después de','slp-cfg-bad':'«Tarde» va después de «temprano».',

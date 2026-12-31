@@ -38,11 +38,11 @@ Idea de Juan (2026-12-26): empezar de verdad algo postergado, 2 minutos, y premi
 | `hi` | Empezar | Te damos la bienvenida a Stay Purple 💜 ⏎ Vamos a empezar eso que llevas días postergando. ⏎ Es práctica: nada cuenta ni se guarda. |
 | `type` | hacer | ¿Qué llevas días postergando? ⏎ 📦 ordenar, ✉️ contestar, 📞 hacer una cita… ⏎ Escríbelo y toca «Agregar». *(ya trae «📦 Ordenar el clóset» seleccionado)* |
 | `time` | tocar ⏱ | Haz solo 2 minutos de lo más importante. ⏎ Toca ⏱ para empezar. |
-| `tick` | tachar | ¡Ve y hazlo! Aquí te espero. ⏎ Con 2 minutos ya cumpliste. Luego regresa y táchalo: el cronómetro se detiene solo. *(se puede cerrar la app: al volver sigue aquí)* |
+| `tick` | tachar | ¡Ve y hazlo! Aquí te espero. ⏎ Con 2 minutos ya cumpliste. Luego regresa y táchalo: el cronómetro se detiene solo. *(se puede cerrar la app: al volver sigue aquí. La burbuja no tapa la tarea: se ve correr el reloj)* |
 | `end` | Siguiente | ¡Súper! Así se ve un día morado 🟣 ⏎ Lo difícil era empezar. |
 | `rew` | registrar o Siguiente | Date una recompensa por haber empezado 🎁 y qué es ☕, 🌐 y 💦. *(abre Puntaje, solo con las recompensas: `opens`)* |
 | `where` | Siguiente | Tus recompensas viven aquí, en 🏆 Puntaje. ⏎ Regresa cuando se te antoje una. *(señala la pestaña)* |
-| `next1` | ¡Listo! | Era práctica: no se guardó nada. ⏎ Ahora agrega tu primera tarea de verdad con ＋ 💜 ⏎ ¿Dudas con una sección? Toca su ? *(señala el ? de Plan)* |
+| `next1` | tocar ＋ o ¡Listo! | Era práctica: no se guardó nada. ⏎ ¿Dudas con una sección? Toca su ? ⏎ Ahora toca ＋ y agrega tu primera tarea de verdad 💜 *(señala el ＋: al tocarlo acaba la práctica y se abre el formulario de verdad. A una cuenta con más de 10 días le señala el nombre y habla del 🎓)* |
 
 ## Tours
 
