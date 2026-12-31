@@ -265,6 +265,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 
 ## Dosis con hora (2026-12-28)
 - `times` en una tarea que se cuenta: una hora por vez (hasta 12). `r.time` siempre es la de la siguiente que falta (`doseSync`), así lista, calendario y avisos la siguen solos.
+- Al escribirlas solo se pide la primera: `spreadHours` reparte las demás parejas hasta una hora antes de «temprano» (`sleepCfg`). El ✏️ las abre una por una. Las ya guardadas no cambian hasta que muevas la primera o el número (2026-12-30).
 - El cuadrito suma de una en una (hasta 30); con cuentas grandes (pasos) termina la tarea.
 - «Cada hora» ya no se ofrece al crear; las tareas que ya lo usan siguen igual y se pueden editar.
 - `stoic-push` (`hoursOf`) avisa cada hora de `times` que falte, aunque la anterior no se haya marcado.
