@@ -6689,6 +6689,18 @@ function fmtClock(secs){
    of a screen must not have. */
 const PP_R=32;                       // ring radius, in the SVG's own 74×74 box
 const PP_C=2*Math.PI*PP_R;           // its circumference: the dash length
+/* A bubble was pressed: to its clock, wherever that is. The calendar steps aside, and what is folded
+   over the clock opens (the summary and pomodoro bar, or the short Plan of someone new). */
+function goClock(id){
+  if(STATE.showCal){STATE.showCal=false;STATE.calHiQ=null;}
+  if(STATE.tab!=='plan'){STATE.tab='plan';localStorage.setItem('st_tab','plan');}
+  if(STATE.view.closedTop){STATE.view.closedTop=false;saveView();}
+  render();
+  if(!document.getElementById(id)&&planIsSimple()){STATE.planner.onboard.more=true;tutSaveOnboard();render();}
+  // At once, not smoothly: a redraw halfway (a second tick, a sync) left a long scroll in the middle of the list.
+  const c=document.getElementById(id);
+  if(c)c.scrollIntoView({behavior:'instant',block:'center'});
+}
 let _pomoPill=null;
 function pomoPillEl(){
   if(_pomoPill&&document.body.contains(_pomoPill))return _pomoPill;
@@ -6700,14 +6712,7 @@ function pomoPillEl(){
     `<circle class="pp-fill" cx="37" cy="37" r="${PP_R}" stroke-dasharray="${PP_C}" stroke-dashoffset="${PP_C}"></circle>`+
     `</svg>`+
     `<span class="pp-in"><span class="pp-ph"></span><span class="pp-cl">00:00</span></span>`;
-  b.onclick=()=>{
-    // The controls are on the card, which the calendar is covering: pressing
-    // the bubble is asking to go there, so the calendar steps aside.
-    if(STATE.showCal){STATE.showCal=false;STATE.calHiQ=null;render();}
-    if(STATE.tab!=='plan'){STATE.tab='plan';localStorage.setItem('st_tab','plan');render();}
-    const c=document.getElementById('pomo-clock');
-    if(c)c.scrollIntoView({behavior:'smooth',block:'center'});
-  };
+  b.onclick=()=>goClock('pomo-clock');
   document.body.appendChild(b);
   _pomoPill=b;
   return b;
@@ -6746,12 +6751,7 @@ function syncSwPill(){
     const b=document.createElement('button');
     b.id='sw-pill';b.type='button';
     b.innerHTML='<span class="sp-dot"></span><span class="sp-cl"></span><span class="sp-t"></span>';
-    b.onclick=()=>{
-      if(STATE.showCal){STATE.showCal=false;STATE.calHiQ=null;render();}
-      if(STATE.tab!=='plan'){STATE.tab='plan';localStorage.setItem('st_tab','plan');render();}
-      const k=document.getElementById('sw-clock');
-      if(k)k.scrollIntoView({behavior:'smooth',block:'center'});
-    };
+    b.onclick=()=>goClock('sw-clock');
     document.body.appendChild(b);
     _swPill=b;
   }
