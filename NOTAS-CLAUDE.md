@@ -303,3 +303,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Todo lo que palomea suena (`tick`): lista, cuadrícula, cuadrantes, ⏹, varias a la vez y sumar en las que se cuentan. Desmarcar no.
 - El pomodoro va igual en cel y compu. Se probó de un renglón en cel y a Juan no le gustó (2026-12-30): ya se dobla con «Recordatorios · Pomodoro».
 - Círculo: `circle_days.flag` = 🏁 del día terminadas (`p_flag`); encendida o apagada antes del 10/34. null (app sin recargar) no pinta nada. En cel (≤480px) no salen las medallas: no caben todas y la 🏁 importa más (Juan).
+- El círculo va primero en Estadísticas si ya estás en uno (Juan no lo encontraba, 2026-12-30); la invitación a crear uno sigue debajo de «Tus puntos».
