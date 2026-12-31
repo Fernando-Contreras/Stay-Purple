@@ -300,6 +300,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - «Lo que más te pagaría»: una línea por consejo.
 
 - ⏹ en el cronómetro = palomear la tarea (Juan, 2026-12-30): se completa, se repita o no; las que se cuentan suman una. «Deshacer» en el aviso. Prender otro cronómetro solo guarda el tiempo del anterior. Más de 12 h no tacha.
+- Tareas de minutos (Juan, 2026-12-31): `minTo` (aparte de `countTo`). Los minutos no se guardan: `minSecs` los lee de `timeLog` + el reloj andando. `minTick` (cada segundo) la tacha al llegar y el reloj sigue; ahí ⏹ y cambiar de cronómetro solo guardan. También en la edición en serie (las que cuentan otra cosa se saltan). Deshacer pone `minSkip` (hoy ya no se tacha sola). Un rato de más de 12 h no cuenta; un reloj prendido desde otro día con la app cerrada no tacha solo.
 - Todo lo que palomea suena (`tick`): lista, cuadrícula, cuadrantes, ⏹, varias a la vez y sumar en las que se cuentan. Desmarcar no.
 - El pomodoro va igual en cel y compu. Se probó de un renglón en cel y a Juan no le gustó (2026-12-30): ya se dobla con «Recordatorios · Pomodoro».
 - Círculo: `circle_days.flag` = 🏁 del día terminadas (`p_flag`); encendida o apagada antes del 10/34. null (app sin recargar) no pinta nada. En cel (≤480px) no salen las medallas: no caben todas y la 🏁 importa más (Juan).
