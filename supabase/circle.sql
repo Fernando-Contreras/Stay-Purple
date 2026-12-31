@@ -1,7 +1,7 @@
 -- The circle of friends. Run once in the Supabase SQL editor (running it again is harmless).
 -- Additive only: four new tables and their functions; nothing that already exists is touched.
 --
--- What a friend can see: a chosen name, the day's color, tasks done and planned, the streak, how many medals of each kind and the cheers.
+-- What a friend can see: a chosen name, the day's color, tasks done and planned, whether the 🏁 are done, the streak, how many medals of each kind and the cheers.
 -- Never a task's name, a reward or the diary: none of that is stored here.
 --
 -- Nobody reads these tables directly, not even their own rows: row security is on with no policy and no grant.
@@ -31,6 +31,8 @@ create table if not exists public.circle_days (
   at timestamptz not null default now(),
   primary key (user_id, day)
 );
+-- Whether that day's 🏁 are done; null from an app not reloaded yet.
+alter table public.circle_days add column if not exists flag boolean;
 -- Cheers, and the notices to send: kind 'purple' (someone's day turned purple) or a cheer.
 create table if not exists public.circle_notes (
   from_user uuid not null references public.circle_members(user_id) on delete cascade,
@@ -82,7 +84,7 @@ begin
   select * into c from public.circles where id = me.circle_id;
   return jsonb_build_object('in', true, 'code', c.code, 'owner', c.owner = me.user_id, 'members', (
     select jsonb_agg(jsonb_build_object('id', m.id, 'me', m.user_id = me.user_id, 'name', m.name,
-      'day', d.day, 'color', d.color, 'done', d.done, 'total', d.total, 'streak', d.streak, 'medals', m.medals,
+      'day', d.day, 'color', d.color, 'done', d.done, 'total', d.total, 'flag', d.flag, 'streak', d.streak, 'medals', m.medals,
       'mine', (select coalesce(jsonb_agg(n.emoji), '[]'::jsonb) from public.circle_notes n where n.from_user = me.user_id and n.to_user = m.user_id and n.day = d.day and n.what = 'cheer' and not n.off),
       'cheers', coalesce((select jsonb_agg(jsonb_build_object('name', f.name, 'emoji', n.emoji) order by n.at)
         from public.circle_notes n join public.circle_members f on f.user_id = n.from_user
@@ -141,9 +143,10 @@ begin
   return public.circle_state();
 end $$;
 
--- p_medals is optional: an app not reloaded yet does not send it, and what was there stays.
+-- p_medals and p_flag are optional: an app not reloaded yet does not send them, and what was there stays.
 drop function if exists public.circle_share(date, text, int, int, int, text);
-create or replace function public.circle_share(p_day date, p_color text, p_done int, p_total int, p_streak int, p_lang text default 'es', p_medals int[] default null) returns jsonb
+drop function if exists public.circle_share(date, text, int, int, int, text, int[]);
+create or replace function public.circle_share(p_day date, p_color text, p_done int, p_total int, p_streak int, p_lang text default 'es', p_medals int[] default null, p_flag boolean default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare me public.circle_members;
 begin
@@ -155,9 +158,9 @@ begin
   if p_medals is not null then
     update public.circle_members set medals = (select coalesce(array_agg(least(greatest(coalesce(x.n, 0), 0), 999) order by x.i), '{}') from unnest(p_medals) with ordinality as x(n, i) where x.i <= 7) where user_id = me.user_id;
   end if;
-  insert into public.circle_days(user_id, day, color, done, total, streak)
-    values (me.user_id, p_day, p_color, least(greatest(coalesce(p_done, 0), 0), 999), least(greatest(coalesce(p_total, 0), 0), 999), least(greatest(coalesce(p_streak, 0), 0), 99999))
-    on conflict (user_id, day) do update set color = excluded.color, done = excluded.done, total = excluded.total, streak = excluded.streak, at = now();
+  insert into public.circle_days as cd (user_id, day, color, done, total, streak, flag)
+    values (me.user_id, p_day, p_color, least(greatest(coalesce(p_done, 0), 0), 999), least(greatest(coalesce(p_total, 0), 0), 999), least(greatest(coalesce(p_streak, 0), 0), 99999), p_flag)
+    on conflict (user_id, day) do update set color = excluded.color, done = excluded.done, total = excluded.total, streak = excluded.streak, flag = coalesce(excluded.flag, cd.flag), at = now();
   if p_color = 'purple' then
     insert into public.circle_notes(from_user, to_user, day, what)
       select me.user_id, m.user_id, p_day, 'purple' from public.circle_members m where m.circle_id = me.circle_id and m.user_id <> me.user_id
@@ -195,9 +198,9 @@ language sql security definer set search_path = '' as $$
 $$;
 
 revoke execute on function public.circle_after_leave(), public.circle_name(text), public.circle_state(), public.circle_create(text, text), public.circle_join(text, text, text),
-  public.circle_rename(text), public.circle_leave(), public.circle_remove(uuid), public.circle_share(date, text, int, int, int, text, int[]), public.circle_cheer(uuid, text, boolean), public.circle_take_notes(uuid)
+  public.circle_rename(text), public.circle_leave(), public.circle_remove(uuid), public.circle_share(date, text, int, int, int, text, int[], boolean), public.circle_cheer(uuid, text, boolean), public.circle_take_notes(uuid)
   from public, anon, authenticated;
 grant execute on function public.circle_state(), public.circle_create(text, text), public.circle_join(text, text, text), public.circle_rename(text), public.circle_leave(),
-  public.circle_remove(uuid), public.circle_share(date, text, int, int, int, text, int[]), public.circle_cheer(uuid, text, boolean) to authenticated;
+  public.circle_remove(uuid), public.circle_share(date, text, int, int, int, text, int[], boolean), public.circle_cheer(uuid, text, boolean) to authenticated;
 grant execute on function public.circle_take_notes(uuid) to service_role;
 notify pgrst, 'reload schema';

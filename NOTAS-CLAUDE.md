@@ -253,7 +253,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Nadie lee las tablas directo: solo las funciones `circle_*`, que sacan quién pregunta de la sesión. Nunca mandar nombres de tareas, recompensas ni diario.
 - La racha 🔥 del círculo = días seguidos en verde o morado (`colorRuns.green` + hoy); la vacación se salta. Se escribe con palabras, no solo «🔥 10»: Juan no sabía qué era.
 - Antes de entrar se dice que todos ven a todos y que cualquiera puede invitar (`cir-see`, `cir-private`, `cir-link`).
-- Medallas en el círculo (Juan, 2026-12-29): en la misma línea del nombre, antes del 10/34; en celular solo las 2 más altas. Se comparten cuántas por nivel (`circle_members.medals`, `p_medals`), nunca de qué, y sin contar las de «sin…». El puntito es el color del día, no «en línea» (Juan prefirió dejarlo así).
+- Medallas en el círculo (Juan, 2026-12-29): en la misma línea del nombre, antes del 10/34; en celular no salen (2026-12-30). Se comparten cuántas por nivel (`circle_members.medals`, `p_medals`), nunca de qué, y sin contar las de «sin…». El puntito es el color del día, no «en línea» (Juan prefirió dejarlo así).
 - La invitación pregunta «Want to be my accountability buddy?» / «¿Quieres ser mi cómplice de hábitos?» (Juan, 2026-12-29). «Cómplice» sirve para cualquier persona; no traducir como «compañero de responsabilidad».
 - La stoa de cada quien va después del 10/34 (Juan, 2026-12-29), con `stoaOf`: sale de color, hechas y total, que ya se compartían. Vacía no pinta nada, pero guarda su lugar.
 - Un día en rojo todavía en curso se comparte gris (`none`), a propósito: sin pena ni competencia. Un círculo por persona, 8 máximo.
@@ -301,4 +301,5 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 
 - ⏹ en el cronómetro = palomear la tarea (Juan, 2026-12-30): se completa, se repita o no; las que se cuentan suman una. «Deshacer» en el aviso. Prender otro cronómetro solo guarda el tiempo del anterior. Más de 12 h no tacha.
 - Todo lo que palomea suena (`tick`): lista, cuadrícula, cuadrantes, ⏹, varias a la vez y sumar en las que se cuentan. Desmarcar no.
-- En cel el pomodoro es un renglón (`STATE.view.pomoOpen`), para que la lista quede arriba. No va debajo de la lista: con 30 tareas quedaría lejísimos. En compu y en los tours del pomodoro y el cronómetro sale completo.
+- El pomodoro va igual en cel y compu. Se probó de un renglón en cel y a Juan no le gustó (2026-12-30): ya se dobla con «Recordatorios · Pomodoro».
+- Círculo: `circle_days.flag` = 🏁 del día terminadas (`p_flag`); encendida o apagada antes del 10/34. null (app sin recargar) no pinta nada. En cel (≤480px) no salen las medallas: no caben todas y la 🏁 importa más (Juan).
