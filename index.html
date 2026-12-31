@@ -1668,6 +1668,8 @@ function tutTourDone(id){
   const o=STATE.planner.onboard;if(!o)return;
   o.tours=o.tours||{};o.tours[id]=todayKey();tutSaveOnboard();
 }
+// The tours of the pomodoro and the stopwatch point inside their card, which a phone keeps as one line.
+function tutOnClock(){return !!TUT.run&&(TUT.run.tour==='pomo'||TUT.run.tour==='sw');}
 function tutStartTour(id,replay){
   const T=TOURS[id];if(!T||TUT.run)return false;
   const steps=T.custom.map(s=>({...s,stage:2,tour:id}));
@@ -1680,7 +1682,7 @@ function tutStartTour(id,replay){
   if(replay&&id==='quad'){run.layout=STATE.view.layout||'list';STATE.view.layout='quad';render();}
   // The part of the Plan it talks about may be folded away for someone new: unfolded while it runs.
   run.grew=planIsSimple()&&!STATE.planner.onboard.more&&!STATE.showAddForm;
-  if(run.grew)render();
+  if(run.grew||tutOnClock())render();
   tutLayer();
   return true;
 }
@@ -2839,7 +2841,7 @@ en:{
   'tr-work':'Write when you started and finished. The app does the math.\nOr just write the hours, like 4h.',
   'tr-rew':'Rewards: treats you want to cut back on. They cost points. A day without them earns you points.','tr-rew3':'Use ⚙ to change the name, the icon and how each one is measured, or to remove it.','tut1-rew-alt':'Give yourself a reward for starting 🎁\nPick one from your list and log it here. It costs points.',
   'tr-rew2':'☕ Stimulants: coffee, sugar, alcohol, junk food, weed.\n🌐 Procrastination: time on social media.\n💦 Orgasms: alone or with someone.\nNot your thing? Change them with ⚙.',
-  'tr-sw':'It measures how long something takes. When you stop it, you pick the task that gets the time.\nEvery task has its own ⏱ too.',
+  'tr-sw':'It measures how long something takes. When you stop it, you pick the task that gets the time.\nEvery task has its own ⏱ too: ⏹ checks it off.',
   'tr-balance':'Your balance: what you earn against what you spend.',
   'tr-tl':'Where your time went. Tap a task to view each entry and fix it.',
   'tr-stats':'Records, charts and streaks.\nYour Wrapped too: your month or year as a video to share.',
@@ -2989,9 +2991,9 @@ en:{
   'tl-empty':'Nothing yet. Use the ⏱ on a task.',
   'tl-none-range':'Nothing logged in this period.','tl-del':'Remove this entry',
   'tl-edit':'Fix the day or the minutes','tl-move':'Move to another task','tl-move-to':'Move this time to…',
-  'tl-save':'Save','tl-cancel':'Cancel','tl-only-flags':'🏁 Goals only','tl-change':'Change task','tl-complete':'Complete task','tl-completed':'Done: "{t}"','tl-auto':'done, back {d}','tl-undo':'Undo','tl-undone':'Back on the list: "{t}"',
+  'tl-save':'Save','tl-cancel':'Cancel','tl-only-flags':'🏁 Goals only','tl-change':'Change task','tl-done':'done','tl-auto':'done, back {d}','tl-undo':'Undo','tl-undone':'Back on the list: "{t}"',
   'sw-record':'New record!','sw-replace':'The stopwatch has {t} with no task. Start over at zero for this one?',
-  'sw-change':'Change task','sw-change-to':'Track this time on…','tm-max':'{n} timers at most. Stop one first.','tl-fix':'Fix it','tl-editlink':'Edit','tl-see':'View its times','tm-long':'⚠ {t} → {n}. Nobody focuses that long: did you forget to stop it?','tm-long-live':'⚠ "{n}" has been counting for over 12 hours. Is it really still going?','tm-gone':'(task deleted)','tm-has':'That task already has its own timer.','sw-stop-save':'Stop and save','sw-task-start':'Time this task',
+  'sw-change':'Change task','sw-change-to':'Track this time on…','tm-max':'{n} timers at most. Stop one first.','tl-fix':'Fix it','tl-editlink':'Edit','tl-see':'View its times','tm-long':'⚠ {t} → {n}. Nobody focuses that long: did you forget to stop it?','tm-long-live':'⚠ "{n}" has been counting for over 12 hours. Is it really still going?','tm-gone':'(task deleted)','tm-has':'That task already has its own timer.','sw-stop-save':'Stop and check off','sw-task-start':'Time this task',
   'ts-line':'{n} times · total {tot} · daily average {avg} · fastest day {min} · slowest day {max}',
   'cal-hi-q':'{q} Drag the highlighted ones onto an hour.','sync-veil':'Syncing…','cal-untimed':'No time','cal-tray-empty':'every task has a time',
   'cal-dur':'Minutes it takes on the calendar','cal-hint':'Drag a task to its time, or across empty hours to make one. On a phone, hold it first.',
@@ -3231,7 +3233,7 @@ es:{
   'tr-work':'Escribe a qué hora empezaste y terminaste. La app hace la cuenta.\nO pon solo las horas, como 4h.',
   'tr-rew':'Recompensas: gustos que quieres mantener a raya. Cuestan puntos. Un día sin ellas te da puntos.','tr-rew3':'Con ⚙ cambias el nombre, el ícono y cómo se mide cada una, o la quitas.','tut1-rew-alt':'Date una recompensa por haber empezado 🎁\nElige una de tu lista y regístrala aquí. Se paga con puntos.',
   'tr-rew2':'☕ Estimulantes: café, azúcar, alcohol, comida chatarra, marihuana.\n🌐 Procrastinación: tiempo en redes sociales.\n💦 Orgasmos: solo o acompañado.\n¿No van contigo? ⚙ las cambia.',
-  'tr-sw':'Mide cuánto tardas. Al detenerlo, eliges a qué tarea sumarle el tiempo.\nCada tarea también trae su propio ⏱.',
+  'tr-sw':'Mide cuánto tardas. Al detenerlo, eliges a qué tarea sumarle el tiempo.\nCada tarea también trae su propio ⏱: con ⏹ se tacha.',
   'tr-balance':'Tu balanza: lo que suma contra lo que resta.',
   'tr-tl':'En qué se fue tu tiempo. Toca una tarea para ver cada vez, y ahí corregirla.',
   'tr-stats':'Récords, gráficas y rachas.\nTambién tu wrapped: tu mes o tu año en video, para compartir.',
@@ -3381,9 +3383,9 @@ es:{
   'tl-empty':'Aún nada. Usa el ⏱ de una tarea.',
   'tl-none-range':'Nada registrado en este periodo.','tl-del':'Quitar este registro',
   'tl-edit':'Corregir el día o los minutos','tl-move':'Mover a otra tarea','tl-move-to':'Mover este tiempo a…',
-  'tl-save':'Guardar','tl-cancel':'Cancelar','tl-only-flags':'🏁 Solo banderas','tl-change':'Cambiar tarea','tl-complete':'Completar tarea','tl-completed':'Hecha: "{t}"','tl-auto':'hecha, vuelve {d}','tl-undo':'Deshacer','tl-undone':'De vuelta en pendientes: "{t}"',
+  'tl-save':'Guardar','tl-cancel':'Cancelar','tl-only-flags':'🏁 Solo banderas','tl-change':'Cambiar tarea','tl-done':'hecha','tl-auto':'hecha, vuelve {d}','tl-undo':'Deshacer','tl-undone':'De vuelta en pendientes: "{t}"',
   'sw-record':'¡Nuevo récord!','sw-replace':'El cronómetro trae {t} sin tarea. ¿Lo pongo en cero para esta?',
-  'sw-change':'Cambiar tarea','sw-change-to':'Cronometrar esto en…','tm-max':'Máximo {n} cronómetros. Detén uno primero.','tl-fix':'Corregir','tl-editlink':'Editar','tl-see':'Ver sus tiempos','tm-long':'⚠ {t} → {n}. Nadie se enfoca tanto tiempo: ¿se te olvidó detenerlo?','tm-long-live':'⚠ Llevas más de 12 horas con "{n}". ¿De verdad sigue corriendo?','tm-gone':'(tarea borrada)','tm-has':'Esa tarea ya tiene su propio cronómetro.','sw-stop-save':'Detener y guardar','sw-task-start':'Cronometrar esta tarea',
+  'sw-change':'Cambiar tarea','sw-change-to':'Cronometrar esto en…','tm-max':'Máximo {n} cronómetros. Detén uno primero.','tl-fix':'Corregir','tl-editlink':'Editar','tl-see':'Ver sus tiempos','tm-long':'⚠ {t} → {n}. Nadie se enfoca tanto tiempo: ¿se te olvidó detenerlo?','tm-long-live':'⚠ Llevas más de 12 horas con "{n}". ¿De verdad sigue corriendo?','tm-gone':'(tarea borrada)','tm-has':'Esa tarea ya tiene su propio cronómetro.','sw-stop-save':'Detener y tachar','sw-task-start':'Cronometrar esta tarea',
   'ts-line':'{n} veces · total {tot} · promedio por día {avg} · día más rápido {min} · día más lento {max}',
   'cal-hi-q':'{q} Arrastra las resaltadas a una hora.','sync-veil':'Sincronizando…','cal-untimed':'Sin hora','cal-tray-empty':'todas tienen hora',
   'cal-dur':'Minutos que dura en el calendario','cal-hint':'Arrastra una tarea a su hora, o sobre lo vacío para crear una. En celular, déjala apretada primero.',
@@ -6146,6 +6148,7 @@ function tallyEl(r,rd,small,going){
   const set=v=>{
     const fin=r.completedOn!==todayKey()&&v>=r.countTo;hapticTap(12);
     if(fin){sndPlay('tick');const go=()=>{tallySet(r.id,v);rd();};return going?going(go):go();}
+    if(v>n)sndPlay('tick');
     tallySet(r.id,v);rd();
   };
   const ask=(q,from,f)=>{const a=prompt(q,from);if(a===null)return;const v=parseFloat(a.replace(/,(?=\d{3}\b)/g,'').replace(',','.'));if(isFinite(v)&&v>=0)f(v);};
@@ -10149,6 +10152,27 @@ function renderPomoCard(){
   const p=STATE.pomo;
   const card=dv('card');card.dataset.tut='pomo-card';
   const focusing=p.phase==='focus';
+  /* On a phone it is one line until it is opened, so the list is near the top: the clock, Start and ▼. Their
+     tours point inside it, so it is whole while they run. */
+  const phone=window.innerWidth<=700,fold=v=>{STATE.view.pomoOpen=v;saveView();render();};
+  if(phone&&!STATE.view.pomoOpen&&!tutOnClock()){
+    card.style.padding='10px 14px';
+    const row=dv('row gap8');row.style.cssText+=';flex-wrap:nowrap;cursor:pointer';row.onclick=()=>fold(true);
+    row.appendChild(sp('md',focusing?'🍅':'☕'));
+    const c=sp('lg w8 mo f1',fmtClock(pomoRemaining(p)));c.id='pomo-clock';c.style.color=focusing?'var(--ac)':'var(--cb)';row.appendChild(c);
+    const go=bt(p.running?'btn-ghost btn-sm':'btn-ac btn-sm',p.running?'⏸ '+t('pomo-pause'):'▶ '+t('pomo-start'),e=>{
+      e.stopPropagation();unlockAudio();askToNotify();p.running?pomoPause():pomoStart();render();});
+    row.appendChild(go);
+    const more=bt('btn-icon','▼',e=>{e.stopPropagation();fold(true);});more.title=t('pomo-title')+' · '+t('sw-title');row.appendChild(more);
+    card.appendChild(row);
+    // The free stopwatch, only with something on it.
+    if(featureOn('stopwatch')&&(swState().running||swSeconds()>0)){
+      const l=dv('row gap8 mt6');l.style.cursor='pointer';l.onclick=()=>fold(true);
+      l.appendChild(sp('md','⏱'));const m=sp('md w8 mo ac',fmtHMS(swSeconds()));m.id='sw-main';l.appendChild(m);card.appendChild(l);
+      if(swState().running)swLoop();
+    }
+    return card;
+  }
   /* Focus is amber, rest is blue. Green collided with a green day, and tying
      rest to the day's colour was worse: the day colours mean "how you are
      doing", so seeing one on a break invites a connection that is not there.
@@ -10169,6 +10193,7 @@ function renderPomoCard(){
     requestAnimationFrame(()=>document.getElementById('pomo-score-card')?.scrollIntoView({behavior:'smooth',block:'center'}));
   };
   head.appendChild(stat);
+  if(phone&&!tutOnClock())head.appendChild(bt('btn-icon','▲',()=>fold(false)));
   card.appendChild(head);
 
   const phaseLbl=focusing?t('pomo-focus'):(p.phase==='long'?t('pomo-long'):t('pomo-short'));
@@ -10549,49 +10574,39 @@ function swTaskPress(r){
   if(m){if(m.running)tmPause(m);else tmResume(m);render();return;}
   if(tmStart(r))render();
 }
-/* What you most likely want next, having just put time on a task, is to be
-   done with it — so that is what the notice offers: the very same press as
-   ticking its box in the list. It can only ever COMPLETE: the task is
-   looked up again when it is pressed, and one that has been ticked in the
-   meantime is left alone, because ticking it a second time would log a
-   second completion (and, on a repeating task, move its date twice).
-   A time put on something that is not a task, or on a task already done
-   today, has nothing to complete, so those keep the way back to the right
-   task — which is still in Score for any of them, on the entry's ↪. */
+/* Stopping a timer is ticking the box of its task (Juan, 2026-12-30): it is done, repeating or not, and one that
+   is counted (4 glasses) goes up by one, done with the last. The notice undoes it. Starting another timer only
+   saves the time of the one before (tmPauseOthers): nothing is done by that.
+   Something that is not a task, or one already done today, has nothing to tick: there the notice offers the
+   way to the right task, which is also in Stats, on the entry's ↪. */
 function swLoggedToast(msg,r,eid){
   const tk=todayKey();
   const see=r?()=>goTaskTime(r.id):null;
   const open=r&&!(r.done||r.completedOn===tk);
-  /* A task that comes back is done by being timed: this turn is spent, and the
-     next one is already waiting. One that does not repeat may well be
-     unfinished, so that one is only offered. An hourly one is ticked the same
-     way, and its tally goes up by one; it comes back at its next hour. */
-  if(open&&r.repeat&&r.due<=tk){
-    const hourly=r.repeat.unit==='hour';
-    const n0=doneCount(r,tk);
-    toggleReminder(r.id,true);
-    render();
-    const back=hourly&&r.due===tk&&r.time?r.time:fmtShort(r.due);
-    flashToast(msg+' · '+t('tl-auto').replace('{d}',back),t('tl-undo'),()=>{
-      const cur=reminders().find(x=>x.id===r.id),k=todayKey();
-      /* An hourly one never reads as done today (it is waiting for its next hour),
-         so its undo is asked of the tally: still one more than before the tick. */
-      if(cur&&(hourly?doneCount(cur,k)>n0:cur.completedOn===k)){
-        setDone(cur,k,false);
-        if(hourly)cur.completedOn=null;   // the ticks left today are a tally, not a day done
-        savePlanner();
-        render();
-        flashToast(t('tl-undone').replace('{t}',clip(String(cur.title||''),40)));
-      }
+  const cur=()=>reminders().find(x=>x.id===r.id),back=c=>flashToast(t('tl-undone').replace('{t}',clip(String(c.title||''),40)));
+  if(open&&counted(r)&&r.countTo<=30&&tallyOf(r)+1<r.countTo){
+    const n=tallyOf(r)+1;
+    sndPlay('tick');tallySet(r.id,n);render();
+    flashToast(msg+' · '+n+'/'+r.countTo+(r.times&&r.times.length>n?' · '+t('cnt-next').replace('{h}',r.time):''),t('tl-undo'),()=>{
+      const c=cur();if(c&&c.completedOn!==todayKey()&&tallyOf(c)>=n){tallySet(c.id,tallyOf(c)-1);render();}
     },see);
   }else if(open){
-    flashToast(msg,t('tl-complete'),()=>{
-      const cur=reminders().find(x=>x.id===r.id);
-      if(cur&&!cur.done&&cur.completedOn!==todayKey()){
-        toggleReminder(cur.id,true);
-        render();
-        flashToast(t('tl-completed').replace('{t}',clip(String(cur.title||''),40)));
-      }
+    const hourly=r.repeat&&r.repeat.unit==='hour';
+    const n0=doneCount(r,tk);
+    sndPlay('tick');toggleReminder(r.id,true);
+    render();
+    const when=!r.repeat?t('tl-done'):t('tl-auto').replace('{d}',hourly&&r.due===tk&&r.time?r.time:fmtShort(r.due));
+    flashToast(msg+' · '+when,t('tl-undo'),()=>{
+      const c=cur(),k=todayKey();if(!c)return;
+      /* An hourly one never reads as done today (it is waiting for its next hour),
+         so its undo is asked of the tally: still one more than before the tick. */
+      if(hourly){
+        if(doneCount(c,k)<=n0)return;
+        setDone(c,k,false);c.completedOn=null;   // the ticks left today are a tally, not a day done
+        savePlanner();
+      }else if(c.completedOn===k)toggleReminder(c.id);   // the same press as unticking its box: a count goes back too
+      else return;
+      render();back(c);
     },see);
   }else{
     // Right after is when a wrong pick shows; one press puts it on the right task.
@@ -11890,6 +11905,7 @@ function remChip(r,tk,redraw,peeking){
       // Same rule as the list: only when the chip is actually leaving the grid.
       cb.onchange=e=>{
         e.stopPropagation();
+        if(cb.checked)sndPlay('tick');
         if(!doneToday&&boxStep(r,peeking))return rd();
         if(doneToday||(STATE.view.scope==='all'&&r.repeat)){toggleReminder(r.id,!!peeking);return rd();}
         leaveThen(cell,()=>{toggleReminder(r.id,!!peeking);rd();});
@@ -12047,7 +12063,7 @@ function selectionAllDone(tk){
 // A mixed selection all ends up done rather than half of it being undone;
 // pressed again once every one is done, it un-ticks them all.
 function bulkComplete(tk,redraw){
-  const undo=selectionAllDone(tk);
+  const undo=selectionAllDone(tk);if(!undo)sndPlay('tick');   // one sound for all of them
   (STATE.selected||[]).forEach(id=>{
     const r=reminders().find(x=>x.id===id);
     if(!r)return;
@@ -18795,7 +18811,7 @@ function renderRules(onClose){
   const more=es?[
     ['🏁 Metas del día',['Son tus tareas más importantes de hoy.','Termínalas todas y subes un color.',`Antes de las 10:30 ganas ${n('+'+FLAG_EXTRA_MAX)} más.`,'Tu racha lo multiplica.']],
     ['😴 Tu sueño',['En Puntaje, toca 🌙 al acostarte y ☀️ al despertar. La app hace la cuenta.','Si te acuestas entre 7 a.m. y 7 p.m. y duermes hasta 5 horas, cuenta como siesta.','También puedes escribir las horas, o solo cuánto dormiste.','Temprano es antes de las 11 p.m. y tarde es después de la 1 a.m. Tú puedes cambiarlo.','La noche cuenta para el día en que despiertas.']],
-    ['💼 Tu trabajo',['En Puntaje, escribe a qué hora empezaste y terminaste, o solo cuántas horas.','¿Trabajas a ratos? Usa el ⏱ de una tarea 👔💼: se suma solo.','Si trabajas por partes, se suman. Nada se cuenta doble.']],
+    ['💼 Tu trabajo',['En Puntaje, escribe a qué hora empezaste y terminaste, o solo cuántas horas.','¿Trabajas a ratos? Usa el ⏱ de una tarea 👔💼: se suma solo. ⏸ pausa, ⏹ la tacha.','Si trabajas por partes, se suman. Nada se cuenta doble.']],
     ['🏅 Medallas',['Se ganan por días seguidos, no por puntos.',MILESTONES.map(x=>x.icon+' '+x.n.toLocaleString()).join(' · '),'Cuentan: días sin rojo, trabajo, pomodoros, dormir temprano, rutina de la mañana, metas del día y días sin un gusto.','Si se corta la racha, la medalla se queda.']],
     ['👥 Tu círculo',['Está en Estadísticas. Es un grupo de hasta 8 amigos para echarse porras.','Todos ven de todos: nombre, color del día, cuántas tareas llevan, racha y medallas.','Las medallas de «sin…» no salen ahí.','La racha 🔥 son los días seguidos en verde o morado. Un día de vacación no la rompe.','Nadie ve cuáles son tus tareas, ni tus recompensas, ni tu diario.','Cualquiera del grupo puede invitar. Solo quien lo creó puede sacar a alguien.']],
     ['🏆 Metas largas',['De una semana, tres meses o un año. Cada una dice cuántos días le quedan ⏳.','¿No sabes cuál? Toca 🪄 y Stay Purple te pone una que tienes cerca.',`Termina antes y gana más: ${n('+1,000')} por cada día que sobre.`,`Si pides horas o veces, máximo ${n('1,000')} por cada una.`,`Si pides horas de sueño, máximo ${n('1,000')} por cada 8 horas.`,`Las de días y las de promedio pagan ${n('1,000')} por día, al lograrlas.`,'Si una de días no se logra, te quedas con el 25% de lo que llevabas.']],
@@ -18817,7 +18833,7 @@ function renderRules(onClose){
   ]:[
     ['🏁 Goals of the day',['They are your most important tasks today.','Finish them all and you go up one color.',`Before 10:30 you earn ${n('+'+FLAG_EXTRA_MAX)} more.`,'Your streak multiplies it.']],
     ['😴 Your sleep',['In Score, tap 🌙 when you go to bed and ☀️ when you wake up. The app does the math.','Lie down between 7 AM and 7 PM and sleep up to 5 hours, and it counts as a nap.','You can also write the times, or just how long you slept.','Early is before 11 PM and late is after 1 AM. You can change that.','A night counts for the day you wake up.']],
-    ['💼 Your work',['In Score, write when you started and finished, or just the hours.','Work in short bursts? Use the ⏱ on a 👔💼 task: it adds up by itself.','If you work in parts, they add up. Nothing counts twice.']],
+    ['💼 Your work',['In Score, write when you started and finished, or just the hours.','Work in short bursts? Use the ⏱ on a 👔💼 task: it adds up by itself. ⏸ pauses, ⏹ checks it off.','If you work in parts, they add up. Nothing counts twice.']],
     ['🏅 Medals',['They come from days in a row, not from points.',MILESTONES.map(x=>x.icon+' '+x.n.toLocaleString()).join(' · '),'What counts: days without red, work, pomodoros, early nights, morning routine, goals of the day and days without a treat.','If the streak ends, you keep the medal.']],
     ['👥 Your circle',['It is in Stats. It is a group of up to 8 friends who cheer each other on.','Everyone sees everyone: name, color of the day, how many tasks are done, streak and medals.','The “without…” medals are not shown there.','The 🔥 streak is the days in a row in green or purple. A vacation day does not break it.','Nobody sees what your tasks are, or your rewards, or your diary.','Anyone in the group can invite. Only the person who made it can remove someone.']],
     ['🏆 Long goals',['For a week, three months or a year. Each one says how many days are left ⏳.','Not sure which? Tap 🪄 and Stay Purple sets one you are close to.',`Finish early and earn more: ${n('+1,000')} for each day left over.`,`If you ask for hours or times, at most ${n('1,000')} for each one.`,`If you ask for hours of sleep, at most ${n('1,000')} for every 8 hours.`,`Goals of days and averages pay ${n('1,000')} per day, when you reach them.`,'Miss a goal of days and you keep 25% of what you had.']],

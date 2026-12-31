@@ -298,3 +298,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Estadísticas (2026-12-30): promedio, últimos 7, mediana, peor día y días en positivo salen solo de días terminados (`shut`), ordenados por fecha; hoy no cuenta. El mejor día sí puede ser hoy.
 - Fechas de las tareas: `sayDue` dice hoy, mañana, ayer o «lun 28 de dic», no 2026-12-28.
 - «Lo que más te pagaría»: una línea por consejo.
+
+- ⏹ en el cronómetro = palomear la tarea (Juan, 2026-12-30): se completa, se repita o no; las que se cuentan suman una. «Deshacer» en el aviso. Prender otro cronómetro solo guarda el tiempo del anterior. Más de 12 h no tacha.
+- Todo lo que palomea suena (`tick`): lista, cuadrícula, cuadrantes, ⏹, varias a la vez y sumar en las que se cuentan. Desmarcar no.
+- En cel el pomodoro es un renglón (`STATE.view.pomoOpen`), para que la lista quede arriba. No va debajo de la lista: con 30 tareas quedaría lejísimos. En compu y en los tours del pomodoro y el cronómetro sale completo.
