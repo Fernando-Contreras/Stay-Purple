@@ -6222,9 +6222,9 @@ function minTick(){
   if(_minDraw&&!STATE.showAddForm&&!STATE.editingRem&&!document.querySelector('.ovl')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){_minDraw=false;render();}
 }
 /* What waits without a date would be forgotten, so once a week at most the app brings one back and asks: the one
-   not seen for longest, and never the same one before a month. r.smAt: the day it was put off or last asked.
+   not seen for longest, and never the same one before three months. r.smAt: the day it was put off or last asked.
    planner.smDay: the day of the last answer. */
-const SOMEDAY_EVERY=7,SOMEDAY_REST=30;
+const SOMEDAY_EVERY=7,SOMEDAY_REST=90;
 const somedayAt=r=>r.smAt||isoDate(new Date(r._ts||r.created||CLOCK.now()));
 function somedayPick(){
   const tk=todayKey(),last=STATE.planner.smDay;
@@ -15946,12 +15946,12 @@ function renderStreaks(sk_){
   hdr.appendChild(editBtn);
   card.appendChild(hdr);
 
-  const mutuallyExclusive={
-    earlyBedStreak:'lateStreak',lateStreak:'earlyBedStreak',
-    substancesStreak:'substancesPenaltyStreak',substancesPenaltyStreak:'substancesStreak',
-    procrastinationStreak:'procrastinationPenaltyStreak',procrastinationPenaltyStreak:'procrastinationStreak',
-    macanazoStreak:'macanazoPenaltyStreak',macanazoPenaltyStreak:'macanazoStreak',
-  };
+  /* Two runs that cannot both be true. On the day one is typed in, its opposite reads 0; from the next day
+     the days themselves decide. Only what is shown: no points move. Take the number out and the real one is back. */
+  const opposite={earlyBedStreak:'lateStreak',lateStreak:'earlyBedStreak'};
+  rewards().forEach(r=>{opposite[cleanKey(r.id)]=penKey(r.id);opposite[penKey(r.id)]=cleanKey(r.id);});
+  sk_={...sk_};
+  Object.keys(opposite).forEach(k=>{const o=(STATE.streakOverrides||{})[k];if(o&&o.setOn===todayKey()&&!o.retiredAt&&sk_[k]>0)sk_[opposite[k]]=0;});
 
   function makeStreakItem(item, cls, numCls){
     const c=dv('skc '+cls);
@@ -15967,8 +15967,8 @@ function renderStreaks(sk_){
         if(committed) return;
         committed=true;
         const raw=inp.value.trim();
-        if(raw===''){ refresh(); return; }
-        const v=parseInt(raw);
+        if(raw===(cur===0?'':String(cur))){committed=false;return;}   // only passing through
+        const v=raw===''?0:parseInt(raw);
         if(isNaN(v)||v<0){ refresh(); return; }
 
         /* A number you type is a claim about days already gone, and nothing
@@ -15985,10 +15985,15 @@ function renderStreaks(sk_){
            streak is. Type it again whenever you like — the distance is worked
            out afresh each time, so it can always be corrected. */
         if(v===0){
-          delete STATE.streakOverrides[item.k];
+          // A retired one is already over: it only keeps what old days paid.
+          const o=STATE.streakOverrides[item.k];if(!(o&&o.retiredAt))delete STATE.streakOverrides[item.k];
         }else{
           const natural=(CALC.streaks(STATE.history,STATE.today)[item.k])||0;
           STATE.streakOverrides[item.k]={offset:v-natural,setOn:todayKey()};
+          // The last one typed wins; an older number keeps the days it already paid.
+          const ok=opposite[item.k],was=ok&&STATE.streakOverrides[ok];
+          if(was&&was.setOn===todayKey())delete STATE.streakOverrides[ok];
+          else if(was&&typeof was==='object'&&!was.retiredAt)was.retiredAt=todayKey();
         }
         S.set(K.STREAK_OVR,STATE.streakOverrides);
         commitAndRefresh();

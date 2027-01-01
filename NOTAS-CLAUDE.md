@@ -251,6 +251,7 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - La cuota de Supabase es de toda la organización: la comparte otro proyecto.
 - Para volver a montarlo: correr `supabase/circle.sql` en el SQL Editor (tablas y permisos) y subir la función `circle-push` (avisos; usa los mismos secretos que `stoic-push`). Sin el SQL la app recibe 404 y no muestra nada; sin la función todo sirve menos los avisos.
 - Nadie lee las tablas directo: solo las funciones `circle_*`, que sacan quién pregunta de la sesión. Nunca mandar nombres de tareas, recompensas ni diario.
+- Racha escrita a mano: ese día su contraria (con/sin, temprano/tarde) se ve en 0, solo en pantalla (`opposite` en `renderStreaks`); no mueve puntos. Borrar el número regresa la real.
 - La racha 🔥 del círculo = días seguidos en verde o morado (`colorRuns.green` + hoy); la vacación se salta. Se escribe con palabras, no solo «🔥 10»: Juan no sabía qué era.
 - Antes de entrar se dice que todos ven a todos y que cualquiera puede invitar (`cir-see`, `cir-private`, `cir-link`).
 - Medallas en el círculo (Juan, 2026-12-29): en la misma línea del nombre, antes del 10/34; en celular no salen (2026-12-30). Se comparten cuántas por nivel (`circle_members.medals`, `p_medals`), nunca de qué, y sin contar las de «sin…». El puntito es el color del día, no «en línea» (Juan prefirió dejarlo así).
@@ -306,4 +307,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Círculo: `circle_days.flag` = 🏁 del día terminadas (`p_flag`); encendida o apagada antes del 10/34. null (app sin recargar) no pinta nada. En cel (≤480px) no salen las medallas: no caben todas y la 🏁 importa más (Juan).
 - El círculo va primero en Estadísticas si ya estás en uno (Juan no lo encontraba, 2026-12-30); la invitación a crear uno sigue debajo de «Tus puntos».
 - Los botones flotantes ⏱ y 🍅 usan `goClock(id)`: cierra el calendario, va a Plan, abre lo doblado y brinca al reloj (sin desplazamiento suave: un redibujado lo dejaba a medias).
-- `somedayPick`: una pregunta por semana como mucho, y la misma tarea no antes de 30 días (`r.smAt`, `planner.smDay`).
+- `somedayPick`: una pregunta por semana como mucho, y la misma tarea no antes de 90 días (`r.smAt`, `planner.smDay`).
