@@ -2790,7 +2790,7 @@ en:{
   'sync-title':'☁ Cloud Sync — Supabase','logged-in':'✅ Logged in — sync is active.',
   'pick-clear':'Clear','pick-ok':'OK','pick-h':'Hour','pick-m':'Minutes',
   'pull-cloud':'Download from cloud','push-cloud':'Save to cloud',
-  'someday':'💭 Someday','someday-ask':'💭 Is it time for this one?','someday-now':'Today','someday-not':'Not yet','someday-now-ok':'It is on today\'s list.','someday-not-ok':'I will ask you again later.','someday-gone':'Deleted','someday-how':'With no date, it stays out of your day.','someday-saved':'💭 Saved for someday ✓ Find it under All.','someday-kids':'Its {n} subtasks wait too.','add-later':'📅 It will show up on {d}.','add-later-rep':'📅 It starts on {d}.\n{r}','add-saved':'Saved for {d} ✓','log-out':'Log out',
+  'someday':'💭 Someday','someday-ask':'💭 Is it time for this one?','someday-now':'Today','someday-not':'Not yet','someday-now-ok':'It is on today\'s list.','someday-not-ok':'I will ask you again later.','someday-gone':'Deleted','someday-how':'With no date, it stays out of your day.','someday-saved':'💭 Saved for someday ✓ Find it under All.','someday-kids':'Subtasks waiting too: {n}','add-later':'📅 It will show up on {d}.','add-later-rep':'📅 It starts on {d}.\n{r}','add-saved':'Saved for {d} ✓','log-out':'Log out',
   'email-lbl':'Email','pass-lbl':'Password','log-in':'Log In','sign-up':'Sign Up',
   'create-acct':'Create Account','guest-btn':'👀 Try it without an account',
   'google-btn':'Continue with Google','or-email':'or with your email',
@@ -3182,7 +3182,7 @@ es:{
   'sync-title':'☁ Sincronización — Supabase','logged-in':'✅ Sesión activa — sincronizando.',
   'pick-clear':'Quitar','pick-ok':'Listo','pick-h':'Hora','pick-m':'Minutos',
   'pull-cloud':'Descargar de la nube','push-cloud':'Guardar en la nube',
-  'someday':'💭 Algún día','someday-ask':'💭 ¿Ya le toca a esta?','someday-now':'Hoy','someday-not':'Todavía no','someday-now-ok':'Ya está en tu día.','someday-not-ok':'Luego te vuelvo a preguntar.','someday-gone':'Borrada','someday-how':'Sin fecha, no sale en tu día.','someday-saved':'💭 Guardada para algún día ✓ Está en Todos.','someday-kids':'Sus {n} subtareas también esperan.','add-later':'📅 Te va a salir el {d}.','add-later-rep':'📅 Empieza el {d}.\n{r}','add-saved':'Guardado para el {d} ✓','log-out':'Cerrar sesión',
+  'someday':'💭 Algún día','someday-ask':'💭 ¿Ya le toca a esta?','someday-now':'Hoy','someday-not':'Todavía no','someday-now-ok':'Ya está en tu día.','someday-not-ok':'Luego te vuelvo a preguntar.','someday-gone':'Borrada','someday-how':'Sin fecha, no sale en tu día.','someday-saved':'💭 Guardada para algún día ✓ Está en Todos.','someday-kids':'Subtareas que también esperan: {n}','add-later':'📅 Te va a salir el {d}.','add-later-rep':'📅 Empieza el {d}.\n{r}','add-saved':'Guardado para el {d} ✓','log-out':'Cerrar sesión',
   'email-lbl':'Correo','pass-lbl':'Contraseña','log-in':'Iniciar sesión','sign-up':'Registrarse',
   'create-acct':'Crear cuenta','guest-btn':'👀 Probar sin cuenta',
   'google-btn':'Continuar con Google','or-email':'o con tu correo',
@@ -11903,8 +11903,9 @@ function renderReminderEditor(r){
         ...(ri.value==='month'||ri.value==='year'
             ?{dom:new Date(base()+'T12:00:00').getDate()}:{})}:null;
     const due=nth?snapNthDue(base(),rep):di.value||(rep?base():SOMEDAY);
-    // A project put off takes its open steps along, or they would still weigh on the day.
-    const kids=due===SOMEDAY&&r.due!==SOMEDAY?subtasksOf(r.id).filter(k=>!k.done&&!k.repeat&&k.due!==SOMEDAY).map(k=>[k.id,k.due]):[];
+    // A project put off takes along the open steps that only shared its date, and the late ones, or they would
+    // still weigh on the day. A step given a day of its own keeps it.
+    const kids=due===SOMEDAY&&r.due!==SOMEDAY?subtasksOf(r.id).filter(k=>!k.done&&!k.repeat&&(k.due===r.due||k.due<todayKey())).map(k=>[k.id,k.due]):[];
     kids.forEach(([id])=>updateReminder(id,{due:SOMEDAY}));
     if(kids.length)setTimeout(()=>flashToast(t('someday-kids').replace('{n}',kids.length),t('cal-undo'),()=>{kids.forEach(([id,d])=>updateReminder(id,{due:d}));render();}),0);
     updateReminder(r.id,{
