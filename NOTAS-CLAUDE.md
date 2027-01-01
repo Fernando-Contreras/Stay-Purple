@@ -306,3 +306,4 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - Círculo: `circle_days.flag` = 🏁 del día terminadas (`p_flag`); encendida o apagada antes del 10/34. null (app sin recargar) no pinta nada. En cel (≤480px) no salen las medallas: no caben todas y la 🏁 importa más (Juan).
 - El círculo va primero en Estadísticas si ya estás en uno (Juan no lo encontraba, 2026-12-30); la invitación a crear uno sigue debajo de «Tus puntos».
 - Los botones flotantes ⏱ y 🍅 usan `goClock(id)`: cierra el calendario, va a Plan, abre lo doblado y brinca al reloj (sin desplazamiento suave: un redibujado lo dejaba a medias).
+- `somedayPick`: una pregunta por semana como mucho, y la misma tarea no antes de 30 días (`r.smAt`, `planner.smDay`).

@@ -2790,7 +2790,7 @@ en:{
   'sync-title':'☁ Cloud Sync — Supabase','logged-in':'✅ Logged in — sync is active.',
   'pick-clear':'Clear','pick-ok':'OK','pick-h':'Hour','pick-m':'Minutes',
   'pull-cloud':'Download from cloud','push-cloud':'Save to cloud',
-  'someday':'💭 Someday','someday-how':'With no date, it stays out of your day.','someday-saved':'💭 Saved for someday ✓ Find it under All.','someday-kids':'Its {n} subtasks wait too.','add-later':'📅 It will show up on {d}.','add-later-rep':'📅 It starts on {d}.\n{r}','add-saved':'Saved for {d} ✓','log-out':'Log out',
+  'someday':'💭 Someday','someday-ask':'💭 Is it time for this one?','someday-now':'Today','someday-not':'Not yet','someday-now-ok':'It is on today\'s list.','someday-not-ok':'I will ask you again later.','someday-gone':'Deleted','someday-how':'With no date, it stays out of your day.','someday-saved':'💭 Saved for someday ✓ Find it under All.','someday-kids':'Its {n} subtasks wait too.','add-later':'📅 It will show up on {d}.','add-later-rep':'📅 It starts on {d}.\n{r}','add-saved':'Saved for {d} ✓','log-out':'Log out',
   'email-lbl':'Email','pass-lbl':'Password','log-in':'Log In','sign-up':'Sign Up',
   'create-acct':'Create Account','guest-btn':'👀 Try it without an account',
   'google-btn':'Continue with Google','or-email':'or with your email',
@@ -3182,7 +3182,7 @@ es:{
   'sync-title':'☁ Sincronización — Supabase','logged-in':'✅ Sesión activa — sincronizando.',
   'pick-clear':'Quitar','pick-ok':'Listo','pick-h':'Hora','pick-m':'Minutos',
   'pull-cloud':'Descargar de la nube','push-cloud':'Guardar en la nube',
-  'someday':'💭 Algún día','someday-how':'Sin fecha, no sale en tu día.','someday-saved':'💭 Guardada para algún día ✓ Está en Todos.','someday-kids':'Sus {n} subtareas también esperan.','add-later':'📅 Te va a salir el {d}.','add-later-rep':'📅 Empieza el {d}.\n{r}','add-saved':'Guardado para el {d} ✓','log-out':'Cerrar sesión',
+  'someday':'💭 Algún día','someday-ask':'💭 ¿Ya le toca a esta?','someday-now':'Hoy','someday-not':'Todavía no','someday-now-ok':'Ya está en tu día.','someday-not-ok':'Luego te vuelvo a preguntar.','someday-gone':'Borrada','someday-how':'Sin fecha, no sale en tu día.','someday-saved':'💭 Guardada para algún día ✓ Está en Todos.','someday-kids':'Sus {n} subtareas también esperan.','add-later':'📅 Te va a salir el {d}.','add-later-rep':'📅 Empieza el {d}.\n{r}','add-saved':'Guardado para el {d} ✓','log-out':'Cerrar sesión',
   'email-lbl':'Correo','pass-lbl':'Contraseña','log-in':'Iniciar sesión','sign-up':'Registrarse',
   'create-acct':'Crear cuenta','guest-btn':'👀 Probar sin cuenta',
   'google-btn':'Continuar con Google','or-email':'o con tu correo',
@@ -6221,6 +6221,33 @@ function minTick(){
   // The page is drawn again only when nobody is writing on it.
   if(_minDraw&&!STATE.showAddForm&&!STATE.editingRem&&!document.querySelector('.ovl')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){_minDraw=false;render();}
 }
+/* What waits without a date would be forgotten, so once a week at most the app brings one back and asks: the one
+   not seen for longest, and never the same one before a month. r.smAt: the day it was put off or last asked.
+   planner.smDay: the day of the last answer. */
+const SOMEDAY_EVERY=7,SOMEDAY_REST=30;
+const somedayAt=r=>r.smAt||isoDate(new Date(r._ts||r.created||CLOCK.now()));
+function somedayPick(){
+  const tk=todayKey(),last=STATE.planner.smDay;
+  if(last&&last<=tk&&dayAdd(last,SOMEDAY_EVERY)>tk)return null;
+  const up=new Set(reminders().filter(r=>r.due===SOMEDAY).map(r=>r.id));
+  // A step of a project that waits comes back with it, not by itself.
+  return reminders().filter(r=>up.has(r.id)&&!up.has(r.parent)&&!r.done&&r.completedOn!==tk&&dayAdd(somedayAt(r),SOMEDAY_REST)<=tk)
+    .sort((a,b)=>somedayAt(a).localeCompare(somedayAt(b)))[0]||null;
+}
+function somedayCard(){
+  const r=somedayPick();if(!r)return null;
+  const was=STATE.planner.smDay,at=r.smAt,c=dv('card mb12');c.dataset.someAsk=r.id;
+  c.appendChild(dv('xs dimmer',t('someday-ask')));
+  const n=dv('sm w6 mt4');n.textContent=r.title;n.style.cssText='cursor:pointer;overflow-wrap:anywhere';n.onclick=()=>{STATE.editingRem=null;STATE.taskTree=r.id;render();};c.appendChild(n);
+  const back=()=>{if(was)STATE.planner.smDay=was;else delete STATE.planner.smDay;};
+  const go=(msg,f,undo)=>()=>{STATE.planner.smDay=todayKey();f();render();flashToast(msg,t('cal-undo'),()=>{back();undo();render();});};
+  const b=dv('row gap8 mt8');b.style.flexWrap='wrap';
+  b.appendChild(bt('btn-ac btn-sm',t('someday-now'),go(t('someday-now-ok'),()=>updateReminder(r.id,{due:todayKey()}),()=>updateReminder(r.id,{due:SOMEDAY,smAt:at}))));
+  b.appendChild(bt('btn-ghost btn-sm',t('someday-not'),go(t('someday-not-ok'),()=>updateReminder(r.id,{smAt:todayKey()}),()=>updateReminder(r.id,{smAt:at}))));
+  let bin='';
+  const x=bt('btn-ghost btn-sm','🗑',go(t('someday-gone'),()=>{deleteReminder(r.id);bin=(deletedBin()[0]||{}).binId;},()=>restoreDeleted(bin)));x.title=t('someday-gone');x.setAttribute('aria-label',t('someday-gone'));
+  b.appendChild(x);c.appendChild(b);return c;
+}
 // 💭 beside the date: takes it off, and says what that means while there is none.
 function somedayBtn(di){
   let ri=null;
@@ -6303,6 +6330,7 @@ function addReminder(data){
     // A date given wins; a subtask created without one starts on its parent's
     // day as a convenience, never as a rule it cannot escape.
     due:data.due||(p?p.due:todayKey()),
+    ...((data.due||(p&&p.due))===SOMEDAY?{smAt:todayKey()}:{}),
     time:data.time||'',
     priority:data.priority||0,flagged:!!data.flagged,morning:!!data.morning,
     // A subtask starts in its parent's groups unless it is given its own.
@@ -6342,6 +6370,7 @@ function updateReminder(id,patch){
     const h=r.times.filter(x=>x!==r.time);
     r.times=patch.time?[...new Set([...h,patch.time])].sort():null;
   }
+  if(patch.due===SOMEDAY&&r.due!==SOMEDAY&&!patch.smAt)r.smAt=todayKey();
   Object.assign(r,patch);
   // Whatever was set decides: new tags move the marks, a mark set alone moves its tag.
   syncSpecial(r,{tags:'tags' in patch,flagged:'flagged' in patch,morning:'morning' in patch,priority:'priority' in patch});
@@ -8302,6 +8331,7 @@ function renderPlanner(){
   const dayPct=STATE.today.target>0?Math.round((STATE.today.completed||0)/STATE.today.target*100):0;
   const dayStatus=CALC.status(dayPct,STATE.today.flagCompleted||false,STATE.today.vac);
 
+  if(!TUT.run&&!planMoreShut()){const ask=somedayCard();if(ask)wrap.appendChild(ask);}
   const top=dv('g2 mb12');
   const sum=dv('card');sum.dataset.tut='day-card';
   if(dayStatus==='purple'){const m=dv('sm w7 ctr mb6 day-purple-msg',t('day-purple'));m.style.cursor='pointer';m.title=t('day-purple-again');m.onclick=purpleAgain;sum.appendChild(m);
@@ -18895,7 +18925,7 @@ function renderRules(onClose){
     cl&&['✨ Premio por no hacerlo',[`Un día completo sin: ${cl}`,'Los puntos salen al terminar el día. Ya son tuyos.']],
     tm.length&&[tmT,['Tienes 30 minutos al día a precio base.','Tus pomodoros te dan más, según tu mejor color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutos.','Si te pasas, cuesta más.']],
     ['🍅 Pomodoro',['Dale Iniciar y concéntrate. Stay Purple te avisa cuándo descansar.','Con 🔁 sigue solo, con descansos.','Con un cronómetro prendido sigue solo, sin descansos.']],
-    ['💭 Algún día',['Para proyectos grandes que todavía no tocan.','Quítale la fecha a la tarea y no sale en tu día.','Las encuentras en Todos.']],
+    ['💭 Algún día',['Para proyectos grandes que todavía no tocan.','Quítale la fecha a la tarea y no sale en tu día.','De vez en cuando te pregunto por una, para que no se te olvide.','Las encuentras en Todos.']],
     ['↳ Subtareas',['Cada una cuenta aparte, en su propia fecha.','Al terminar las de hoy, la tarea principal se tacha sola.','Si la principal no se repite, espera a que termines todas.','También puedes tacharla tú cuando quieras.']],
     ['🔢 Tareas que se cuentan',['Pon «Contar hasta 8 vasos» al crear o editar tu tarea.','Toca el cuadrito por cada uno. Al llegar a 8 se tacha sola.','¿Te equivocaste? Toca el número y corrígelo.','¿Son pocas, como dosis? Ponle hora: esa es la primera y las demás se reparten solas.','¿Es de tiempo, como leer 30 min? Elige «minutos»: se tacha sola al juntarlos con su ⏱, aunque sea en ratitos.','Si te pasas, se ve 🎉, pero no da más puntos.','Si se repite, cada día empieza de cero.']],
     ['🛍️ Tienda',['Gasta tus puntos aquí. Está en Puntaje.','🎁 Antojos: algo que quieres, al precio que tú le pongas.','🧊 Congelar: salva una racha si fallas un día. Se compra antes.','🎨 Para tu app: otra lluvia, otra stoa, otro sonido.','Al comprar bajan tus puntos. El mes sigue diciendo cuánto ganaste.']],
@@ -18917,7 +18947,7 @@ function renderRules(onClose){
     cl&&['✨ A prize for skipping it',[`A whole day without: ${cl}`,'You get the points when the day ends. They are yours to keep.']],
     tm.length&&[tmT,['You have 30 minutes a day at base price.','Your pomodoros give you more, depending on your best color:','🔴 30 · 🟡 60 · 🟢 90 · 🟣 120 minutes.','Go over and it costs more.']],
     ['🍅 Pomodoro',['Press Start and focus. Stay Purple tells you when to rest.','With 🔁 it keeps going by itself, with breaks.','With a stopwatch running it keeps going by itself, with no breaks.']],
-    ['💭 Someday',['For big projects that are not for now.','Take the date off a task and it stays out of your day.','Find them under All.']],
+    ['💭 Someday',['For big projects that are not for now.','Take the date off a task and it stays out of your day.','Now and then I ask you about one, so you do not forget it.','Find them under All.']],
     ['↳ Subtasks',['Each one counts on its own, on its own date.','Finish the ones for today and the main task checks itself off.','If the main task does not repeat, it waits for all of them.','You can also check it off yourself anytime.']],
     ['🔢 Tasks you count',['Set “Count up to 8 glasses” when you add or edit a task.','Tap the box for each one. At 8 it checks itself off.','Made a mistake? Tap the number and fix it.','Only a few, like doses? Give it a time: that is the first, and the rest spread out by themselves.','Is it about time, like reading 30 min? Pick “minutes”: it checks itself off once its ⏱ adds up to that, even in short bursts.','Go over and you see 🎉, but no extra points.','If it repeats, each day starts from zero.']],
     ['🛍️ Shop',['Spend your points here. It is in Score.','🎁 Treat list: something you want, at the price you choose.','🧊 Freeze: saves a streak if you miss a day. Buy it ahead.','🎨 Themes: another rain, another stoa, another sound.','Buying spends your points. The month still shows how much you earned.']],
