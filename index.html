@@ -6223,12 +6223,15 @@ function minTick(){
 }
 // 💭 beside the date: takes it off, and says what that means while there is none.
 function somedayBtn(di){
-  let rep='';
-  const say=dv('xs dim mt4 noempty'),show=()=>{say.textContent=di.value||rep?'':t('someday-how');btn.style.display=di.value&&!rep?'':'none';};
-  const btn=bt('btn-ghost btn-xs',t('someday'),()=>{di.value='';['input','change'].forEach(n=>di.dispatchEvent(new Event(n,{bubbles:true})));});
+  let ri=null;
+  const tell=x=>['input','change'].forEach(n=>x.dispatchEvent(new Event(n,{bubbles:true})));
+  const reps=()=>!!(ri&&ri.value);   // what repeats needs a date: without one it starts today
+  const say=dv('xs dim mt4 noempty'),show=()=>{say.textContent=di.value||reps()?'':t('someday-how');btn.style.display=di.value||reps()?'':'none';};
+  // A task for one day does not repeat either, so the repeat goes with the date.
+  const btn=bt('btn-ghost btn-xs',t('someday'),()=>{if(reps()){ri.value='';tell(ri);}di.value='';tell(di);});
   btn.type='button';btn.dataset.someday='1';
   ['input','change'].forEach(n=>di.addEventListener(n,show));show();
-  return{btn,say,rep(v){rep=v;show();}};   // what repeats is never for one day: it starts today
+  return{btn,say,rep(x){ri=x;ri.addEventListener('change',show);show();}};
 }
 // k hours from the first until an hour before the bedtime set in Sleep, evenly apart, on the five minutes.
 function spreadHours(first,k){
@@ -11844,7 +11847,7 @@ function renderReminderEditor(r){
   md.el.style.display=(r.repeat&&r.repeat.unit==='month')?'':'none';
   const np=nthPicker(r.repeat,base);
   np.show(r.repeat?r.repeat.unit:'');
-  sd.rep(ri.value);ri.addEventListener('change',()=>sd.rep(ri.value));
+  sd.rep(ri);
   ri.addEventListener('change',()=>{
     wd.el.style.display=ri.value==='week'?'':'none';
     md.el.style.display=ri.value==='month'?'':'none';
@@ -13012,7 +13015,7 @@ function renderAddModal(){
     np.show(ri.value);
   });
   panel.appendChild(wd.el);panel.appendChild(md.el);panel.appendChild(np.el);
-  ri.addEventListener('change',()=>sd.rep(ri.value));
+  sd.rep(ri);
   const cf=countFields(null,ri,ni,hi);panel.appendChild(gate(cf.el,'tags'));
   /* With a day still to come, what will happen is said right here: that a list can be left ready
      today for a day ahead is not something one guesses. */
