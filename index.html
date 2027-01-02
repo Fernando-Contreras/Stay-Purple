@@ -15697,7 +15697,7 @@ function renderWorkCard(sk_,todayStatus){
       (w.ents||[]).forEach(en=>{
         const it=dv('rowb');it.style.alignItems='center';
         it.appendChild(sp('xs dim','💼 '+(en.from?hmSay(en.from)+' → '+hmSay(en.to)+' · ':'')+fmtDur(en.min)));
-        const x=bt('btn-icon xs','🗑',()=>{w.ents=w.ents.filter(z=>z.id!==en.id);w.workDuration=w.ents.reduce((a,z)=>a+(z.min||0),0)+(w.auto||0);commitAndRefresh();});
+        const x=bt('btn-icon xs','🗑',()=>{const w=STATE.today.work;w.ents=(w.ents||[]).filter(z=>z.id!==en.id);w.workDuration=w.ents.reduce((a,z)=>a+(z.min||0),0)+(w.auto||0);commitAndRefresh();});
         x.title=t('work-del');it.appendChild(x);list.appendChild(it);
       });
       card.appendChild(list);
@@ -15869,7 +15869,10 @@ function hmShort(s){const n=hmMin(s);if(n===null)return'';const h=Math.floor(n/6
 
 /* ═══ SLEEP CARD ═══ */
 function renderSleepCard(sk_,todayStatus){
-  const sl=STATE.today.sleep;const card=dv('card s12');card.dataset.tut='sleep-card';
+  /* The cloud can land while an hour is being chosen: STATE.today is then another object, and writing in the one
+     this card was drawn with lost the night without a word. Every write asks for the day in hand first. */
+  let sl=STATE.today.sleep;const fresh=()=>{sl=STATE.today.sleep||(STATE.today.sleep={sleepDuration:0,napDuration:0,sleptEarly:false});};
+  const card=dv('card s12');card.dataset.tut='sleep-card';
   const earlyPts=(sl.sleepDuration||0)*Math.max(1,sk_?.earlyBedStreak||sl.earlyBedStreak||1);
   const sh=dv('rowb');sh.appendChild(sp('ctit',t('sleep-lbl')));sh.appendChild(sp('xs dim',`+${((sl.sleepDuration||0)+(sl.napDuration||0)+(sl.sleptEarly?earlyPts:0)).toLocaleString()} ${t('pts-s')}`));card.appendChild(sh);
   const pend=bedPending(),shown=pend&&pend.mine&&!pend.nap&&!sl.bedAt&&!sl.sleepDuration?pend.hm:'';
@@ -15883,6 +15886,7 @@ function renderSleepCard(sk_,todayStatus){
   /* Any of the three was changed. The rest of the page waits while another box is being typed in. */
   const hErr=dv('xs ng noempty');
   function change(what,v){
+    checkDayRollover();fresh();
     // The hour 🌙 kept is this night's, until another one is written.
     const cur={...sl,...(shown&&!sl.bedAt?{bedAt:shown}:{})},n=sleepCalc(cur,what,v);
     if(!n.err&&n.sleepDuration&&overDayLimit('main',n.sleepDuration))n.err=t('dur-day-max');
@@ -15901,7 +15905,7 @@ function renderSleepCard(sk_,todayStatus){
   const mainB=durBox(t('main-sleep'),sl.sleepDuration,'7h30m',v=>change('sleepDuration',v),true);
   const napB=durBox(t('nap-lbl'),sl.napDuration,'20m',v=>{
     if(overDayLimit('nap',v))return hErr.textContent=t('dur-day-max');
-    sl.napDuration=v;hErr.textContent='';commit();redrawSoon();return'';});
+    checkDayRollover();fresh();sl.napDuration=v;hErr.textContent='';commit();redrawSoon();return'';});
   durs.appendChild(mainB);
   if(inBed(sl)&&sl.sleepDuration)durs.appendChild(durBox(t('slp-awake'),awakeOf(sl),'10m',v=>change('awake',v)));
   durs.appendChild(napB);if(durs.childNodes.length>2)durs.childNodes.forEach(b=>{b.style.minWidth='0';});card.appendChild(durs);card.appendChild(hErr);
@@ -15915,7 +15919,7 @@ function renderSleepCard(sk_,todayStatus){
     const x=dv('f1');x.style.minWidth='0';
     x.innerHTML=`<div class="tt" style="font-size:15px${on&&late?';color:var(--ng)':''}">${label} <span class="xs dimmer" style="white-space:nowrap">(${hour})</span></div>${on?`<div class="ts">${sub}</div>`:''}`;
     w.appendChild(c);w.appendChild(x);
-    w.onclick=()=>{sl.sleptEarly=late?false:!on;sl.sleptLate=late?!on:false;commitAndRefresh();};
+    w.onclick=()=>{fresh();sl.sleptEarly=late?false:!on;sl.sleptLate=late?!on:false;commitAndRefresh();};
     return w;
   };
   const marks=dv('row gap8');marks.style.alignItems='stretch';
@@ -15927,7 +15931,7 @@ function renderSleepCard(sk_,todayStatus){
     const ce=dv('xs ng'),cr=dv('row gap8'),put=(k,v)=>{
       const c={...sleepCfg(),[k]:v||undefined},f={early:c.early||'23:00',late:c.late||'01:00'};
       if(nightMin(f.early)>nightMin(f.late)){ce.textContent=t('slp-cfg-bad');eB._set(sleepCfg().early);lB._set(sleepCfg().late);return;}
-      STATE.planner.sleepCfg=f;
+      STATE.planner.sleepCfg=f;fresh();
       if(sl.bedAt){const x=bedKind(sl.bedAt);sl.sleptEarly=x==='early';sl.sleptLate=x==='late';}
       savePlanner();redrawSoon();
     };

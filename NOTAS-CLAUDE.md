@@ -308,3 +308,6 @@ Lo leen las sesiones de la PC y de la nube. **El repo es público: nada privado 
 - El círculo va primero en Estadísticas si ya estás en uno (Juan no lo encontraba, 2026-12-30); la invitación a crear uno sigue debajo de «Tus puntos».
 - Los botones flotantes ⏱ y 🍅 usan `goClock(id)`: cierra el calendario, va a Plan, abre lo doblado y brinca al reloj (sin desplazamiento suave: un redibujado lo dejaba a medias).
 - `somedayPick`: una pregunta por semana como mucho, y la misma tarea no antes de 90 días (`r.smAt`, `planner.smDay`).
+
+## Guardar en el día de ahora (2027-01-02)
+- La nube puede cambiar `STATE.today` por otro objeto mientras alguien escribe. Un botón o casilla nunca guarda en la copia con que se dibujó: pide `STATE.today` al momento (en sueño, `fresh()`). Así se perdían las horas de dormir.
